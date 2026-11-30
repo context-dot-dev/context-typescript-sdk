@@ -1057,7 +1057,8 @@ export interface WebScrapeResponse {
   screenshot: WebScrapeResponse.Screenshot;
 
   /**
-   * Final URL after redirects and browser actions.
+   * Final URL after redirects and browser actions. When the site blocks the request,
+   * the URL the request reached before the block.
    */
   url: string;
 
