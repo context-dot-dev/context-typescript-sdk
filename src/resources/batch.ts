@@ -3955,10 +3955,19 @@ export namespace BatchSubmitParams {
            */
           host: string;
 
+          /**
+           * Port the proxy listens on, from 1 to 65535.
+           */
           port: number;
 
+          /**
+           * Password for proxy authentication, if it needs one.
+           */
           password?: string;
 
+          /**
+           * Username for proxy authentication, if it needs one.
+           */
           username?: string;
         }
 
@@ -5812,10 +5821,19 @@ export namespace BatchSubmitParams {
            */
           host: string;
 
+          /**
+           * Port the proxy listens on, from 1 to 65535.
+           */
           port: number;
 
+          /**
+           * Password for proxy authentication, if it needs one.
+           */
           password?: string;
 
+          /**
+           * Username for proxy authentication, if it needs one.
+           */
           username?: string;
         }
 
