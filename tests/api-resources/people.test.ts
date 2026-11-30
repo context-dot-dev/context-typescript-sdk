@@ -44,6 +44,7 @@ describe('resource people', () => {
       },
       mode: 'fast',
       tags: ['production', 'team-alpha'],
+      type: 'semantic',
       zdr: 'enabled',
     });
   });

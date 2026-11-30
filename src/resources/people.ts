@@ -34,9 +34,11 @@ export class People extends APIResource {
 
   /**
    * Find people from a plain-language description, such as
-   * `VPs of sales at solar companies in California`. Each result includes the
-   * current role and employer, location, years of experience, skills, schools, and
-   * public profile URLs. Pages with no matches are free.
+   * `VPs of sales at solar companies in California` (`semantic`, the default), or
+   * from exact filters such as titles, location and years of experience
+   * (`explicit`). Each result includes the current role and employer, location,
+   * years of experience, skills, schools, and public profile URLs. Pages with no
+   * matches are free.
    *
    * @example
    * ```ts
@@ -885,55 +887,177 @@ export namespace PersonEnrichParams {
   }
 }
 
-export interface PersonSearchParams {
-  /**
-   * Plain-language description of the people to find. Up to 500 characters in `fast`
-   * mode and 5000 in `ultra` mode.
-   */
-  query: string;
+export type PersonSearchParams = PersonSearchParams.Semantic | PersonSearchParams.Explicit;
 
-  /**
-   * Cursor from the previous page's `next_cursor`. Omit for the first page. Send the
-   * same `query`, `mode`, and `filters` with it.
-   */
-  cursor?: string;
-
-  /**
-   * Constraints every result must match, in addition to `query`.
-   */
-  filters?: PersonSearchParams.Filters;
-
-  /**
-   * `fast` matches people on basic criteria such as role, location, or background;
-   * `ultra` runs a deeper search, checks every candidate against each criterion in
-   * your query, and adds a `match` score. Complex `ultra` searches can take up to 30
-   * seconds, so set your client timeout to match.
-   */
-  mode?: 'fast' | 'ultra';
-
-  /**
-   * Labels for this request. Filter usage and request logs by them in the dashboard
-   * or with `GET /org/logs`.
-   */
-  tags?: Array<string>;
-
-  /**
-   * `enabled` turns on zero data retention. Returns 403 `ZDR_NOT_ENABLED` unless
-   * your organization has ZDR.
-   */
-  zdr?: 'enabled' | 'disabled';
-}
-
-export namespace PersonSearchParams {
-  /**
-   * Constraints every result must match, in addition to `query`.
-   */
-  export interface Filters {
+export declare namespace PersonSearchParams {
+  export interface Semantic {
     /**
-     * Only return people who live in these countries, as ISO 3166-1 alpha-2 codes such
-     * as `US`.
+     * Plain-language description of the people to find. Up to 500 characters in `fast`
+     * mode and 5000 in `ultra` mode.
+     */
+    query: string;
+
+    /**
+     * Cursor from the previous page's `next_cursor`. Omit for the first page. Send the
+     * same `query`, `mode`, and `filters` with it.
+     */
+    cursor?: string;
+
+    /**
+     * Constraints every result must match, in addition to `query`.
+     */
+    filters?: Semantic.Filters;
+
+    /**
+     * `fast` matches people on basic criteria such as role, location, or background;
+     * `ultra` runs a deeper search, checks every candidate against each criterion in
+     * your query, and adds a `match` score. Complex `ultra` searches can take up to 30
+     * seconds, so set your client timeout to match.
+     */
+    mode?: 'fast' | 'ultra';
+
+    /**
+     * Labels for this request. Filter usage and request logs by them in the dashboard
+     * or with `GET /org/logs`.
+     */
+    tags?: Array<string>;
+
+    /**
+     * Search from a plain-language description.
+     */
+    type?: 'semantic';
+
+    /**
+     * `enabled` turns on zero data retention. Returns 403 `ZDR_NOT_ENABLED` unless
+     * your organization has ZDR.
+     */
+    zdr?: 'enabled' | 'disabled';
+  }
+
+  export namespace Semantic {
+    /**
+     * Constraints every result must match, in addition to `query`.
+     */
+    export interface Filters {
+      /**
+       * Only return people who live in these countries, as ISO 3166-1 alpha-2 codes such
+       * as `US`.
+       */
+      countries?: Array<string>;
+
+      /**
+       * Maximum years of professional experience.
+       */
+      years_of_experience_max?: number;
+
+      /**
+       * Minimum years of professional experience.
+       */
+      years_of_experience_min?: number;
+    }
+  }
+
+  export interface Explicit {
+    /**
+     * Search with exact filters. Every result matches all of them.
+     */
+    type: 'explicit';
+
+    /**
+     * Cities people live in.
+     */
+    cities?: Array<string>;
+
+    /**
+     * Website domains of current employers to include, such as `stripe.com`.
+     */
+    company_domains?: Array<string>;
+
+    /**
+     * Countries people live in, as ISO 3166-1 alpha-2 codes such as `US`.
      */
     countries?: Array<string>;
+
+    /**
+     * Cursor from the previous page's `next_cursor`. Omit for the first page. Send the
+     * same filters with it.
+     */
+    cursor?: string;
+
+    /**
+     * Website domains of current employers to exclude.
+     */
+    excluded_company_domains?: Array<string>;
+
+    /**
+     * Job functions of the current role.
+     */
+    functions?: Array<
+      | 'accounting'
+      | 'administrative'
+      | 'advertising'
+      | 'analyst'
+      | 'art_creative'
+      | 'business_development'
+      | 'consulting'
+      | 'customer_service'
+      | 'design'
+      | 'distribution'
+      | 'education'
+      | 'engineering'
+      | 'finance'
+      | 'general_business'
+      | 'health_care_provider'
+      | 'human_resources'
+      | 'information_technology'
+      | 'legal'
+      | 'management'
+      | 'manufacturing'
+      | 'marketing'
+      | 'other'
+      | 'product_management'
+      | 'production'
+      | 'project_management'
+      | 'public_relations'
+      | 'purchasing'
+      | 'quality_assurance'
+      | 'research'
+      | 'sales'
+      | 'science'
+      | 'strategy_planning'
+      | 'supply_chain'
+      | 'training'
+      | 'writing_editing'
+    >;
+
+    /**
+     * States or provinces people live in, by full name, such as `California`.
+     */
+    regions?: Array<string>;
+
+    /**
+     * Seniority levels of the current role.
+     */
+    seniorities?: Array<
+      'internship' | 'entry_level' | 'associate' | 'mid_senior_level' | 'director' | 'executive'
+    >;
+
+    /**
+     * Skills listed on the profile; any one matches.
+     */
+    skills?: Array<string>;
+
+    /**
+     * Labels for this request. Filter usage and request logs by them in the dashboard
+     * or with `GET /org/logs`.
+     */
+    tags?: Array<string>;
+
+    /**
+     * Current job titles; a title matches when it contains every word of any one entry
+     * (`vp sales` matches `VP of Sales, EMEA`).
+     */
+    titles?: Array<string>;
 
     /**
      * Maximum years of professional experience.
@@ -944,6 +1068,12 @@ export namespace PersonSearchParams {
      * Minimum years of professional experience.
      */
     years_of_experience_min?: number;
+
+    /**
+     * `enabled` turns on zero data retention. Returns 403 `ZDR_NOT_ENABLED` unless
+     * your organization has ZDR.
+     */
+    zdr?: 'enabled' | 'disabled';
   }
 }
 
