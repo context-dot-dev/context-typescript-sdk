@@ -3132,6 +3132,14 @@ export namespace WebScrapeParams {
     country?: string;
 
     /**
+     * Your own HTTP proxy. The page is fetched only through it and skips the cache.
+     * Not supported in batches, and cannot be combined with `country`, `profile`,
+     * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
+     * `phone-numbers`, and `links`.
+     */
+    customProxy?: SharedParams.CustomProxy;
+
+    /**
      * Accept cookie banners before actions and capture.
      */
     dismissCookies?: boolean;
@@ -3272,6 +3280,25 @@ export namespace WebScrapeParams {
        * Wait for an element matching `selector`.
        */
       type: 'waitFor';
+    }
+
+    /**
+     * Your own HTTP proxy. The page is fetched only through it and skips the cache.
+     * Not supported in batches, and cannot be combined with `country`, `profile`,
+     * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
+     * `phone-numbers`, and `links`.
+     */
+    export interface CustomProxy {
+      /**
+       * Public hostname or IPv4 address of the proxy, without protocol or port.
+       */
+      host: string;
+
+      port: number;
+
+      password?: string;
+
+      username?: string;
     }
 
     /**
