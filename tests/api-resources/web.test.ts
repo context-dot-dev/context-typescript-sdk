@@ -107,6 +107,12 @@ describe('resource web', () => {
   test.skip('mapUrls: required and optional params', async () => {
     const response = await client.web.mapUrls({
       domain: 'stripe.com',
+      customProxy: {
+        host: 'host',
+        port: 1,
+        password: 'x',
+        username: 'x',
+      },
       excludeUrlRegex: '/tag/|/author/',
       headers: { foo: 'J!' },
       includeSubdomains: true,
@@ -323,6 +329,12 @@ describe('resource web', () => {
     const response = await client.web.webCrawlMd({
       url: 'https://example.com',
       country: 'de',
+      customProxy: {
+        host: 'host',
+        port: 1,
+        password: 'x',
+        username: 'x',
+      },
       excludeSelectors: ['x'],
       excludeUrlRegex: '/tag/|/author/',
       followSubdomains: true,

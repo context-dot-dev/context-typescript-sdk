@@ -3796,9 +3796,8 @@ export namespace BatchSubmitParams {
 
         /**
          * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Not supported in batches, and cannot be combined with `country`, `profile`,
-         * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
-         * `phone-numbers`, and `links`.
+         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
+         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
          */
         customProxy?: SharedParams.CustomProxy;
 
@@ -3947,9 +3946,8 @@ export namespace BatchSubmitParams {
 
         /**
          * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Not supported in batches, and cannot be combined with `country`, `profile`,
-         * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
-         * `phone-numbers`, and `links`.
+         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
+         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
          */
         export interface CustomProxy {
           /**
@@ -5662,9 +5660,8 @@ export namespace BatchSubmitParams {
 
         /**
          * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Not supported in batches, and cannot be combined with `country`, `profile`,
-         * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
-         * `phone-numbers`, and `links`.
+         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
+         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
          */
         customProxy?: SharedParams.CustomProxy;
 
@@ -5813,9 +5810,8 @@ export namespace BatchSubmitParams {
 
         /**
          * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Not supported in batches, and cannot be combined with `country`, `profile`,
-         * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
-         * `phone-numbers`, and `links`.
+         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
+         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
          */
         export interface CustomProxy {
           /**

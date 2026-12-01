@@ -2500,6 +2500,11 @@ export interface WebMapURLsParams {
   domain: string;
 
   /**
+   * Your own HTTP proxy. The site is fetched only through it and skips the cache.
+   */
+  customProxy?: WebMapURLsParams.CustomProxy;
+
+  /**
    * Leave out URLs matching this regex, even when they match `urlRegex`.
    */
   excludeUrlRegex?: string;
@@ -2561,6 +2566,31 @@ export interface WebMapURLsParams {
 }
 
 export namespace WebMapURLsParams {
+  /**
+   * Your own HTTP proxy. The site is fetched only through it and skips the cache.
+   */
+  export interface CustomProxy {
+    /**
+     * Public hostname or IPv4 address of the proxy, without protocol or port.
+     */
+    host: string;
+
+    /**
+     * Port the proxy listens on, from 1 to 65535.
+     */
+    port: number;
+
+    /**
+     * Password for proxy authentication, if it needs one.
+     */
+    password?: string;
+
+    /**
+     * Username for proxy authentication, if it needs one.
+     */
+    username?: string;
+  }
+
   /**
    * Request deadline and what to return when it passes.
    */
@@ -3134,9 +3164,8 @@ export namespace WebScrapeParams {
 
     /**
      * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-     * Not supported in batches, and cannot be combined with `country`, `profile`,
-     * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
-     * `phone-numbers`, and `links`.
+     * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
+     * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
      */
     customProxy?: SharedParams.CustomProxy;
 
@@ -3285,9 +3314,8 @@ export namespace WebScrapeParams {
 
     /**
      * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-     * Not supported in batches, and cannot be combined with `country`, `profile`,
-     * `productParams.dedupeImages`, or prebuilt parsers other than `emails`,
-     * `phone-numbers`, and `links`.
+     * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
+     * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
      */
     export interface CustomProxy {
       /**
@@ -4503,6 +4531,12 @@ export interface WebWebCrawlMdParams {
     | 'zw';
 
   /**
+   * Your own HTTP proxy. Pages are fetched only through it and skip the cache.
+   * Cannot be combined with `country`.
+   */
+  customProxy?: WebWebCrawlMdParams.CustomProxy;
+
+  /**
    * Remove elements matching these CSS selectors. Overrides `includeSelectors`.
    */
   excludeSelectors?: Array<string> | null;
@@ -4631,6 +4665,32 @@ export interface WebWebCrawlMdParams {
 }
 
 export namespace WebWebCrawlMdParams {
+  /**
+   * Your own HTTP proxy. Pages are fetched only through it and skip the cache.
+   * Cannot be combined with `country`.
+   */
+  export interface CustomProxy {
+    /**
+     * Public hostname or IPv4 address of the proxy, without protocol or port.
+     */
+    host: string;
+
+    /**
+     * Port the proxy listens on, from 1 to 65535.
+     */
+    port: number;
+
+    /**
+     * Password for proxy authentication, if it needs one.
+     */
+    password?: string;
+
+    /**
+     * Username for proxy authentication, if it needs one.
+     */
+    username?: string;
+  }
+
   /**
    * Whether to parse PDFs and which pages to read.
    */
