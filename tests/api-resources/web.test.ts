@@ -129,10 +129,7 @@ describe('resource web', () => {
 
   // Mock server tests are disabled
   test.skip('scrape: only required params', async () => {
-    const responsePromise = client.web.scrape({
-      formats: {},
-      url: 'https://example.com',
-    });
+    const responsePromise = client.web.scrape({ url: 'https://example.com' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -145,6 +142,7 @@ describe('resource web', () => {
   // Mock server tests are disabled
   test.skip('scrape: required and optional params', async () => {
     const response = await client.web.scrape({
+      url: 'https://example.com',
       formats: {
         bytes: true,
         highlights: true,
@@ -156,7 +154,6 @@ describe('resource web', () => {
         product: true,
         screenshot: true,
       },
-      url: 'https://example.com',
       highlightsParams: { query: 'x', maxCharacters: 100 },
       imageParams: { dedupe: 'none', enrich: ['dimensions'] },
       jsonParams: {

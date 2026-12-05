@@ -84,11 +84,14 @@ export class Web extends APIResource {
    * the outputs in `formats`; each one succeeds or fails on its own. Handles PDF,
    * Word, Excel, PowerPoint, and 40 other file formats.
    *
+   * Basic Markdown and HTML scrapes also work without an API key, with rate limits.
+   * Other outputs and options need an API key.
+   *
    * @example
    * ```ts
    * const response = await client.web.scrape({
-   *   formats: { markdown: true },
    *   url: 'https://example.com',
+   *   formats: { markdown: true },
    * });
    * ```
    */
@@ -116,6 +119,9 @@ export class Web extends APIResource {
    * Search the web and get ranked results, with optional page Markdown or
    * query-relevant passages for each one. Supports search operators and filters for
    * domain, freshness, country, and language.
+   *
+   * Basic searches also work without an API key, with rate limits. Markdown and
+   * highlights need an API key.
    *
    * @example
    * ```ts
@@ -2610,14 +2616,15 @@ export namespace WebMapURLsParams {
 
 export interface WebScrapeParams {
   /**
-   * Outputs to return. Set at least one to `true`.
-   */
-  formats: WebScrapeParams.Formats;
-
-  /**
    * Public HTTP or HTTPS URL to scrape.
    */
   url: string;
+
+  /**
+   * Outputs to return. Set at least one to `true`. Defaults to Markdown only
+   * (`{ "markdown": true }`) when omitted.
+   */
+  formats?: WebScrapeParams.Formats;
 
   /**
    * Query for the `highlights` output. Required when `formats.highlights` is `true`,
@@ -2695,7 +2702,8 @@ export interface WebScrapeParams {
 
 export namespace WebScrapeParams {
   /**
-   * Outputs to return. Set at least one to `true`.
+   * Outputs to return. Set at least one to `true`. Defaults to Markdown only
+   * (`{ "markdown": true }`) when omitted.
    */
   export interface Formats {
     /**
