@@ -3704,9 +3704,9 @@ export namespace BatchSubmitParams {
         limit?: number;
 
         /**
-         * Order of `data.reviews` for `google-maps-reviews`. `newest`, `relevant`,
-         * `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the
-         * earliest reviews first.
+         * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`,
+         * `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest`
+         * returns the earliest reviews first. Only this parser accepts it.
          */
         sort?: 'newest' | 'oldest' | 'relevant' | 'highest' | 'lowest';
       }
@@ -5568,9 +5568,9 @@ export namespace BatchSubmitParams {
         limit?: number;
 
         /**
-         * Order of `data.reviews` for `google-maps-reviews`. `newest`, `relevant`,
-         * `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the
-         * earliest reviews first.
+         * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`,
+         * `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest`
+         * returns the earliest reviews first. Only this parser accepts it.
          */
         sort?: 'newest' | 'oldest' | 'relevant' | 'highest' | 'lowest';
       }
