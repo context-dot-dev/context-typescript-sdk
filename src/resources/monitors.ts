@@ -729,7 +729,7 @@ export namespace MonitorCreateResponse {
    */
   export interface MonitorsExtractBaseline {
     /**
-     * When the baseline was last captured or updated.
+     * When `data` was last extracted.
      */
     captured_at: string;
 
@@ -1302,7 +1302,7 @@ export namespace MonitorRetrieveResponse {
    */
   export interface MonitorsExtractBaseline {
     /**
-     * When the baseline was last captured or updated.
+     * When `data` was last extracted.
      */
     captured_at: string;
 
@@ -1875,7 +1875,7 @@ export namespace MonitorUpdateResponse {
    */
   export interface MonitorsExtractBaseline {
     /**
-     * When the baseline was last captured or updated.
+     * When `data` was last extracted.
      */
     captured_at: string;
 
@@ -2491,7 +2491,7 @@ export namespace MonitorListResponse {
      */
     export interface MonitorsExtractBaseline {
       /**
-       * When the baseline was last captured or updated.
+       * When `data` was last extracted.
        */
       captured_at: string;
 
@@ -4170,7 +4170,7 @@ export namespace MonitorRotateWebhookSecretResponse {
    */
   export interface MonitorsExtractBaseline {
     /**
-     * When the baseline was last captured or updated.
+     * When `data` was last extracted.
      */
     captured_at: string;
 
