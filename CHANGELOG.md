@@ -1,5 +1,56 @@
 # Changelog
 
+## [3.31.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.30.0...v3.31.0) (2026-12-06)
+
+
+### Features
+
+* agent-friendly keyless refusals, default scrape formats, optional auth in the spec ([#3529](https://github.com/context-dot-dev/context-typescript-sdk/issues/3529)) ([880df6e](https://github.com/context-dot-dev/context-typescript-sdk/commit/880df6e7a401706f623bf470c038074f67419273))
+* **answers:** limit research to listed sources with controls ([#3252](https://github.com/context-dot-dev/context-typescript-sdk/issues/3252)) ([d11c76f](https://github.com/context-dot-dev/context-typescript-sdk/commit/d11c76fe34cba2d289ef7b3780a45931122ff527))
+* **batch:** add follow, scrape and exclude crawl rules ([#3244](https://github.com/context-dot-dev/context-typescript-sdk/issues/3244)) ([b2bbb7b](https://github.com/context-dot-dev/context-typescript-sdk/commit/b2bbb7b06d021a9a60bcf6e6809bd3795adb3caa))
+* **crawl:** say why a crawled page failed ([#3130](https://github.com/context-dot-dev/context-typescript-sdk/issues/3130)) ([5e62e44](https://github.com/context-dot-dev/context-typescript-sdk/commit/5e62e44d9331e01b2549237e39b5944cfe7c0600))
+* **feedback:** add bad_brand feedback category ([#3136](https://github.com/context-dot-dev/context-typescript-sdk/issues/3136)) ([0bacf7d](https://github.com/context-dot-dev/context-typescript-sdk/commit/0bacf7d496e62b68adad1c0ae7e309a07490bf39))
+* let the SDK clients run without an API key ([#3530](https://github.com/context-dot-dev/context-typescript-sdk/issues/3530)) ([a67a870](https://github.com/context-dot-dev/context-typescript-sdk/commit/a67a870e4238ccd21d1ec684c573b249bcede9a7))
+* **monitors:** filter monitor credit usage by tag ([#3077](https://github.com/context-dot-dev/context-typescript-sdk/issues/3077)) ([d3e6b23](https://github.com/context-dot-dev/context-typescript-sdk/commit/d3e6b2355fca7bbb3dc21349f7c46512a3cfd2bd))
+* **people:** add explicit filter search to people search ([#3354](https://github.com/context-dot-dev/context-typescript-sdk/issues/3354)) ([e3e4560](https://github.com/context-dot-dev/context-typescript-sdk/commit/e3e4560380518ab7d175075594e71019e2a76b27))
+* **scholar:** add POST /scholar/search endpoint ([#2997](https://github.com/context-dot-dev/context-typescript-sdk/issues/2997)) ([2018a10](https://github.com/context-dot-dev/context-typescript-sdk/commit/2018a10d679eca4dd45c9453477772dff8c7f330))
+* **scrape:** accept includeFrames auto and make it the default ([#3280](https://github.com/context-dot-dev/context-typescript-sdk/issues/3280)) ([d523561](https://github.com/context-dot-dev/context-typescript-sdk/commit/d5235611d80459dba04d1a02c452c40e7e13dbe6))
+* **scrape:** accept the caller's own proxy as customProxy ([#3356](https://github.com/context-dot-dev/context-typescript-sdk/issues/3356)) ([c328bf7](https://github.com/context-dot-dev/context-typescript-sdk/commit/c328bf7e174573ed0c7eb3d22ad5ff6c6f58dace))
+* **scrape:** add a car-rental-locations parser for avis and budget branches ([#3021](https://github.com/context-dot-dev/context-typescript-sdk/issues/3021)) ([99aa554](https://github.com/context-dot-dev/context-typescript-sdk/commit/99aa554c858c31eed27fe1cc5e9bd7c343f9a571))
+* **scrape:** default /web/scrape and SDK timeouts to 2 minutes ([#3513](https://github.com/context-dot-dev/context-typescript-sdk/issues/3513)) ([7869617](https://github.com/context-dot-dev/context-typescript-sdk/commit/78696174a4ddd4852305894b233dd968bcbd4a3c))
+* **scrape:** fetch through customProxy on map URLs, crawl and unified batches ([#3407](https://github.com/context-dot-dev/context-typescript-sdk/issues/3407)) ([9ea98c1](https://github.com/context-dot-dev/context-typescript-sdk/commit/9ea98c16f7b24eb9c0e4e3008d6076f0cb589811))
+* **scrape:** include price and availability on product variants ([#3113](https://github.com/context-dot-dev/context-typescript-sdk/issues/3113)) ([5e62e44](https://github.com/context-dot-dev/context-typescript-sdk/commit/5e62e44d9331e01b2549237e39b5944cfe7c0600))
+* **scrape:** return the URL a blocked scrape reached ([#3365](https://github.com/context-dot-dev/context-typescript-sdk/issues/3365)) ([f16d1c4](https://github.com/context-dot-dev/context-typescript-sdk/commit/f16d1c4a21c797cd5d0a55aaa0981fb1decbd027))
+
+
+### Bug Fixes
+
+* **access-policies:** tell callers to drop `policies` when the feature is off ([#3090](https://github.com/context-dot-dev/context-typescript-sdk/issues/3090)) ([d2c9e72](https://github.com/context-dot-dev/context-typescript-sdk/commit/d2c9e7277389f2ce52d8caa9e76f21d2d67349ec))
+* **answers:** flag list items that came back unresearched and send incomplete answers back once ([#3145](https://github.com/context-dot-dev/context-typescript-sdk/issues/3145)) ([95d76ea](https://github.com/context-dot-dev/context-typescript-sdk/commit/95d76eafe995e5e146bc9384343c7c9d10d61db7))
+* **batch:** list every batch and remove shouldIncludeUnified ([#3322](https://github.com/context-dot-dev/context-typescript-sdk/issues/3322)) ([60c2eba](https://github.com/context-dot-dev/context-typescript-sdk/commit/60c2ebaa8b9b737f7ca0e14b8ec11f0e97622d3e))
+* **brand:** rename country_gl to country and CountryGL to LowercaseCountryCode ([#3326](https://github.com/context-dot-dev/context-typescript-sdk/issues/3326)) ([7f46090](https://github.com/context-dot-dev/context-typescript-sdk/commit/7f460905a9468744b326fa3fd0db44e30780399d))
+* **google-maps:** search from the URL's country, merge two draws, and read the real primary category ([#3158](https://github.com/context-dot-dev/context-typescript-sdk/issues/3158)) ([431f5c1](https://github.com/context-dot-dev/context-typescript-sdk/commit/431f5c1e232df2a32bcd50e4649a163f83016f9a))
+* **monitors:** report when an extract baseline's data was extracted as its captured_at ([#3617](https://github.com/context-dot-dev/context-typescript-sdk/issues/3617)) ([49ca0fe](https://github.com/context-dot-dev/context-typescript-sdk/commit/49ca0fec4460b76142cdf754be916c96eda2c5b9))
+* **scrape:** read google play ratings from the storefront that offers the app ([#3084](https://github.com/context-dot-dev/context-typescript-sdk/issues/3084)) ([d3e6b23](https://github.com/context-dot-dev/context-typescript-sdk/commit/d3e6b2355fca7bbb3dc21349f7c46512a3cfd2bd))
+* **scrape:** stop publishing parser-specific sort and limit defaults ([#3598](https://github.com/context-dot-dev/context-typescript-sdk/issues/3598)) ([e8a9344](https://github.com/context-dot-dev/context-typescript-sdk/commit/e8a93448fabc853720cdeff3c1fab774b513a64e))
+* **web-search:** explain why a result's page content is missing ([#3074](https://github.com/context-dot-dev/context-typescript-sdk/issues/3074)) ([cc5db20](https://github.com/context-dot-dev/context-typescript-sdk/commit/cc5db20486dced6265b3f4dfd39919ae9e8c534a))
+
+
+### Chores
+
+* **scrape:** describe customProxy port, username and password ([#3375](https://github.com/context-dot-dev/context-typescript-sdk/issues/3375)) ([bc14fa7](https://github.com/context-dot-dev/context-typescript-sdk/commit/bc14fa7bd45bb8072c495947e7c9a901b4c97334))
+
+
+### Documentation
+
+* **answers:** state the 2000-character task limit in its description ([#3137](https://github.com/context-dot-dev/context-typescript-sdk/issues/3137)) ([0bacf7d](https://github.com/context-dot-dev/context-typescript-sdk/commit/0bacf7d496e62b68adad1c0ae7e309a07490bf39))
+* **openapi:** hide superseded inputs and document missing 403 and 402 responses ([#3323](https://github.com/context-dot-dev/context-typescript-sdk/issues/3323)) ([87a7f3e](https://github.com/context-dot-dev/context-typescript-sdk/commit/87a7f3e804d4f9be3d90e22f18e32885e9a37aef))
+* **openapi:** rewrite public reference copy and normalize field order ([#3325](https://github.com/context-dot-dev/context-typescript-sdk/issues/3325)) ([03dd988](https://github.com/context-dot-dev/context-typescript-sdk/commit/03dd98875303db7ceff822398ff950071b6f5ab7))
+* **scrape:** describe how many places a google-maps search returns ([#3603](https://github.com/context-dot-dev/context-typescript-sdk/issues/3603)) ([4afbfb0](https://github.com/context-dot-dev/context-typescript-sdk/commit/4afbfb05cf17866d1822690e9e652292bdc200b4))
+* **scrape:** describe late scrape outputs as per-output REQUEST_TIMEOUT in a 200 ([#3080](https://github.com/context-dot-dev/context-typescript-sdk/issues/3080)) ([40b47bb](https://github.com/context-dot-dev/context-typescript-sdk/commit/40b47bbb74de3e888f632e3d37e5293c9da23378))
+* **scrape:** say instagram-profile business fields are null signed out ([#3640](https://github.com/context-dot-dev/context-typescript-sdk/issues/3640)) ([0320f70](https://github.com/context-dot-dev/context-typescript-sdk/commit/0320f7020abce1a99cc5fac1937581afb40c17ab))
+* **scrape:** stop promising tiktok-feed search URLs and exact video counts ([#3633](https://github.com/context-dot-dev/context-typescript-sdk/issues/3633)) ([074c610](https://github.com/context-dot-dev/context-typescript-sdk/commit/074c610fac60098909264b84baede13bb8de3f2a))
+
 ## [3.30.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.29.0...v3.30.0) (2026-11-17)
 
 
