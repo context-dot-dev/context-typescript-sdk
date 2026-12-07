@@ -1827,8 +1827,6 @@ export namespace BatchGetResultsResponse {
           | 'yelp-search'
           | 'yelp-reviews'
           | 'tripadvisor-reviews'
-          | 'car-rental-availability'
-          | 'car-rental-locations'
           | 'emails'
           | 'phone-numbers'
           | 'links';
@@ -2663,8 +2661,6 @@ export namespace BatchGetResultsResponse {
           | 'yelp-search'
           | 'yelp-reviews'
           | 'tripadvisor-reviews'
-          | 'car-rental-availability'
-          | 'car-rental-locations'
           | 'emails'
           | 'phone-numbers'
           | 'links';
@@ -3651,12 +3647,6 @@ export namespace BatchSubmitParams {
          *   `subratings`, `photo_urls`, `owner_response` (`text`, `published_at`,
          *   `author_name`), and `author` (`id`, `username`, `name`, `url`,
          *   `contribution_count`). An unknown location returns no reviews.
-         * - `car-rental-availability`: avis.com and budget.com vehicle-availability search
-         *   URLs. Returns every vehicle with pay-now and pay-later prices in
-         *   `data.vehicles`.
-         * - `car-rental-locations`: avis.com and budget.com `/locations?keyword=` URLs.
-         *   Returns rental branches with codes, addresses, coordinates, and hours in
-         *   `data.locations`.
          * - `emails`: Any page. Returns its email addresses in `data.emails`
          *   (`[{ email }]`), read from `mailto:` links, Cloudflare-protected addresses,
          *   and visible text.
@@ -3693,8 +3683,6 @@ export namespace BatchSubmitParams {
           | 'yelp-search'
           | 'yelp-reviews'
           | 'tripadvisor-reviews'
-          | 'car-rental-availability'
-          | 'car-rental-locations'
           | 'emails'
           | 'phone-numbers'
           | 'links';
@@ -5523,12 +5511,6 @@ export namespace BatchSubmitParams {
          *   `subratings`, `photo_urls`, `owner_response` (`text`, `published_at`,
          *   `author_name`), and `author` (`id`, `username`, `name`, `url`,
          *   `contribution_count`). An unknown location returns no reviews.
-         * - `car-rental-availability`: avis.com and budget.com vehicle-availability search
-         *   URLs. Returns every vehicle with pay-now and pay-later prices in
-         *   `data.vehicles`.
-         * - `car-rental-locations`: avis.com and budget.com `/locations?keyword=` URLs.
-         *   Returns rental branches with codes, addresses, coordinates, and hours in
-         *   `data.locations`.
          * - `emails`: Any page. Returns its email addresses in `data.emails`
          *   (`[{ email }]`), read from `mailto:` links, Cloudflare-protected addresses,
          *   and visible text.
@@ -5565,8 +5547,6 @@ export namespace BatchSubmitParams {
           | 'yelp-search'
           | 'yelp-reviews'
           | 'tripadvisor-reviews'
-          | 'car-rental-availability'
-          | 'car-rental-locations'
           | 'emails'
           | 'phone-numbers'
           | 'links';
