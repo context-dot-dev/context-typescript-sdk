@@ -1069,6 +1069,13 @@ export interface WebScrapeResponse {
   url: string;
 
   /**
+   * One outcome per action in `sharedParams.actions`, in request order. Present when
+   * actions ran. When any action is not `applied`, every requested output fails with
+   * `ACTION_FAILED` and the request is not billed.
+   */
+  actionsApplied?: Array<WebScrapeResponse.ActionsApplied>;
+
+  /**
    * `true` when at least one requested output succeeded but others failed or are
    * incomplete. Absent otherwise.
    */
@@ -1750,6 +1757,29 @@ export namespace WebScrapeResponse {
      * Human-readable explanation of the error and how to resolve it.
      */
     message?: string;
+  }
+
+  export interface ActionsApplied {
+    instruction: string;
+
+    /**
+     * `applied`: the requested page state was visibly verified. `failed`: it was not
+     * verified. `skipped`: it was not attempted.
+     */
+    status: 'applied' | 'failed' | 'skipped';
+
+    /**
+     * Visible page evidence used to verify an applied action.
+     */
+    completionEvidence?: string;
+
+    durationMs?: number;
+
+    error?: string;
+
+    method?: string;
+
+    targetDescription?: string;
   }
 
   /**
