@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.31.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.31.0...v3.31.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **scrape:** fail and stop billing scrapes whose browser actions did not apply ([#3721](https://github.com/context-dot-dev/context-typescript-sdk/issues/3721)) ([997e6c5](https://github.com/context-dot-dev/context-typescript-sdk/commit/997e6c5273bd29025b385f3dd662fe82951ba671))
+
 ## [3.31.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.30.0...v3.31.0) (2026-12-07)
 
 
