@@ -22,6 +22,7 @@ export class Parse extends APIResource {
   ): APIPromise<ParseHandleResponse> {
     const {
       client,
+      describeFigures,
       extension,
       forceOcr,
       includeImages,
@@ -38,6 +39,7 @@ export class Parse extends APIResource {
       body: body,
       query: {
         client,
+        describeFigures,
         extension,
         forceOcr,
         includeImages,
@@ -148,6 +150,14 @@ export interface ParseHandleParams {
    * Query param: Client identifier for usage attribution.
    */
   client?: string;
+
+  /**
+   * Query param: Describe each chart, diagram, map or picture in a PDF in words, so
+   * figures are searchable. Each description follows the figure's caption as a
+   * `> **[Figure description]**` quote, and states only what the figure shows, never
+   * values read off it. Adds 1 credit per page with a described figure.
+   */
+  describeFigures?: boolean;
 
   /**
    * Query param: File type hint, such as `pdf`, `docx`, `xlsx`, `pptx`, `html`,
