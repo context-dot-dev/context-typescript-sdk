@@ -23,6 +23,7 @@ export class Parse extends APIResource {
     const {
       client,
       extension,
+      forceOcr,
       includeImages,
       includeLinks,
       includeNumberedPages,
@@ -38,6 +39,7 @@ export class Parse extends APIResource {
       query: {
         client,
         extension,
+        forceOcr,
         includeImages,
         includeLinks,
         includeNumberedPages,
@@ -225,6 +227,13 @@ export interface ParseHandleParams {
     | 'pbm'
     | 'pgm'
     | 'pnm';
+
+  /**
+   * Query param: OCR every PDF page in the `pdf` page range, even pages with a
+   * readable text layer, and use the OCR text for each page it reads. Implies `ocr`.
+   * Adds 1 credit per page read.
+   */
+  forceOcr?: boolean;
 
   /**
    * Query param: Include image references in the Markdown.
