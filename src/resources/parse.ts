@@ -22,6 +22,7 @@ export class Parse extends APIResource {
    *   shortenBase64Images: true,
    *   useMainContentOnly: false,
    *   ocr: false,
+   *   forceOcr: false,
    *   includeNumberedPages: false,
    *   zdr: 'disabled',
    * });
@@ -39,6 +40,7 @@ export class Parse extends APIResource {
       shortenBase64Images,
       useMainContentOnly,
       ocr,
+      forceOcr,
       includeNumberedPages,
       pdf,
       client,
@@ -54,6 +56,7 @@ export class Parse extends APIResource {
         shortenBase64Images,
         useMainContentOnly,
         ocr,
+        forceOcr,
         includeNumberedPages,
         pdf,
         client,
@@ -168,6 +171,11 @@ export interface ParseHandleParams {
    * @default false
    */
   ocr?: boolean;
+  /**
+   * OCR every PDF page in the `pdf` page range, even pages with a readable text layer, and use the OCR text for each page it reads. Implies `ocr`. Adds 1 credit per page read.
+   * @default false
+   */
+  forceOcr?: boolean;
   /**
    * Start each PDF page in the Markdown with a `<!-- page N -->` line, where `N` is the original 1-based page number.
    * @default false

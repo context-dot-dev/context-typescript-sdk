@@ -98,6 +98,7 @@ const parse = await client.parse.handle(new File(['string'], 'string'), {
   shortenBase64Images: true,
   useMainContentOnly: false,
   ocr: false,
+  forceOcr: false,
   includeNumberedPages: false,
   zdr: 'disabled',
 });
