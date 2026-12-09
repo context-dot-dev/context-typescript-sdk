@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.31.2](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.31.1...v3.31.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **parse:** ocr pdf pages whose text layer is garbage and add forceOcr ([#3766](https://github.com/context-dot-dev/context-typescript-sdk/issues/3766)) ([d183665](https://github.com/context-dot-dev/context-typescript-sdk/commit/d1836651a6ebe1efa68296eb2644396d31856233))
+
 ## [3.31.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.31.0...v3.31.1) (2026-12-08)
 
 
