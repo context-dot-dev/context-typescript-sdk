@@ -1,6 +1,6 @@
 {
   "name": "context.dev",
-  "version": "0.1.0",
+  "version": "3.32.0-beta",
   "description": "Scrape, crawl, search, and monitor the web, extract structured data, and look up brands, people, companies, news, academic papers, and researched answers.",
   "author": "Context Dev <hello@context.dev>",
   "repository": {
