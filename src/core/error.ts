@@ -23,13 +23,21 @@ export class APIError<
     this.error = error;
   }
 
+  private static safeStringify(value: unknown): string | undefined {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return undefined;
+    }
+  }
+
   private static makeMessage(status: number | undefined, error: any, message: string | undefined) {
     const msg =
       error?.message ?
         typeof error.message === 'string' ?
           error.message
-        : JSON.stringify(error.message)
-      : error ? JSON.stringify(error)
+        : APIError.safeStringify(error.message)
+      : error ? APIError.safeStringify(error)
       : message;
 
     if (status && msg) {

@@ -16,6 +16,8 @@ npm install context.dev
 
 Set `CONTEXT_DEV_API_KEY` to your API key; the client reads it automatically.
 
+You can also try `client.web.search` and `client.web.scrape` without an API key by passing `{ apiKey: '' }` (which ignores ambient `CONTEXT_DEV_API_KEY` and `Authorization` in `CONTEXT_DEV_CUSTOM_HEADERS`), or by leaving both unset (see [`examples/keyless_quickstart.ts`](examples/keyless_quickstart.ts)).
+
 ### Scrape markdown and HTML
 
 The full API of this library can be found in [api.md](api.md).

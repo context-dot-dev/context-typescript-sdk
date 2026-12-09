@@ -227,11 +227,11 @@ export class ContextDev {
    * @param {HeadersLike} opts.defaultHeaders - Default headers to include with every request to the API.
    * @param {Record<string, string | undefined>} opts.defaultQuery - Default query parameters to include with every request to the API.
    */
-  constructor({
-    baseURL = readEnv('CONTEXT_DEV_BASE_URL'),
-    apiKey = readEnv('CONTEXT_DEV_API_KEY') ?? null,
-    ...opts
-  }: ClientOptions = {}) {
+  constructor({ baseURL = readEnv('CONTEXT_DEV_BASE_URL'), apiKey: rawApiKey, ...opts }: ClientOptions = {}) {
+    const explicitKeyless = rawApiKey === null || (typeof rawApiKey === 'string' && rawApiKey.trim() === '');
+    const resolvedApiKey = rawApiKey === undefined ? readEnv('CONTEXT_DEV_API_KEY') ?? null : rawApiKey;
+    const apiKey = typeof resolvedApiKey === 'string' && resolvedApiKey.trim() === '' ? null : resolvedApiKey;
+
     const options: ClientOptions = {
       apiKey,
       ...opts,
@@ -259,10 +259,14 @@ export class ContextDev {
       for (const line of customHeadersEnv.split('\n')) {
         const colon = line.indexOf(':');
         if (colon >= 0) {
-          parsed[line.substring(0, colon).trim()] = line.substring(colon + 1).trim();
+          const key = line.substring(0, colon).trim();
+          if (explicitKeyless && key.toLowerCase() === 'authorization') {
+            continue;
+          }
+          parsed[key] = line.substring(colon + 1).trim();
         }
       }
-      options.defaultHeaders = { ...parsed, ...options.defaultHeaders };
+      options.defaultHeaders = buildHeaders([parsed, options.defaultHeaders]);
     }
 
     this._options = options;
@@ -274,6 +278,21 @@ export class ContextDev {
    * Create a new client instance re-using the same options given to the current client with optional overriding.
    */
   withOptions(options: Partial<ClientOptions>): this {
+    const explicitKeyless =
+      options.apiKey === null || (typeof options.apiKey === 'string' && options.apiKey.trim() === '');
+    const nextApiKey = options.apiKey === undefined ? this.apiKey : options.apiKey;
+    const hasDefaultHeadersOverride = Object.prototype.hasOwnProperty.call(options, 'defaultHeaders');
+
+    let defaultHeaders = options.defaultHeaders;
+    if (!hasDefaultHeadersOverride) {
+      defaultHeaders = this._options.defaultHeaders;
+      if (explicitKeyless && defaultHeaders) {
+        const stripped = buildHeaders([defaultHeaders]);
+        stripped.values.delete('authorization');
+        defaultHeaders = stripped;
+      }
+    }
+
     const client = new (this.constructor as any as new (props: ClientOptions) => typeof this)({
       ...this._options,
       baseURL: this.baseURL,
@@ -283,8 +302,9 @@ export class ContextDev {
       logLevel: this.logLevel,
       fetch: this.fetch,
       fetchOptions: this.fetchOptions,
-      apiKey: this.apiKey,
       ...options,
+      apiKey: nextApiKey,
+      defaultHeaders,
     });
     return client;
   }
@@ -305,7 +325,7 @@ export class ContextDev {
   }
 
   protected async authHeaders(opts: FinalRequestOptions): Promise<NullableHeaders | undefined> {
-    if (this.apiKey == null) {
+    if (this.apiKey == null || this.apiKey.trim() === '') {
       return undefined;
     }
     return buildHeaders([{ Authorization: `Bearer ${this.apiKey}` }]);
@@ -504,12 +524,58 @@ export class ContextDev {
     } with status ${response.status} in ${headersTime - startTime}ms`;
 
     if (!response.ok) {
-      const shouldRetry = await this.shouldRetry(response);
+      const retryAfterMillis = this.parseRetryAfterMillis(response.headers);
+      let prefetchedErrText: string | undefined;
+      let prefetchedErrJSON: any;
+      let hasPrefetchedBody = false;
+
+      if (retriesRemaining && this.needsRateLimitBodyForRetry(response, retryAfterMillis)) {
+        const remainingBudgetMs = Math.max(0, timeout - (Date.now() - startTime));
+        try {
+          prefetchedErrText = await this.readResponseTextWithTimeout(
+            response,
+            remainingBudgetMs,
+            options.signal,
+          );
+          prefetchedErrJSON = safeJSON(prefetchedErrText) as any;
+          hasPrefetchedBody = true;
+        } catch (readErr) {
+          await Shims.CancelReadableStream(response.body).catch(() => {});
+          if (readErr instanceof Errors.APIUserAbortError || options.signal?.aborted) {
+            throw new Errors.APIUserAbortError();
+          }
+          const retryMessage = `retrying, ${retriesRemaining} attempts remaining`;
+          loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
+          loggerFor(this).debug(
+            `[${requestLogID}] response body read error (${retryMessage})`,
+            formatRequestDetails({
+              retryOfRequestLogID,
+              url: response.url,
+              status: response.status,
+              headers: response.headers,
+              message: castToError(readErr).message,
+              durationMs: Date.now() - startTime,
+            }),
+          );
+          return this.retryRequest(
+            options,
+            retriesRemaining,
+            retryOfRequestLogID ?? requestLogID,
+            response.headers,
+            response.status,
+            retryAfterMillis,
+          );
+        }
+      }
+
+      const shouldRetry = await this.shouldRetry(response, prefetchedErrJSON, retryAfterMillis);
       if (retriesRemaining && shouldRetry) {
         const retryMessage = `retrying, ${retriesRemaining} attempts remaining`;
 
         // We don't need the body of this response.
-        await Shims.CancelReadableStream(response.body);
+        if (!hasPrefetchedBody) {
+          await Shims.CancelReadableStream(response.body).catch(() => {});
+        }
         loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
         loggerFor(this).debug(
           `[${requestLogID}] response error (${retryMessage})`,
@@ -526,6 +592,8 @@ export class ContextDev {
           retriesRemaining,
           retryOfRequestLogID ?? requestLogID,
           response.headers,
+          response.status,
+          retryAfterMillis,
         );
       }
 
@@ -533,8 +601,24 @@ export class ContextDev {
 
       loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
 
-      const errText = await response.text().catch((err: any) => castToError(err).message);
-      const errJSON = safeJSON(errText) as any;
+      let errText: string;
+      if (hasPrefetchedBody) {
+        errText = prefetchedErrText ?? '';
+      } else if (response.status === 429) {
+        const remainingBudgetMs = Math.max(0, timeout - (Date.now() - startTime));
+        try {
+          errText = await this.readResponseTextWithTimeout(response, remainingBudgetMs, options.signal);
+        } catch (readErr) {
+          await Shims.CancelReadableStream(response.body).catch(() => {});
+          if (readErr instanceof Errors.APIUserAbortError || options.signal?.aborted) {
+            throw new Errors.APIUserAbortError();
+          }
+          errText = castToError(readErr).message;
+        }
+      } else {
+        errText = await response.text().catch((err: any) => castToError(err).message);
+      }
+      const errJSON = hasPrefetchedBody ? prefetchedErrJSON : (safeJSON(errText) as any);
       const errMessage = errJSON ? undefined : errText;
 
       loggerFor(this).debug(
@@ -604,7 +688,144 @@ export class ContextDev {
     }
   }
 
-  private async shouldRetry(response: Response): Promise<boolean> {
+  private async readResponseTextWithTimeout(
+    response: Response,
+    timeoutMs: number,
+    signal?: AbortSignal | null,
+  ): Promise<string> {
+    if (signal?.aborted) {
+      throw new Errors.APIUserAbortError();
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let onAbort: (() => void) | undefined;
+
+    try {
+      const textPromise = response.text();
+      // Prevent unhandled rejection if timeout/abort settles first.
+      textPromise.catch(() => {});
+
+      const racePromises: Promise<string>[] = [
+        textPromise,
+        new Promise<string>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new Errors.APIConnectionTimeoutError());
+          }, timeoutMs);
+        }),
+      ];
+
+      if (signal) {
+        racePromises.push(
+          new Promise<string>((_, reject) => {
+            onAbort = () => reject(new Errors.APIUserAbortError());
+            signal.addEventListener('abort', onAbort, { once: true });
+          }),
+        );
+      }
+
+      return await Promise.race(racePromises);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+    }
+  }
+
+  private async sleepWithSignal(ms: number, signal?: AbortSignal | null): Promise<void> {
+    if (signal?.aborted) {
+      throw new Errors.APIUserAbortError();
+    }
+    if (ms <= 0) {
+      await sleep(0);
+      if (signal?.aborted) {
+        throw new Errors.APIUserAbortError();
+      }
+      return;
+    }
+    if (!signal) {
+      await sleep(ms);
+      return;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        clearTimeout(timer);
+        reject(new Errors.APIUserAbortError());
+      };
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', onAbort);
+        resolve();
+      }, ms);
+      signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+
+  private parseStrictFiniteNumber(value: string): number | undefined {
+    const trimmed = value.trim();
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+      return undefined;
+    }
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+
+  private parseRetryAfterMillis(responseHeaders?: Headers | undefined): number | undefined {
+    const retryAfterMillisHeader = responseHeaders?.get('retry-after-ms');
+    if (retryAfterMillisHeader) {
+      const timeoutMs = this.parseStrictFiniteNumber(retryAfterMillisHeader);
+      if (timeoutMs !== undefined) {
+        return timeoutMs;
+      }
+    }
+
+    // About the Retry-After header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After
+    const retryAfterHeader = responseHeaders?.get('retry-after');
+    if (retryAfterHeader) {
+      const timeoutSeconds = this.parseStrictFiniteNumber(retryAfterHeader);
+      if (timeoutSeconds !== undefined) {
+        return timeoutSeconds * 1000;
+      }
+      const trimmed = retryAfterHeader.trim();
+      // Only parse RFC 7231 / RFC 850 / asctime HTTP-date values (reject arbitrary text like "90 seconds").
+      if (
+        /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i.test(
+          trimmed,
+        )
+      ) {
+        const parsedDate = Date.parse(trimmed);
+        if (Number.isFinite(parsedDate)) {
+          return parsedDate - Date.now();
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  private needsRateLimitBodyForRetry(response: Response, retryAfterMillis?: number): boolean {
+    if (response.status !== 429) return false;
+    const shouldRetryHeader = response.headers.get('x-should-retry');
+    if (shouldRetryHeader === 'true' || shouldRetryHeader === 'false') return false;
+    if (retryAfterMillis !== undefined && retryAfterMillis > 60_000) return false;
+    return true;
+  }
+
+  private isNonRetryableRateLimitBody(errJSON: unknown): boolean {
+    if (typeof errJSON !== 'object' || errJSON === null) return false;
+    const record = errJSON as Record<string, unknown>;
+    const topCode = record['error_code'];
+    if (topCode === 'KEYLESS_LIMIT_REACHED') return true;
+    const nested = record['error'];
+    if (typeof nested === 'object' && nested !== null) {
+      return (nested as Record<string, unknown>)['error_code'] === 'KEYLESS_LIMIT_REACHED';
+    }
+    return false;
+  }
+
+  private async shouldRetry(
+    response: Response,
+    errJSON?: unknown,
+    retryAfterMillis?: number,
+  ): Promise<boolean> {
     // Note this is not a standard header.
     const shouldRetryHeader = response.headers.get('x-should-retry');
 
@@ -618,8 +839,13 @@ export class ContextDev {
     // Retry on lock timeouts.
     if (response.status === 409) return true;
 
-    // Retry on rate limits.
-    if (response.status === 429) return true;
+    // Retry on rate limits unless the response signals a non-retryable keyless limit or a wait > 60s.
+    if (response.status === 429) {
+      const effectiveRetryAfter = retryAfterMillis ?? this.parseRetryAfterMillis(response.headers);
+      if (effectiveRetryAfter !== undefined && effectiveRetryAfter > 60_000) return false;
+      if (this.isNonRetryableRateLimitBody(errJSON)) return false;
+      return true;
+    }
 
     // Retry internal errors.
     if (response.status >= 500) return true;
@@ -632,36 +858,32 @@ export class ContextDev {
     retriesRemaining: number,
     requestLogID: string,
     responseHeaders?: Headers | undefined,
+    responseStatus?: number,
+    precomputedRetryAfterMillis?: number,
   ): Promise<APIResponseProps> {
     let timeoutMillis: number | undefined;
 
-    // Note the `retry-after-ms` header may not be standard, but is a good idea and we'd like proactive support for it.
-    const retryAfterMillisHeader = responseHeaders?.get('retry-after-ms');
-    if (retryAfterMillisHeader) {
-      const timeoutMs = parseFloat(retryAfterMillisHeader);
-      if (!Number.isNaN(timeoutMs)) {
-        timeoutMillis = timeoutMs;
-      }
-    }
-
-    // About the Retry-After header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After
-    const retryAfterHeader = responseHeaders?.get('retry-after');
-    if (retryAfterHeader && !timeoutMillis) {
-      const timeoutSeconds = parseFloat(retryAfterHeader);
-      if (!Number.isNaN(timeoutSeconds)) {
-        timeoutMillis = timeoutSeconds * 1000;
+    const parsedRetryAfter =
+      precomputedRetryAfterMillis !== undefined ? precomputedRetryAfterMillis : (
+        this.parseRetryAfterMillis(responseHeaders)
+      );
+    if (parsedRetryAfter !== undefined) {
+      if (responseStatus === 429) {
+        if (parsedRetryAfter >= 0 && parsedRetryAfter <= 60_000) {
+          timeoutMillis = parsedRetryAfter;
+        }
       } else {
-        timeoutMillis = Date.parse(retryAfterHeader) - Date.now();
+        timeoutMillis = parsedRetryAfter;
       }
     }
 
-    // If the API asks us to wait a certain amount of time, just do what it
+    // If the API asks us to wait a reasonable amount of time, just do what it
     // says, but otherwise calculate a default
     if (timeoutMillis === undefined) {
       const maxRetries = options.maxRetries ?? this.maxRetries;
       timeoutMillis = this.calculateDefaultRetryTimeoutMillis(retriesRemaining, maxRetries);
     }
-    await sleep(timeoutMillis);
+    await this.sleepWithSignal(timeoutMillis, options.signal);
 
     return this.makeRequest(options, retriesRemaining - 1, requestLogID);
   }
