@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.32.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.31.2...v3.32.0) (2026-12-09)
+
+
+### Features
+
+* **parse:** describe pdf charts, diagrams and pictures with a vision model on request ([#3806](https://github.com/context-dot-dev/context-typescript-sdk/issues/3806)) ([6fe263f](https://github.com/context-dot-dev/context-typescript-sdk/commit/6fe263ff326d8cb418c75bf759d07e5047e970c9))
+
 ## [3.31.2](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.31.1...v3.31.2) (2026-12-09)
 
 
