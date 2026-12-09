@@ -18,6 +18,7 @@ describe.concurrent('resource parse', () => {
         useMainContentOnly: false,
         ocr: false,
         forceOcr: false,
+        describeFigures: false,
         includeNumberedPages: false,
         zdr: 'disabled',
       });
@@ -36,6 +37,7 @@ describe.concurrent('resource parse', () => {
         useMainContentOnly: false,
         ocr: false,
         forceOcr: false,
+        describeFigures: false,
         includeNumberedPages: false,
         pdf: {
           start: 1,

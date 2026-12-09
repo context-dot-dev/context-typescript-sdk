@@ -23,6 +23,7 @@ export class Parse extends APIResource {
    *   useMainContentOnly: false,
    *   ocr: false,
    *   forceOcr: false,
+   *   describeFigures: false,
    *   includeNumberedPages: false,
    *   zdr: 'disabled',
    * });
@@ -41,6 +42,7 @@ export class Parse extends APIResource {
       useMainContentOnly,
       ocr,
       forceOcr,
+      describeFigures,
       includeNumberedPages,
       pdf,
       client,
@@ -57,6 +59,7 @@ export class Parse extends APIResource {
         useMainContentOnly,
         ocr,
         forceOcr,
+        describeFigures,
         includeNumberedPages,
         pdf,
         client,
@@ -176,6 +179,11 @@ export interface ParseHandleParams {
    * @default false
    */
   forceOcr?: boolean;
+  /**
+   * Describe each chart, diagram, map or picture in a PDF in words, so figures are searchable. Each description follows the figure's caption as a `> **[Figure description]**` quote, and states only what the figure shows, never values read off it. Adds 1 credit per page with a described figure.
+   * @default false
+   */
+  describeFigures?: boolean;
   /**
    * Start each PDF page in the Markdown with a `<!-- page N -->` line, where `N` is the original 1-based page number.
    * @default false
