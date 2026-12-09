@@ -1764,6 +1764,10 @@ export interface WebScrapeResponse {
    */
   request_id: string;
   /**
+   * One outcome per action in `sharedParams.actions`, in request order. Present when actions ran. When any action is not `applied`, every requested output fails with `ACTION_FAILED` and the request is not billed.
+   */
+  actionsApplied?: Array<WebScrapeResponse.ActionsApplied>;
+  /**
    * `true` when at least one requested output succeeded but others failed or are incomplete. Absent otherwise.
    */
   isPartial?: true;
@@ -2310,6 +2314,22 @@ export namespace WebScrapeResponse {
      * @minimum 0
      */
     age_ms: number;
+  }
+
+  export interface ActionsApplied {
+    instruction: string;
+    /**
+     * `applied`: the requested page state was visibly verified. `failed`: it was not verified. `skipped`: it was not attempted.
+     */
+    status: 'applied' | 'failed' | 'skipped';
+    method?: string;
+    targetDescription?: string;
+    /**
+     * Visible page evidence used to verify an applied action.
+     */
+    completionEvidence?: string;
+    error?: string;
+    durationMs?: number;
   }
 
   export interface KeyMetadata {
