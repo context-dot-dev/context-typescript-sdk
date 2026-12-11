@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.35.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.34.0...v3.35.0) (2026-12-11)
+
+
+### Features
+
+* **scrape:** report whether a page changed since the last scrape ([#3867](https://github.com/context-dot-dev/context-typescript-sdk/issues/3867)) ([5e9d912](https://github.com/context-dot-dev/context-typescript-sdk/commit/5e9d912bc9bdae4adfdca78b5b2b49a2c38fa309))
+
 ## [3.34.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.33.0...v3.34.0) (2026-12-11)
 
 
