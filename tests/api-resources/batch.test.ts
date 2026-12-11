@@ -128,6 +128,7 @@ describe('resource batch', () => {
         data: {
           formats: {
             bytes: true,
+            changes: true,
             highlights: true,
             html: true,
             images: true,
@@ -150,6 +151,7 @@ describe('resource batch', () => {
               meta: { foo: 'bar' },
             },
           ],
+          changesParams: { diff: true, streamId: 'x' },
           highlightsParams: { query: 'x', maxCharacters: 100 },
           imageParams: { dedupe: 'none', enrich: ['dimensions'] },
           jsonParams: {

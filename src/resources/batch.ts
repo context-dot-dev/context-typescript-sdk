@@ -582,6 +582,13 @@ export namespace BatchRetrieveResponse {
     bytes?: boolean;
 
     /**
+     * Report whether the page changed since your last scrape of this URL with the same
+     * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
+     * available with ZDR.
+     */
+    changes?: boolean;
+
+    /**
      * Return Markdown excerpts relevant to `highlightsParams.query`.
      */
     highlights?: boolean;
@@ -883,6 +890,13 @@ export namespace BatchListResponse {
       bytes?: boolean;
 
       /**
+       * Report whether the page changed since your last scrape of this URL with the same
+       * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
+       * available with ZDR.
+       */
+      changes?: boolean;
+
+      /**
        * Return Markdown excerpts relevant to `highlightsParams.query`.
        */
       highlights?: boolean;
@@ -1157,6 +1171,13 @@ export namespace BatchCancelResponse {
     bytes?: boolean;
 
     /**
+     * Report whether the page changed since your last scrape of this URL with the same
+     * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
+     * available with ZDR.
+     */
+    changes?: boolean;
+
+    /**
      * Return Markdown excerpts relevant to `highlightsParams.query`.
      */
     highlights?: boolean;
@@ -1344,6 +1365,13 @@ export namespace BatchGetResultsResponse {
       cache_metadata: Result.CacheMetadata;
 
       /**
+       * Whether the page changed since your last scrape of this URL. Compares the page
+       * Markdown, ignoring whitespace, with your last successful scrape that had
+       * `formats.changes` on and the same content options.
+       */
+      changes: Result.Changes;
+
+      /**
        * Relevant Markdown excerpts in page order. `[Heading]` adds context; `…` marks
        * omitted text.
        */
@@ -1490,6 +1518,71 @@ export namespace BatchGetResultsResponse {
          * retention bypassed the cache.
          */
         status: 'hit' | 'miss' | 'zdr';
+      }
+
+      /**
+       * Whether the page changed since your last scrape of this URL. Compares the page
+       * Markdown, ignoring whitespace, with your last successful scrape that had
+       * `formats.changes` on and the same content options.
+       */
+      export interface Changes {
+        /**
+         * How the page compares with your last scrape of it.
+         */
+        data: Changes.Data | null;
+
+        /**
+         * Whether you requested this output in `formats`.
+         */
+        requested: boolean;
+
+        /**
+         * `true` when the output succeeded, `false` when it failed, `null` when it was not
+         * requested.
+         */
+        success: boolean | null;
+
+        /**
+         * Machine-readable error code. Present only when `success` is `false`.
+         */
+        error_code?: string;
+
+        /**
+         * Human-readable explanation of the error and how to resolve it.
+         */
+        message?: string;
+      }
+
+      export namespace Changes {
+        /**
+         * How the page compares with your last scrape of it.
+         */
+        export interface Data {
+          /**
+           * Fingerprint of the page content. Two scrapes with the same value returned the
+           * same content.
+           */
+          contentHash: string;
+
+          /**
+           * Lines added (`+`) and removed (`-`) since your last scrape. `null` unless
+           * `changesParams.diff` is set, `status` is `changed`, and the change is small
+           * enough to diff: at most 400 changed lines on a page of up to 200,000 characters.
+           */
+          diff: string | null;
+
+          /**
+           * When you last scraped this page. `null` when `status` is `new`.
+           */
+          previousScrapeAt: string | null;
+
+          /**
+           * `new` when you have not scraped this page with these content options before,
+           * `changed` when its content differs from your last scrape, `unchanged` when it is
+           * the same.
+           */
+          status: 'new' | 'changed' | 'unchanged';
+        }
       }
 
       /**
@@ -2280,6 +2373,13 @@ export namespace BatchGetResultsResponse {
       cache_metadata: Result.CacheMetadata;
 
       /**
+       * Whether the page changed since your last scrape of this URL. Compares the page
+       * Markdown, ignoring whitespace, with your last successful scrape that had
+       * `formats.changes` on and the same content options.
+       */
+      changes: Result.Changes;
+
+      /**
        * Relevant Markdown excerpts in page order. `[Heading]` adds context; `…` marks
        * omitted text.
        */
@@ -2426,6 +2526,71 @@ export namespace BatchGetResultsResponse {
          * retention bypassed the cache.
          */
         status: 'hit' | 'miss' | 'zdr';
+      }
+
+      /**
+       * Whether the page changed since your last scrape of this URL. Compares the page
+       * Markdown, ignoring whitespace, with your last successful scrape that had
+       * `formats.changes` on and the same content options.
+       */
+      export interface Changes {
+        /**
+         * How the page compares with your last scrape of it.
+         */
+        data: Changes.Data | null;
+
+        /**
+         * Whether you requested this output in `formats`.
+         */
+        requested: boolean;
+
+        /**
+         * `true` when the output succeeded, `false` when it failed, `null` when it was not
+         * requested.
+         */
+        success: boolean | null;
+
+        /**
+         * Machine-readable error code. Present only when `success` is `false`.
+         */
+        error_code?: string;
+
+        /**
+         * Human-readable explanation of the error and how to resolve it.
+         */
+        message?: string;
+      }
+
+      export namespace Changes {
+        /**
+         * How the page compares with your last scrape of it.
+         */
+        export interface Data {
+          /**
+           * Fingerprint of the page content. Two scrapes with the same value returned the
+           * same content.
+           */
+          contentHash: string;
+
+          /**
+           * Lines added (`+`) and removed (`-`) since your last scrape. `null` unless
+           * `changesParams.diff` is set, `status` is `changed`, and the change is small
+           * enough to diff: at most 400 changed lines on a page of up to 200,000 characters.
+           */
+          diff: string | null;
+
+          /**
+           * When you last scraped this page. `null` when `status` is `new`.
+           */
+          previousScrapeAt: string | null;
+
+          /**
+           * `new` when you have not scraped this page with these content options before,
+           * `changed` when its content differs from your last scrape, `unchanged` when it is
+           * the same.
+           */
+          status: 'new' | 'changed' | 'unchanged';
+        }
       }
 
       /**
@@ -3277,6 +3442,13 @@ export namespace BatchSubmitResponse {
     bytes?: boolean;
 
     /**
+     * Report whether the page changed since your last scrape of this URL with the same
+     * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
+     * available with ZDR.
+     */
+    changes?: boolean;
+
+    /**
      * Return Markdown excerpts relevant to `highlightsParams.query`.
      */
     highlights?: boolean;
@@ -3467,6 +3639,11 @@ export namespace BatchSubmitParams {
       urls: Array<BatchUnifiedScrapeData.URL>;
 
       /**
+       * Options for the `changes` output. Requires `formats.changes: true`.
+       */
+      changesParams?: BatchUnifiedScrapeData.ChangesParams;
+
+      /**
        * Query for the `highlights` output. Required when `formats.highlights` is `true`,
        * and allowed only then.
        */
@@ -3551,6 +3728,13 @@ export namespace BatchSubmitParams {
         bytes?: boolean;
 
         /**
+         * Report whether the page changed since your last scrape of this URL with the same
+         * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
+         * available with ZDR.
+         */
+        changes?: boolean;
+
+        /**
          * Return Markdown excerpts relevant to `highlightsParams.query`.
          */
         highlights?: boolean;
@@ -3619,6 +3803,23 @@ export namespace BatchSubmitParams {
          * Custom JSON returned unchanged with this page's result.
          */
         meta?: { [key: string]: unknown };
+      }
+
+      /**
+       * Options for the `changes` output. Requires `formats.changes: true`.
+       */
+      export interface ChangesParams {
+        /**
+         * Also return the lines added and removed since your last scrape, as
+         * `changes.data.diff`.
+         */
+        diff?: boolean;
+
+        /**
+         * Keeps a separate change history for this URL. A scrape is compared only with
+         * your last scrape that used the same `streamId`.
+         */
+        streamId?: string;
       }
 
       /**
@@ -5041,6 +5242,11 @@ export namespace BatchSubmitParams {
       source: BatchUnifiedCrawlData.StartURL | BatchUnifiedCrawlData.Sitemap;
 
       /**
+       * Options for the `changes` output. Requires `formats.changes: true`.
+       */
+      changesParams?: BatchUnifiedCrawlData.ChangesParams;
+
+      /**
        * Query for the `highlights` output. Required when `formats.highlights` is `true`,
        * and allowed only then.
        */
@@ -5123,6 +5329,13 @@ export namespace BatchSubmitParams {
          * Return the original HTTP response body.
          */
         bytes?: boolean;
+
+        /**
+         * Report whether the page changed since your last scrape of this URL with the same
+         * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
+         * available with ZDR.
+         */
+        changes?: boolean;
 
         /**
          * Return Markdown excerpts relevant to `highlightsParams.query`.
@@ -5508,6 +5721,23 @@ export namespace BatchSubmitParams {
             kind: 'product';
           }
         }
+      }
+
+      /**
+       * Options for the `changes` output. Requires `formats.changes: true`.
+       */
+      export interface ChangesParams {
+        /**
+         * Also return the lines added and removed since your last scrape, as
+         * `changes.data.diff`.
+         */
+        diff?: boolean;
+
+        /**
+         * Keeps a separate change history for this URL. A scrape is compared only with
+         * your last scrape that used the same `streamId`.
+         */
+        streamId?: string;
       }
 
       /**
