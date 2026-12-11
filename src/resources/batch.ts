@@ -1651,6 +1651,14 @@ export namespace BatchGetResultsResponse {
          * Human-readable explanation of the error and how to resolve it.
          */
         message?: string;
+
+        /**
+         * Where the Markdown came from: `markdown-direct` when the site published it,
+         * `html-conversion` when we converted the page HTML. A page that switches source
+         * changes its Markdown without its content changing. Omitted when neither applies,
+         * such as for PDFs and other files.
+         */
+        source?: 'markdown-direct' | 'html-conversion';
       }
 
       /**
@@ -2515,6 +2523,14 @@ export namespace BatchGetResultsResponse {
          * Human-readable explanation of the error and how to resolve it.
          */
         message?: string;
+
+        /**
+         * Where the Markdown came from: `markdown-direct` when the site published it,
+         * `html-conversion` when we converted the page HTML. A page that switches source
+         * changes its Markdown without its content changing. Omitted when neither applies,
+         * such as for PDFs and other files.
+         */
+        source?: 'markdown-direct' | 'html-conversion';
       }
 
       /**
