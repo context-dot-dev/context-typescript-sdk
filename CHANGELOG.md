@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.34.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.33.0...v3.34.0) (2026-12-11)
+
+
+### Features
+
+* **scrape:** return background network responses matching URL patterns ([#3859](https://github.com/context-dot-dev/context-typescript-sdk/issues/3859)) ([703aa1f](https://github.com/context-dot-dev/context-typescript-sdk/commit/703aa1fa510a33f9e54af1e6b2d173e6e19d1c2a))
+
 ## [3.33.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.32.0...v3.33.0) (2026-12-11)
 
 
