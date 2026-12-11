@@ -150,6 +150,7 @@ describe('resource web', () => {
         images: true,
         json: true,
         markdown: true,
+        network: true,
         parse: true,
         product: true,
         screenshot: true,
@@ -172,6 +173,7 @@ describe('resource web', () => {
         sourcePreference: ['html-conversion'],
       },
       maxAgeMs: 0,
+      networkParams: { urls: ['https://*/api/events/*/prices*'] },
       parseParams: {
         rules: {
           title: 'h1',

@@ -1035,6 +1035,12 @@ export interface WebScrapeResponse {
   metadata: WebScrapeResponse.Metadata;
 
   /**
+   * Responses the page loaded from URLs matching `networkParams.urls`, in arrival
+   * order. Up to 20 responses of up to 2 MiB each. `[]` when none matched.
+   */
+  network: WebScrapeResponse.Network;
+
+  /**
    * Fields extracted by `parseParams`. Custom rules return each field after content
    * filters, with `null` when nothing matches (`[]` for `list` rules). Prebuilt
    * parsers return the record or lists described under `parseParams.parser`.
@@ -1474,6 +1480,64 @@ export namespace WebScrapeResponse {
        * Heading text with whitespace collapsed, truncated to 1000 characters.
        */
       text: string;
+    }
+  }
+
+  /**
+   * Responses the page loaded from URLs matching `networkParams.urls`, in arrival
+   * order. Up to 20 responses of up to 2 MiB each. `[]` when none matched.
+   */
+  export interface Network {
+    data: Array<Network.Data> | null;
+
+    /**
+     * Whether you requested this output in `formats`.
+     */
+    requested: boolean;
+
+    /**
+     * `true` when the output succeeded, `false` when it failed, `null` when it was not
+     * requested.
+     */
+    success: boolean | null;
+
+    /**
+     * Machine-readable error code. Present only when `success` is `false`.
+     */
+    error_code?: string;
+
+    /**
+     * Human-readable explanation of the error and how to resolve it.
+     */
+    message?: string;
+  }
+
+  export namespace Network {
+    export interface Data {
+      /**
+       * Response body after HTTP decompression, as text or base64 per `encoding`.
+       */
+      body: string;
+
+      /**
+       * `utf8` for text, JSON, XML, and HTML bodies; `base64` for others.
+       */
+      encoding: 'utf8' | 'base64';
+
+      /**
+       * HTTP status code.
+       */
+      status: number;
+
+      /**
+       * URL of the request.
+       */
+      url: string;
+
+      /**
+       * `Content-Type` of the response. Absent when the response has none.
+       */
+      contentType?: string;
     }
   }
 
@@ -2691,6 +2755,12 @@ export interface WebScrapeParams {
   maxAgeMs?: number;
 
   /**
+   * URL patterns for the `network` output. Required when `formats.network` is
+   * `true`, and allowed only then.
+   */
+  networkParams?: WebScrapeParams.NetworkParams;
+
+  /**
    * Custom rules or a prebuilt parser for the `parsed` output. Required when
    * `formats.parse` is `true`, and allowed only then.
    */
@@ -2772,6 +2842,14 @@ export namespace WebScrapeParams {
      * Return the page content, or a video transcript, as Markdown.
      */
     markdown?: boolean;
+
+    /**
+     * Return the responses from URLs matching `networkParams.urls` that finished
+     * loading before the page was captured, such as the JSON behind prices. Raise
+     * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
+     * the cache.
+     */
+    network?: boolean;
 
     /**
      * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
@@ -2864,6 +2942,17 @@ export namespace WebScrapeParams {
      * HTML, `markdown-direct` uses Markdown the site publishes.
      */
     sourcePreference?: Array<'html-conversion' | 'markdown-direct'>;
+  }
+
+  /**
+   * URL patterns for the `network` output. Required when `formats.network` is
+   * `true`, and allowed only then.
+   */
+  export interface NetworkParams {
+    /**
+     * Full-URL patterns where `*` matches any characters.
+     */
+    urls: Array<string>;
   }
 
   export interface CustomParser {

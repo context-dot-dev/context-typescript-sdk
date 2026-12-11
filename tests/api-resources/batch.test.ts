@@ -133,6 +133,7 @@ describe('resource batch', () => {
             images: true,
             json: true,
             markdown: true,
+            network: true,
             parse: true,
             product: true,
             screenshot: true,
@@ -167,6 +168,7 @@ describe('resource batch', () => {
             sourcePreference: ['html-conversion'],
           },
           maxAgeMs: 0,
+          networkParams: { urls: ['https://*/api/events/*/prices*'] },
           parseParams: {
             rules: {
               title: 'h1',
