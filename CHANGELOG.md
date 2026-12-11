@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.33.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.32.0...v3.33.0) (2026-12-11)
+
+
+### Features
+
+* **scrape:** report whether markdown was published by the site or converted from html ([#3819](https://github.com/context-dot-dev/context-typescript-sdk/issues/3819)) ([982c100](https://github.com/context-dot-dev/context-typescript-sdk/commit/982c10044a098cd5c37d0d7a270693b278eeaebc))
+
 ## [3.32.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.31.2...v3.32.0) (2026-12-09)
 
 
