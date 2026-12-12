@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.36.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.35.0...v3.36.0) (2026-12-12)
+
+
+### Features
+
+* **scrape:** choose which checks decide whether a page changed ([#3891](https://github.com/context-dot-dev/context-typescript-sdk/issues/3891)) ([6b37392](https://github.com/context-dot-dev/context-typescript-sdk/commit/6b373927cde84689460e959dc743a20c7930cd6a))
+
 ## [3.35.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.34.0...v3.35.0) (2026-12-11)
 
 
