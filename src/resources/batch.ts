@@ -1559,6 +1559,11 @@ export namespace BatchGetResultsResponse {
          */
         export interface Data {
           /**
+           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           */
+          checks: Data.Checks;
+
+          /**
            * Fingerprint of the page content. Two scrapes with the same value returned the
            * same content.
            */
@@ -1578,10 +1583,29 @@ export namespace BatchGetResultsResponse {
 
           /**
            * `new` when you have not scraped this page with these content options before,
-           * `changed` when its content differs from your last scrape, `unchanged` when it is
-           * the same.
+           * `changed` when any check in `changesParams.compareBy` changed since your last
+           * scrape, `unchanged` otherwise.
            */
           status: 'new' | 'changed' | 'unchanged';
+        }
+
+        export namespace Data {
+          /**
+           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           */
+          export interface Checks {
+            /**
+             * Whether the page content changed since your last scrape. `null` when `status` is
+             * `new`.
+             */
+            content: 'changed' | 'unchanged' | null;
+
+            /**
+             * Whether the page's `ETag` header changed since your last scrape. `null` when
+             * this scrape or the last one had no `ETag`.
+             */
+            etag: 'changed' | 'unchanged' | null;
+          }
         }
       }
 
@@ -2567,6 +2591,11 @@ export namespace BatchGetResultsResponse {
          */
         export interface Data {
           /**
+           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           */
+          checks: Data.Checks;
+
+          /**
            * Fingerprint of the page content. Two scrapes with the same value returned the
            * same content.
            */
@@ -2586,10 +2615,29 @@ export namespace BatchGetResultsResponse {
 
           /**
            * `new` when you have not scraped this page with these content options before,
-           * `changed` when its content differs from your last scrape, `unchanged` when it is
-           * the same.
+           * `changed` when any check in `changesParams.compareBy` changed since your last
+           * scrape, `unchanged` otherwise.
            */
           status: 'new' | 'changed' | 'unchanged';
+        }
+
+        export namespace Data {
+          /**
+           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           */
+          export interface Checks {
+            /**
+             * Whether the page content changed since your last scrape. `null` when `status` is
+             * `new`.
+             */
+            content: 'changed' | 'unchanged' | null;
+
+            /**
+             * Whether the page's `ETag` header changed since your last scrape. `null` when
+             * this scrape or the last one had no `ETag`.
+             */
+            etag: 'changed' | 'unchanged' | null;
+          }
         }
       }
 
@@ -3809,6 +3857,13 @@ export namespace BatchSubmitParams {
        * Options for the `changes` output. Requires `formats.changes: true`.
        */
       export interface ChangesParams {
+        /**
+         * Checks that decide `changes.data.status`: `content` compares the page content,
+         * `etag` compares its `ETag` header. The page is `changed` when any listed check
+         * changed. An `etag` check falls back to `content` when the page has no `ETag`.
+         */
+        compareBy?: Array<'content' | 'etag'>;
+
         /**
          * Also return the lines added and removed since your last scrape, as
          * `changes.data.diff`.
@@ -5727,6 +5782,13 @@ export namespace BatchSubmitParams {
        * Options for the `changes` output. Requires `formats.changes: true`.
        */
       export interface ChangesParams {
+        /**
+         * Checks that decide `changes.data.status`: `content` compares the page content,
+         * `etag` compares its `ETag` header. The page is `changed` when any listed check
+         * changed. An `etag` check falls back to `content` when the page has no `ETag`.
+         */
+        compareBy?: Array<'content' | 'etag'>;
+
         /**
          * Also return the lines added and removed since your last scrape, as
          * `changes.data.diff`.

@@ -151,7 +151,11 @@ describe('resource batch', () => {
               meta: { foo: 'bar' },
             },
           ],
-          changesParams: { diff: true, streamId: 'x' },
+          changesParams: {
+            compareBy: ['content'],
+            diff: true,
+            streamId: 'x',
+          },
           highlightsParams: { query: 'x', maxCharacters: 100 },
           imageParams: { dedupe: 'none', enrich: ['dimensions'] },
           jsonParams: {

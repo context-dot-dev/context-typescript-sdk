@@ -143,7 +143,11 @@ describe('resource web', () => {
   test.skip('scrape: required and optional params', async () => {
     const response = await client.web.scrape({
       url: 'https://example.com',
-      changesParams: { diff: true, streamId: 'x' },
+      changesParams: {
+        compareBy: ['content'],
+        diff: true,
+        streamId: 'x',
+      },
       formats: {
         bytes: true,
         changes: true,
