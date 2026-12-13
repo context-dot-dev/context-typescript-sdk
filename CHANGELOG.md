@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.36.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.36.0...v3.36.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **news:** reject probable epoch-second date filters ([#3912](https://github.com/context-dot-dev/context-typescript-sdk/issues/3912)) ([c1fc446](https://github.com/context-dot-dev/context-typescript-sdk/commit/c1fc4468c80b3e501cb80bc212b591f4f5fe826d))
+
+
+### Documentation
+
+* **web-search:** clarify highlights use the search query ([#3925](https://github.com/context-dot-dev/context-typescript-sdk/issues/3925)) ([336e88b](https://github.com/context-dot-dev/context-typescript-sdk/commit/336e88b13f647caf578ce3590ca6a02ac65886ba))
+
 ## [3.36.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.35.0...v3.36.0) (2026-12-12)
 
 
