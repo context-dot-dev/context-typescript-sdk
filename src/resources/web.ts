@@ -4316,8 +4316,9 @@ export interface WebSearchParams {
   freshness?: 'last_24_hours' | 'last_week' | 'last_month' | 'last_year';
 
   /**
-   * Return passages from each result page that are relevant to the query. Pages are
-   * read with the `markdownOptions` settings.
+   * Return passages from each result page relevant to the top-level `query`; this
+   * object only configures the output. Pages are read with the `markdownOptions`
+   * settings.
    */
   highlightsOptions?: WebSearchParams.HighlightsOptions | null;
 
@@ -4446,8 +4447,9 @@ export interface WebSearchParams {
 
 export namespace WebSearchParams {
   /**
-   * Return passages from each result page that are relevant to the query. Pages are
-   * read with the `markdownOptions` settings.
+   * Return passages from each result page relevant to the top-level `query`; this
+   * object only configures the output. Pages are read with the `markdownOptions`
+   * settings.
    */
   export interface HighlightsOptions {
     /**
