@@ -211,7 +211,8 @@ export interface NewsSearchParams {
 
   /**
    * Filters for the results. Use at most one of `sourceDomain`, `sourceCountry`,
-   * `articleLanguage`, or `articleType`, optionally combined with `date`.
+   * `articleLanguage`, or `articleType`, optionally combined with `date` (epoch
+   * milliseconds).
    */
   filterBy?: NewsSearchParams.FilterBy;
 
@@ -420,7 +421,8 @@ export namespace NewsSearchParams {
 
   /**
    * Filters for the results. Use at most one of `sourceDomain`, `sourceCountry`,
-   * `articleLanguage`, or `articleType`, optionally combined with `date`.
+   * `articleLanguage`, or `articleType`, optionally combined with `date` (epoch
+   * milliseconds).
    */
   export interface FilterBy {
     /**
