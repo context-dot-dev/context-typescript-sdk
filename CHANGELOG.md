@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.37.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.36.1...v3.37.0) (2026-12-14)
+
+
+### Features
+
+* **web-urls:** serve a site's URL list from a shared cache with maxAgeMs ([#3965](https://github.com/context-dot-dev/context-typescript-sdk/issues/3965)) ([3784908](https://github.com/context-dot-dev/context-typescript-sdk/commit/37849086bd28defb9521ff28d11d7d31625827aa))
+
 ## [3.36.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.36.0...v3.36.1) (2026-12-13)
 
 
