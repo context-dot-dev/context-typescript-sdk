@@ -917,6 +917,11 @@ export namespace WebExtractStyleguideResponse {
 
 export interface WebMapURLsResponse {
   /**
+   * Cache status of this response.
+   */
+  cache_metadata: WebMapURLsResponse.CacheMetadata;
+
+  /**
    * Normalized domain that was mapped.
    */
   domain: string;
@@ -950,6 +955,22 @@ export interface WebMapURLsResponse {
 }
 
 export namespace WebMapURLsResponse {
+  /**
+   * Cache status of this response.
+   */
+  export interface CacheMetadata {
+    /**
+     * Age of the cached data, in milliseconds. `0` for `miss` and `zdr`.
+     */
+    age_ms: number;
+
+    /**
+     * `hit` when served from cache, `miss` when fetched fresh, `zdr` when zero data
+     * retention bypassed the cache.
+     */
+    status: 'hit' | 'miss' | 'zdr';
+  }
+
   export interface URL {
     /**
      * Page URL.
@@ -2713,7 +2734,8 @@ export interface WebMapURLsParams {
   excludeUrlRegex?: string;
 
   /**
-   * HTTP headers to send to the target site. Requests with headers skip the cache.
+   * HTTP headers to send to the target site. Headers that carry credentials, such as
+   * `Cookie` or `Authorization`, skip the cache.
    */
   headers?: { [key: string]: string };
 
@@ -2721,6 +2743,12 @@ export interface WebMapURLsParams {
    * Include URLs on subdomains.
    */
   includeSubdomains?: boolean;
+
+  /**
+   * Maximum cache age in milliseconds. Defaults to 2 days (172800000 ms). Maximum: 1
+   * year (31536000000 ms). `0` fetches fresh.
+   */
+  maxAgeMs?: number | null;
 
   /**
    * Maximum number of URLs to return.
