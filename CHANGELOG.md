@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.38.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.37.1...v3.38.0) (2026-12-15)
+
+
+### Features
+
+* **search:** add POST /search for web, news, scholar, people and companies ([#4024](https://github.com/context-dot-dev/context-typescript-sdk/issues/4024)) ([9f0bf60](https://github.com/context-dot-dev/context-typescript-sdk/commit/9f0bf60914a6e602c7b371ba2fd4107d529b0d0f))
+
 ## [3.37.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.37.0...v3.37.1) (2026-12-15)
 
 
