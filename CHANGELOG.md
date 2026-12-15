@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.37.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.37.0...v3.37.1) (2026-12-15)
+
+
+### Refactors
+
+* **parse:** declare each parse format once and derive the extension, MIME and response-type tables from it ([#4007](https://github.com/context-dot-dev/context-typescript-sdk/issues/4007)) ([021b92a](https://github.com/context-dot-dev/context-typescript-sdk/commit/021b92afc5544c1f1ac271ec081db65ded3bec17))
+
 ## [3.37.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.36.1...v3.37.0) (2026-12-14)
 
 
