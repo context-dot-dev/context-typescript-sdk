@@ -124,13 +124,7 @@ export class Web extends APIResource {
    * Basic searches also work without an API key, with rate limits. Markdown and
    * highlights need an API key.
    *
-   * @example
-   * ```ts
-   * const response = await client.web.search({
-   *   query: 'Stripe API authentication',
-   *   numResults: 10,
-   * });
-   * ```
+   * @deprecated Use client.search() instead.
    */
   search(body: WebSearchParams, options?: RequestOptions): APIPromise<WebSearchResponse> {
     return this._client.post('/web/search', { body, ...options });

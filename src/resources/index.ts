@@ -92,3 +92,4 @@ export {
   type WebWebCrawlMdParams,
 } from './web';
 export { Webhooks, type RetryConfig } from './webhooks/webhooks';
+export { type SearchResponse, type SearchParams } from './top-level';

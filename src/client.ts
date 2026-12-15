@@ -16,6 +16,8 @@ import { VERSION } from './version';
 import * as Errors from './core/error';
 import * as Uploads from './core/uploads';
 import * as API from './resources/index';
+import * as TopLevelAPI from './resources/top-level';
+import { SearchParams, SearchResponse } from './resources/top-level';
 import { APIPromise } from './core/api-promise';
 import {
   Batch,
@@ -294,6 +296,35 @@ export class ContextDev {
    */
   #baseURLOverridden(): boolean {
     return this.baseURL !== 'https://api.context.dev/v1';
+  }
+
+  /**
+   * One endpoint for the web, news, research papers, people, and companies. Pick
+   * where to search with `index.id`, add that index's filters, and get ranked links
+   * back. Each result can include company, person, and paper records. A `self`
+   * record describes the result. A `mention` describes a person, company, or paper
+   * it references.
+   *
+   * Each 10 results cost 1 credit on `web`, `news`, and `scholar`, 10 on `people`
+   * (50 in `ultra` mode), and 2 on `companies` (10 in `ultra` mode). Highlights add
+   * 1 credit per 10 results.
+   *
+   * Page with `cursor` and `next_cursor` on every index but `web`, which returns up
+   * to 100 results in one page.
+   *
+   * Basic `web` searches, up to 10 results without highlights, also work without an
+   * API key, with rate limits. The other indexes and highlights need an API key.
+   *
+   * @example
+   * ```ts
+   * const response = await client.search({
+   *   query: 'attention is all you need',
+   *   index: { id: 'web', excludeDomains: ['reddit.com'] },
+   * });
+   * ```
+   */
+  search(body: TopLevelAPI.SearchParams, options?: RequestOptions): APIPromise<TopLevelAPI.SearchResponse> {
+    return this.post('/search', { body, ...options });
   }
 
   protected defaultQuery(): Record<string, string | undefined> | undefined {
@@ -889,6 +920,8 @@ ContextDev.Feedback = Feedback;
 
 export declare namespace ContextDev {
   export type RequestOptions = Opts.RequestOptions;
+
+  export { type SearchResponse as SearchResponse, type SearchParams as SearchParams };
 
   export {
     Parse as Parse,
