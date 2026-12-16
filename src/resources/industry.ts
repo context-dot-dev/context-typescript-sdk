@@ -5,7 +5,7 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Extract structured data, competitors, styleguides, and fonts from any website.
+ * Extract structured data, competitors, and fonts from any website.
  */
 export class Industry extends APIResource {
   /**

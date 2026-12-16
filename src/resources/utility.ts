@@ -9,8 +9,8 @@ import { RequestOptions } from '../internal/request-options';
  */
 export class Utility extends APIResource {
   /**
-   * Start fetching a domain's brand or styleguide data in the background so a later
-   * lookup returns faster. Accepts a domain or a work email.
+   * Start fetching a domain's brand data in the background so a later lookup returns
+   * faster. Accepts a domain or a work email.
    *
    * @example
    * ```ts
@@ -84,7 +84,8 @@ export interface UtilityPrefetchParams {
     | UtilityPrefetchParams.UtilityPrefetchEmailIdentifier;
 
   /**
-   * Data to prefetch.
+   * Data to prefetch. `brand` prepares everything `POST /brand` returns;
+   * `styleguide` prepares only the styleguide.
    */
   type: 'brand' | 'styleguide';
 

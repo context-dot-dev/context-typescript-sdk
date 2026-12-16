@@ -37,10 +37,13 @@ import {
 } from './resources/batch';
 import {
   Brand,
+  BrandLookupParams,
+  BrandLookupResponse,
   BrandRetrieveParams,
   BrandRetrieveResponse,
   BrandSearchParams,
   BrandSearchResponse,
+  LogoAsset,
 } from './resources/brand';
 import { Feedback, FeedbackSubmitParams, FeedbackSubmitResponse } from './resources/feedback';
 import {
@@ -860,11 +863,11 @@ export class ContextDev {
   parse: API.Parse = new API.Parse(this);
   web: API.Web = new API.Web(this);
   /**
-   * Retrieve a brand's logos, colors, company details, and social links, or find brands by name or domain.
+   * Get a brand's logos, colors, styleguide, company details, and social links, or find brands by name or domain.
    */
   brand: API.Brand = new API.Brand(this);
   /**
-   * Extract structured data, competitors, styleguides, and fonts from any website.
+   * Extract structured data, competitors, and fonts from any website.
    */
   industry: API.Industry = new API.Industry(this);
   /**
@@ -951,9 +954,12 @@ export declare namespace ContextDev {
 
   export {
     Brand as Brand,
+    type LogoAsset as LogoAsset,
     type BrandRetrieveResponse as BrandRetrieveResponse,
+    type BrandLookupResponse as BrandLookupResponse,
     type BrandSearchResponse as BrandSearchResponse,
     type BrandRetrieveParams as BrandRetrieveParams,
+    type BrandLookupParams as BrandLookupParams,
     type BrandSearchParams as BrandSearchParams,
   };
 

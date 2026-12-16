@@ -18,9 +18,12 @@ export {
 } from './batch';
 export {
   Brand,
+  type LogoAsset,
   type BrandRetrieveResponse,
+  type BrandLookupResponse,
   type BrandSearchResponse,
   type BrandRetrieveParams,
+  type BrandLookupParams,
   type BrandSearchParams,
 } from './brand';
 export { Browser } from './browser/browser';

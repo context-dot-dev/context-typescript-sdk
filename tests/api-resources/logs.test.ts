@@ -44,7 +44,7 @@ describe('resource logs', () => {
           key_id: 'x',
           limit: 1,
           page: 1,
-          path: '/brand/retrieve',
+          path: '/brand',
           search: 'acme.com',
           status_code: 500,
           tags: 'nightly-import,team-alpha',

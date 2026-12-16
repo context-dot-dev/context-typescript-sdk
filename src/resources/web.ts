@@ -50,10 +50,7 @@ export class Web extends APIResource {
    * and card styles, and downloadable font files. Every component style includes
    * ready-to-use CSS.
    *
-   * @example
-   * ```ts
-   * const response = await client.web.extractStyleguide();
-   * ```
+   * @deprecated Use client.brand.lookup() instead.
    */
   extractStyleguide(
     query: WebExtractStyleguideParams | null | undefined = {},

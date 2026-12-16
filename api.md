@@ -46,12 +46,15 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/brand.ts">LogoAsset</a></code>
 - <code><a href="./src/resources/brand.ts">BrandRetrieveResponse</a></code>
+- <code><a href="./src/resources/brand.ts">BrandLookupResponse</a></code>
 - <code><a href="./src/resources/brand.ts">BrandSearchResponse</a></code>
 
 Methods:
 
 - <code title="post /brand/retrieve">client.brand.<a href="./src/resources/brand.ts">retrieve</a>({ ...params }) -> BrandRetrieveResponse</code>
+- <code title="post /brand">client.brand.<a href="./src/resources/brand.ts">lookup</a>({ ...params }) -> BrandLookupResponse</code>
 - <code title="get /brand/search">client.brand.<a href="./src/resources/brand.ts">search</a>({ ...params }) -> BrandSearchResponse</code>
 
 # Industry
