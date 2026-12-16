@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.39.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.38.0...v3.39.0) (2026-12-16)
+
+
+### Features
+
+* **brand:** add POST /brand returning a brand with its styleguide ([#4038](https://github.com/context-dot-dev/context-typescript-sdk/issues/4038)) ([620e65d](https://github.com/context-dot-dev/context-typescript-sdk/commit/620e65d3cb9826533cac8c67e9ae4c3115eb3fe6))
+
 ## [3.38.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.37.1...v3.38.0) (2026-12-15)
 
 
