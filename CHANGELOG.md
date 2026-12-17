@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.40.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.39.0...v3.40.0) (2026-12-17)
+
+
+### Features
+
+* **brand:** return the site's favicon from POST /v1/brand ([#4088](https://github.com/context-dot-dev/context-typescript-sdk/issues/4088)) ([93a4dd9](https://github.com/context-dot-dev/context-typescript-sdk/commit/93a4dd92ff35290215187ce22a4e3e293343e5d6))
+
+
+### Documentation
+
+* **openapi:** rewrite public API descriptions for customers ([#4092](https://github.com/context-dot-dev/context-typescript-sdk/issues/4092)) ([6bc523d](https://github.com/context-dot-dev/context-typescript-sdk/commit/6bc523ded179441247b72799a3193a46c5bb61dc))
+
 ## [3.39.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.38.0...v3.39.0) (2026-12-16)
 
 
