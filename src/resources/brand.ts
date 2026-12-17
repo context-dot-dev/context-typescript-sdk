@@ -1018,6 +1018,12 @@ export namespace BrandLookupResponse {
     employees: Brand.Employees;
 
     /**
+     * Icon browsers show in the tab of the brand's website. `null` when the website
+     * has none of its own.
+     */
+    favicon: Brand.Favicon | null;
+
+    /**
      * Fonts the website uses.
      */
     fonts: Array<Brand.Font>;
@@ -1228,6 +1234,27 @@ export namespace BrandLookupResponse {
        * Lower bound of the headcount range.
        */
       min: number | null;
+    }
+
+    /**
+     * Icon browsers show in the tab of the brand's website. `null` when the website
+     * has none of its own.
+     */
+    export interface Favicon {
+      /**
+       * Height, in pixels.
+       */
+      height: number;
+
+      /**
+       * URL of the hosted image.
+       */
+      url: string;
+
+      /**
+       * Width, in pixels.
+       */
+      width: number;
     }
 
     export interface Font {
