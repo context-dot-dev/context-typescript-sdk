@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.42.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.41.1...v3.42.0) (2026-12-17)
+
+
+### Features
+
+* **news:** allow seven more publisher countries in search ([#4134](https://github.com/context-dot-dev/context-typescript-sdk/issues/4134)) ([189ac15](https://github.com/context-dot-dev/context-typescript-sdk/commit/189ac15e37f9c9124cc65a27e1be5d2276e1e27a))
+
+
+### Chores
+
+* **ml:** merge main and use shared TEI authentication for Modal ingestion ([189ac15](https://github.com/context-dot-dev/context-typescript-sdk/commit/189ac15e37f9c9124cc65a27e1be5d2276e1e27a))
+
+
+### Refactors
+
+* **scholar:** keep the ingestion deployment separate in the shared Modal script ([189ac15](https://github.com/context-dot-dev/context-typescript-sdk/commit/189ac15e37f9c9124cc65a27e1be5d2276e1e27a))
+
 ## [3.41.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.41.0...v3.41.1) (2026-12-17)
 
 
