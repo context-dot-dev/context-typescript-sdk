@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.41.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.41.0...v3.41.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **scrape:** compare short Doxygen pages beside large menus ([#4126](https://github.com/context-dot-dev/context-typescript-sdk/issues/4126)) ([b6636e9](https://github.com/context-dot-dev/context-typescript-sdk/commit/b6636e9c40d8bdb6b210ef559cc8839c4d6334d4))
+
 ## [3.41.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.40.0...v3.41.0) (2026-12-17)
 
 
