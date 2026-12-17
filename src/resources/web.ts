@@ -1011,7 +1011,9 @@ export interface WebScrapeResponse {
 
   /**
    * Whether the page's content changed since your last scrape with the same content
-   * options.
+   * options. If the page appears incomplete, `changes` can fail with
+   * `INCOMPLETE_CONTENT` even when Markdown succeeds. The previous baseline is
+   * preserved. Retry the scrape.
    */
   changes: WebScrapeResponse.Changes;
 
@@ -1165,7 +1167,9 @@ export namespace WebScrapeResponse {
 
   /**
    * Whether the page's content changed since your last scrape with the same content
-   * options.
+   * options. If the page appears incomplete, `changes` can fail with
+   * `INCOMPLETE_CONTENT` even when Markdown succeeds. The previous baseline is
+   * preserved. Retry the scrape.
    */
   export interface Changes {
     /**
