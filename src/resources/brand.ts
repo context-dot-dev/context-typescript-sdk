@@ -6,14 +6,12 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Get a brand's logos, colors, styleguide, company details, and social links, or find brands by name or domain.
+ * Get a company's logos, colors, fonts, website styles, and social links from a single identifier.
  */
 export class Brand extends APIResource {
   /**
-   * Look up a brand by domain, company name, work email, stock ticker, page URL, or
-   * card transaction descriptor. Returns logos, colors, backdrops, description,
-   * industries, address, stock listing, and social links. A `by_direct_url` lookup
-   * reads only that page.
+   * Turn a domain, name, email, ticker, URL, or card transaction into a brand:
+   * logos, colors, backdrops, social links, and company details.
    *
    * @deprecated Use client.brand.lookup() instead.
    */
@@ -22,11 +20,8 @@ export class Brand extends APIResource {
   }
 
   /**
-   * Look up a brand by domain, company name, work email, stock ticker, page URL, or
-   * card transaction descriptor. Returns logos, colors, fonts, backdrops,
-   * description, industries, address, stock listing, and social links, plus the
-   * website's styleguide: typography, spacing, shadows, and button and card styles.
-   * A `by_direct_url` lookup reads only that page.
+   * Turn a domain, name, email, ticker, URL, or card transaction into a complete
+   * brand: logos, colors, fonts, website styles, social links, and company details.
    *
    * @example
    * ```ts
@@ -41,10 +36,10 @@ export class Brand extends APIResource {
   }
 
   /**
-   * Autocomplete brand names and domains as a user types, with up to 10 brands
-   * ranked by popularity and a ready-to-use logo URL for each. Filter by country and
-   * primary language. Pass a returned `domain` to `POST /brand` for the full brand
-   * profile.
+   * Add brand autocomplete to any search box. Get up to 10 brands as your user
+   * types, ranked by popularity, each with a ready-to-use logo.
+   *
+   * Pass a result's `domain` to `POST /brand` for the complete brand.
    *
    * @example
    * ```ts
@@ -68,8 +63,7 @@ export interface LogoAsset {
   height: number;
 
   /**
-   * Background the image suits. `has_opaque_background` suits both, because the
-   * image has its own.
+   * Background the image suits. `has_opaque_background` works on both.
    */
   mode: 'light' | 'dark' | 'has_opaque_background';
 
@@ -136,8 +130,7 @@ export interface BrandRetrieveResponse {
   key_metadata?: BrandRetrieveResponse.KeyMetadata;
 
   /**
-   * `true` when the `timeoutOpts` deadline ended processing early. The response
-   * holds the data completed so far; unfinished fields are omitted.
+   * `true` when time ran out, so only the fields that finished are included.
    */
   partial?: boolean;
 }
@@ -948,8 +941,8 @@ export namespace BrandRetrieveResponse {
 
 export interface BrandLookupResponse {
   /**
-   * The brand's identity, visual assets, website styles, and company details. Every
-   * field is always present: unknown values are `null` and empty lists are `[]`.
+   * The brand's identity, visuals, website styles, and company details. Unknown
+   * values are `null`; empty lists are `[]`.
    */
   brand: BrandLookupResponse.Brand;
 
@@ -959,8 +952,7 @@ export interface BrandLookupResponse {
   cache_metadata: BrandLookupResponse.CacheMetadata;
 
   /**
-   * `true` when the `timeoutOpts` deadline ended processing early. Unfinished fields
-   * are `null` or empty.
+   * `true` when time ran out. Unfinished fields are `null` or empty.
    */
   partial: boolean;
 
@@ -978,8 +970,8 @@ export interface BrandLookupResponse {
 
 export namespace BrandLookupResponse {
   /**
-   * The brand's identity, visual assets, website styles, and company details. Every
-   * field is always present: unknown values are `null` and empty lists are `[]`.
+   * The brand's identity, visuals, website styles, and company details. Unknown
+   * values are `null`; empty lists are `[]`.
    */
   export interface Brand {
     /**
@@ -1089,8 +1081,8 @@ export namespace BrandLookupResponse {
     stock: Brand.Stock | null;
 
     /**
-     * Styles measured on the website. A style the website does not use is `null`, and
-     * so is the whole styleguide when the website could not be read.
+     * Styles measured on the live website. `null` when the website couldn't be read,
+     * or for any style it doesn't use.
      */
     styleguide: Brand.Styleguide | null;
   }
@@ -1269,8 +1261,8 @@ export namespace BrandLookupResponse {
       family: string;
 
       /**
-       * `google` for Google Fonts, `custom` for any other font file. `null` when the
-       * font has no file, such as a system font.
+       * `google` for Google Fonts, `custom` for other font files. `null` when there is
+       * no file, such as for a system font.
        */
       source: 'google' | 'custom' | null;
 
@@ -1797,8 +1789,8 @@ export namespace BrandLookupResponse {
     }
 
     /**
-     * Styles measured on the website. A style the website does not use is `null`, and
-     * so is the whole styleguide when the website could not be read.
+     * Styles measured on the live website. `null` when the website couldn't be read,
+     * or for any style it doesn't use.
      */
     export interface Styleguide {
       /**
@@ -2229,8 +2221,8 @@ export interface BrandSearchResponse {
   request_id: string;
 
   /**
-   * Up to 10 matching brands: name matches first, then domain matches, each group
-   * ordered by popularity. Empty when nothing matches.
+   * Up to 10 matching brands: name matches first, then domain matches, most popular
+   * first. Empty when nothing matches.
    */
   results: Array<BrandSearchResponse.Result>;
 
@@ -2248,8 +2240,8 @@ export namespace BrandSearchResponse {
     domain: string;
 
     /**
-     * Logo Link URL that serves the brand's logo with your organization's client ID.
-     * Use it directly as an image source.
+     * Ready-to-use logo URL, tied to your organization. Use it directly as an image
+     * source.
      */
     logo: string;
 
@@ -2808,55 +2800,53 @@ export declare namespace BrandRetrieveParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByDomainRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByDomainRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -3245,55 +3235,53 @@ export declare namespace BrandRetrieveParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByNameRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByNameRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -3439,55 +3427,53 @@ export declare namespace BrandRetrieveParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByEmailRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByEmailRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -3632,26 +3618,24 @@ export declare namespace BrandRetrieveParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
@@ -3733,31 +3717,31 @@ export declare namespace BrandRetrieveParams {
       | 'XETRA';
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByTickerRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByTickerRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -3766,7 +3750,7 @@ export declare namespace BrandRetrieveParams {
   export interface BrandRetrieveByDirectURLRequest {
     /**
      * Full `http` or `https` URL of the page to read, such as
-     * `https://stripe.com/enterprise`. Only this page is fetched.
+     * `https://stripe.com/enterprise`.
      */
     direct_url: string;
 
@@ -3776,44 +3760,43 @@ export declare namespace BrandRetrieveParams {
     type: 'by_direct_url';
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByDirectURLRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByDirectURLRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -4207,13 +4190,12 @@ export declare namespace BrandRetrieveParams {
       | null;
 
     /**
-     * Run extra verification so the returned brand matches the transaction with high
-     * confidence.
+     * Run extra checks so you only get a brand that matches with high confidence.
      */
     high_confidence_only?: boolean;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
@@ -4229,44 +4211,43 @@ export declare namespace BrandRetrieveParams {
     phone?: string | number;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveFromTransactionRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveFromTransactionRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -4421,55 +4402,53 @@ export declare namespace BrandLookupParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByDomainRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByDomainRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -4858,55 +4837,53 @@ export declare namespace BrandLookupParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByNameRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByNameRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -5052,55 +5029,53 @@ export declare namespace BrandLookupParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByEmailRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByEmailRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -5245,26 +5220,24 @@ export declare namespace BrandLookupParams {
 
     /**
      * Maximum age of cached brand data, in milliseconds. `0` always fetches fresh.
-     * Defaults to 90 days (7776000000 ms). Values above 1 year (31536000000 ms) are
-     * capped at 1 year.
+     * Defaults to 90 days, capped at 1 year.
      */
     maxAgeMs?: number;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
@@ -5346,31 +5319,31 @@ export declare namespace BrandLookupParams {
       | 'XETRA';
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByTickerRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByTickerRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -5379,7 +5352,7 @@ export declare namespace BrandLookupParams {
   export interface BrandRetrieveByDirectURLRequest {
     /**
      * Full `http` or `https` URL of the page to read, such as
-     * `https://stripe.com/enterprise`. Only this page is fetched.
+     * `https://stripe.com/enterprise`.
      */
     direct_url: string;
 
@@ -5389,44 +5362,43 @@ export declare namespace BrandLookupParams {
     type: 'by_direct_url';
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveByDirectURLRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveByDirectURLRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -5820,13 +5792,12 @@ export declare namespace BrandLookupParams {
       | null;
 
     /**
-     * Run extra verification so the returned brand matches the transaction with high
-     * confidence.
+     * Run extra checks so you only get a brand that matches with high confidence.
      */
     high_confidence_only?: boolean;
 
     /**
-     * Skip slower enrichment steps for a faster, less detailed response.
+     * Skip slower enrichment for a faster, less detailed response.
      */
     maxSpeed?: boolean;
 
@@ -5842,44 +5813,43 @@ export declare namespace BrandLookupParams {
     phone?: string | number;
 
     /**
-     * Access policy IDs to apply; each URL must pass all of them. Requires access
-     * policies enabled for your organization; otherwise returns
-     * `ACCESS_POLICIES_NOT_ENABLED`.
+     * IDs of access policies to apply. A URL must pass all of them. Access policies
+     * must be enabled for your organization.
      */
     policies?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     timeoutOpts?: BrandRetrieveFromTransactionRequest.TimeoutOpts;
 
     /**
-     * `enabled` turns off request logs and traces and keeps request and response
-     * content out of usage logs. Brand data and hosted assets may still be stored.
-     * Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * `enabled` keeps this request out of logs and traces, and its content out of
+     * usage logs. Brand data and hosted assets may still be stored. Needs ZDR on your
+     * organization, or returns 403 `ZDR_NOT_ENABLED`.
      */
     zdr?: 'enabled' | 'disabled';
   }
 
   export namespace BrandRetrieveFromTransactionRequest {
     /**
-     * Request deadline and what to return when it passes.
+     * How long to wait, and what to return when time runs out.
      */
     export interface TimeoutOpts {
       /**
-       * Deadline in milliseconds.
+       * Time limit in milliseconds.
        */
       milliseconds: number;
 
       /**
-       * `fail` returns 408 at the deadline. `return-partial` returns the results
-       * collected so far and marks the response as partial.
+       * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+       * in time.
        */
       behavior?: 'fail' | 'return-partial';
     }
@@ -5888,14 +5858,13 @@ export declare namespace BrandLookupParams {
 
 export interface BrandSearchParams {
   /**
-   * Search term, matched against the fields in `queryBy`, such as `nike`,
-   * `nike.com`, or `nik`.
+   * Text the user has typed so far, such as `stri`, `stripe`, or `stripe.com`.
    */
   query: string;
 
   /**
-   * Match the search term as a prefix, so `nik` matches Nike while the user is still
-   * typing. Set to `false` to match whole words only.
+   * Match as the user types, so `stri` finds Stripe. Set to `false` to match whole
+   * words only.
    */
   autocomplete?: boolean;
 
@@ -6280,19 +6249,18 @@ export interface BrandSearchParams {
     | 'zulu';
 
   /**
-   * Fields to match the search term against: `name`, `domain`, or both. Send a
-   * comma-separated list or repeat the parameter.
+   * Fields to search: `name`, `domain`, or both, as a comma-separated list.
    */
   queryBy?: Array<'name' | 'domain'>;
 
   /**
-   * Comma-separated labels for this request, such as `production,team-alpha`. Filter
-   * usage and request logs by them.
+   * Comma-separated labels, such as `production,team-alpha`. Filter usage and logs
+   * by them.
    */
   tags?: Array<string>;
 
   /**
-   * Maximum number of typos to tolerate when matching. `0` requires exact spelling.
+   * How many typos to allow. `0` requires exact spelling.
    */
   typoTolerance?: number;
 }

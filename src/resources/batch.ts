@@ -9,13 +9,12 @@ import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 
 /**
- * Scrape up to 100,000 URLs or crawl a site asynchronously.
+ * Scrape up to 100,000 URLs or crawl a whole site in one request.
  */
 export class Batch extends APIResource {
   /**
-   * Retrieve a batch's status, progress, and credit usage, plus links to download
-   * its results once it finishes. Result files are deleted 180 days after the batch
-   * finishes.
+   * Track a batch as it runs: pages done, credits used, and download links when it
+   * finishes. Results are kept for 180 days.
    *
    * @example
    * ```ts
@@ -27,8 +26,8 @@ export class Batch extends APIResource {
   }
 
   /**
-   * List your batches, newest first. Filter by status or tags, or search by batch
-   * ID, crawl source, or tag.
+   * See every batch you've run, newest first. Filter by status or tag, or search by
+   * ID, start URL, or domain.
    *
    * @example
    * ```ts
@@ -56,8 +55,8 @@ export class Batch extends APIResource {
   }
 
   /**
-   * Stop a batch from starting new pages. Pages already in progress finish, then the
-   * batch becomes `cancelled` and unused credits are refunded.
+   * Stop a batch and get your unused credits back. Pages already in progress finish
+   * first.
    *
    * @example
    * ```ts
@@ -69,9 +68,8 @@ export class Batch extends APIResource {
   }
 
   /**
-   * Page through a finished batch's results as JSON. Each record's `result` has the
-   * same outputs and per-format errors as `POST /web/scrape`. Results are kept for
-   * 180 days after the batch finishes.
+   * Read a finished batch's results as JSON, page by page, in the same shape as
+   * `POST /web/scrape`. Results are kept for 180 days.
    *
    * @example
    * ```ts
@@ -89,11 +87,12 @@ export class Batch extends APIResource {
   }
 
   /**
-   * Scrape up to 100,000 URLs, or crawl a site, asynchronously with every Scrape
-   * Anything format and option from `POST /web/scrape`. Poll `GET /batch/{batch_id}`
-   * or pass `webhook` to be notified when the batch finishes. URLs and credits are
-   * checked after the batch is accepted, so a batch that fails those checks ends as
-   * `failed` with a `failure` code instead of returning an error.
+   * Scrape up to 100,000 URLs or crawl a whole site in one request, with every
+   * Scrape Anything format. Get a webhook when it's done.
+   *
+   * Pass `webhook` to get notified, or track progress with `GET /batch/{batch_id}`.
+   * URLs and credits are checked after the batch is accepted, so a batch that fails
+   * those checks ends as `failed` with a `failure` code.
    *
    * @example
    * ```ts
@@ -148,8 +147,7 @@ export interface PageErrorCount {
 }
 
 /**
- * Why the batch as a whole failed. Individual page failures are counted in
- * `page_errors`.
+ * Why the whole batch failed. Single page failures are counted in `page_errors`.
  */
 export interface Failure {
   /**
@@ -280,8 +278,8 @@ export interface CrawlControls {
   max_depth: number | null;
 
   /**
-   * The `maxUrls` submitted with the crawl. A sitemap crawl scrapes only the URLs
-   * its sitemap lists, up to this many, so `input.reserved` can be lower.
+   * Page limit submitted with the crawl (`maxUrls`). A sitemap crawl can reserve
+   * fewer pages.
    */
   max_pages: number;
 
@@ -344,7 +342,7 @@ export namespace CrawlControls {
   }
 
   /**
-   * Further pages of a paginated list, such as page 2 of a catalog.
+   * More pages of a paginated list, such as page 2 of a catalog.
    */
   export interface CrawlPaginationMatcher {
     /**
@@ -418,8 +416,7 @@ export namespace CrawlControls {
  */
 export interface Intake {
   /**
-   * URLs dropped because another entry resolved to the same page. Sitemap crawls
-   * report duplicates too, since sitemaps often list a page more than once.
+   * URLs dropped because they point to the same page as another entry.
    */
   duplicates: number;
 
@@ -434,8 +431,8 @@ export interface Intake {
   reserved: number;
 
   /**
-   * `true` when `reserved` is a crawl ceiling, `false` when it is an exact URL
-   * count.
+   * `true` when `reserved` is the crawl's page limit, `false` when it is an exact
+   * URL count.
    */
   reserved_is_ceiling: boolean;
 
@@ -462,8 +459,7 @@ export interface BatchRetrieveResponse {
   credits: BatchRetrieveResponse.Credits;
 
   /**
-   * Why the batch as a whole failed. Individual page failures are counted in
-   * `page_errors`.
+   * Why the whole batch failed. Single page failures are counted in `page_errors`.
    */
   failure: Failure | null;
 
@@ -505,16 +501,14 @@ export interface BatchRetrieveResponse {
   request_id: string;
 
   /**
-   * Links to download the results. `null` until the batch finishes; the files are
-   * deleted 180 days after that.
+   * Links to download the results. `null` until the batch finishes. Files are
+   * deleted after 180 days.
    */
   results: BatchRetrieveResponse.Results | null;
 
   /**
-   * Current state. `pending` batches are being validated or are waiting for a slot
-   * under your plan's concurrent batch limit, `queued` batches are ready to start,
-   * and `running` batches are scraping. `completed`, `cancelled`, and `failed` are
-   * final.
+   * `pending` is being validated or waiting for a slot, `queued` is ready to start,
+   * and `running` is scraping. `completed`, `cancelled`, and `failed` are final.
    */
   status: 'pending' | 'queued' | 'running' | 'cancelling' | 'completed' | 'cancelled' | 'failed';
 
@@ -561,8 +555,7 @@ export namespace BatchRetrieveResponse {
     ocr_charged: number;
 
     /**
-     * Credits returned when the batch finishes, such as for failed or unattempted
-     * pages.
+     * Credits returned when the batch finishes, such as for failed or skipped pages.
      */
     refunded: number;
 
@@ -577,14 +570,13 @@ export namespace BatchRetrieveResponse {
    */
   export interface Formats {
     /**
-     * Return the original HTTP response body.
+     * Return the original file or response body, untouched.
      */
     bytes?: boolean;
 
     /**
-     * Report whether the page changed since your last scrape of this URL with the same
-     * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
-     * available with ZDR.
+     * Report whether the page changed since your last scrape. Always reads the live
+     * page, so `maxAgeMs` is ignored. Not available with ZDR.
      */
     changes?: boolean;
 
@@ -604,26 +596,24 @@ export namespace BatchRetrieveResponse {
     images?: boolean;
 
     /**
-     * Return an object matching `jsonParams.schema`, extracted from the page text and
-     * embedded data such as JSON-LD, meta tags, and framework state.
+     * Return structured data that matches your own schema (`jsonParams.schema`).
      */
     json?: boolean;
 
     /**
-     * Return the page content, or a video transcript, as Markdown.
+     * Return clean Markdown of the page, or a video's transcript.
      */
     markdown?: boolean;
 
     /**
-     * Return the responses from URLs matching `networkParams.urls` that finished
-     * loading before the page was captured, such as the JSON behind prices. Raise
-     * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
-     * the cache.
+     * Return the API responses a page loads, such as the JSON behind prices, from URLs
+     * matching `networkParams.urls`. Raise `sharedParams.waitFor` for late data. Adds
+     * 1 credit and skips the cache.
      */
     network?: boolean;
 
     /**
-     * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
+     * Return fields extracted with your CSS rules or a prebuilt parser, as `parsed`.
      */
     parse?: boolean;
 
@@ -660,8 +650,7 @@ export namespace BatchRetrieveResponse {
     failed: number;
 
     /**
-     * Accepted pages not yet attempted. A link-following crawl reports `0` once it
-     * finishes, since its unused page budget is not counted.
+     * Pages not attempted yet. A link-following crawl reports `0` once it finishes.
      */
     pending: number;
 
@@ -672,13 +661,13 @@ export namespace BatchRetrieveResponse {
   }
 
   /**
-   * Links to download the results. `null` until the batch finishes; the files are
-   * deleted 180 days after that.
+   * Links to download the results. `null` until the batch finishes. Files are
+   * deleted after 180 days.
    */
   export interface Results {
     /**
      * When these links expire, 24 hours after this response. Retrieve the batch again
-     * for fresh links.
+     * for fresh ones.
      */
     expires_at: string;
 
@@ -792,8 +781,7 @@ export namespace BatchListResponse {
     credits: Data.Credits;
 
     /**
-     * Why the batch as a whole failed. Individual page failures are counted in
-     * `page_errors`.
+     * Why the whole batch failed. Single page failures are counted in `page_errors`.
      */
     failure: BatchAPI.Failure | null;
 
@@ -824,16 +812,14 @@ export namespace BatchListResponse {
     progress: Data.Progress;
 
     /**
-     * Links to download the results. `null` until the batch finishes; the files are
-     * deleted 180 days after that.
+     * Links to download the results. `null` until the batch finishes. Files are
+     * deleted after 180 days.
      */
     results: Data.Results | null;
 
     /**
-     * Current state. `pending` batches are being validated or are waiting for a slot
-     * under your plan's concurrent batch limit, `queued` batches are ready to start,
-     * and `running` batches are scraping. `completed`, `cancelled`, and `failed` are
-     * final.
+     * `pending` is being validated or waiting for a slot, `queued` is ready to start,
+     * and `running` is scraping. `completed`, `cancelled`, and `failed` are final.
      */
     status: 'pending' | 'queued' | 'running' | 'cancelling' | 'completed' | 'cancelled' | 'failed';
 
@@ -869,8 +855,7 @@ export namespace BatchListResponse {
       ocr_charged: number;
 
       /**
-       * Credits returned when the batch finishes, such as for failed or unattempted
-       * pages.
+       * Credits returned when the batch finishes, such as for failed or skipped pages.
        */
       refunded: number;
 
@@ -885,14 +870,13 @@ export namespace BatchListResponse {
      */
     export interface Formats {
       /**
-       * Return the original HTTP response body.
+       * Return the original file or response body, untouched.
        */
       bytes?: boolean;
 
       /**
-       * Report whether the page changed since your last scrape of this URL with the same
-       * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
-       * available with ZDR.
+       * Report whether the page changed since your last scrape. Always reads the live
+       * page, so `maxAgeMs` is ignored. Not available with ZDR.
        */
       changes?: boolean;
 
@@ -912,26 +896,24 @@ export namespace BatchListResponse {
       images?: boolean;
 
       /**
-       * Return an object matching `jsonParams.schema`, extracted from the page text and
-       * embedded data such as JSON-LD, meta tags, and framework state.
+       * Return structured data that matches your own schema (`jsonParams.schema`).
        */
       json?: boolean;
 
       /**
-       * Return the page content, or a video transcript, as Markdown.
+       * Return clean Markdown of the page, or a video's transcript.
        */
       markdown?: boolean;
 
       /**
-       * Return the responses from URLs matching `networkParams.urls` that finished
-       * loading before the page was captured, such as the JSON behind prices. Raise
-       * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
-       * the cache.
+       * Return the API responses a page loads, such as the JSON behind prices, from URLs
+       * matching `networkParams.urls`. Raise `sharedParams.waitFor` for late data. Adds
+       * 1 credit and skips the cache.
        */
       network?: boolean;
 
       /**
-       * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
+       * Return fields extracted with your CSS rules or a prebuilt parser, as `parsed`.
        */
       parse?: boolean;
 
@@ -956,8 +938,7 @@ export namespace BatchListResponse {
       failed: number;
 
       /**
-       * Accepted pages not yet attempted. A link-following crawl reports `0` once it
-       * finishes, since its unused page budget is not counted.
+       * Pages not attempted yet. A link-following crawl reports `0` once it finishes.
        */
       pending: number;
 
@@ -968,13 +949,13 @@ export namespace BatchListResponse {
     }
 
     /**
-     * Links to download the results. `null` until the batch finishes; the files are
-     * deleted 180 days after that.
+     * Links to download the results. `null` until the batch finishes. Files are
+     * deleted after 180 days.
      */
     export interface Results {
       /**
        * When these links expire, 24 hours after this response. Retrieve the batch again
-       * for fresh links.
+       * for fresh ones.
        */
       expires_at: string;
 
@@ -1166,14 +1147,13 @@ export namespace BatchCancelResponse {
    */
   export interface Formats {
     /**
-     * Return the original HTTP response body.
+     * Return the original file or response body, untouched.
      */
     bytes?: boolean;
 
     /**
-     * Report whether the page changed since your last scrape of this URL with the same
-     * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
-     * available with ZDR.
+     * Report whether the page changed since your last scrape. Always reads the live
+     * page, so `maxAgeMs` is ignored. Not available with ZDR.
      */
     changes?: boolean;
 
@@ -1193,26 +1173,24 @@ export namespace BatchCancelResponse {
     images?: boolean;
 
     /**
-     * Return an object matching `jsonParams.schema`, extracted from the page text and
-     * embedded data such as JSON-LD, meta tags, and framework state.
+     * Return structured data that matches your own schema (`jsonParams.schema`).
      */
     json?: boolean;
 
     /**
-     * Return the page content, or a video transcript, as Markdown.
+     * Return clean Markdown of the page, or a video's transcript.
      */
     markdown?: boolean;
 
     /**
-     * Return the responses from URLs matching `networkParams.urls` that finished
-     * loading before the page was captured, such as the JSON behind prices. Raise
-     * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
-     * the cache.
+     * Return the API responses a page loads, such as the JSON behind prices, from URLs
+     * matching `networkParams.urls`. Raise `sharedParams.waitFor` for late data. Adds
+     * 1 credit and skips the cache.
      */
     network?: boolean;
 
     /**
-     * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
+     * Return fields extracted with your CSS rules or a prebuilt parser, as `parsed`.
      */
     parse?: boolean;
 
@@ -1313,8 +1291,7 @@ export namespace BatchGetResultsResponse {
    */
   export interface Ok {
     /**
-     * Credits charged for this page, including OCR. Cached results are priced the same
-     * as in `POST /web/scrape`.
+     * Credits charged for this page, including OCR.
      */
     credits_used: number;
 
@@ -1355,7 +1332,7 @@ export namespace BatchGetResultsResponse {
      */
     export interface Result {
       /**
-       * The original HTTP response body, unchanged by waits, actions, and filters.
+       * The original response body, untouched by waits, actions, and filters.
        */
       bytes: Result.Bytes;
 
@@ -1365,15 +1342,14 @@ export namespace BatchGetResultsResponse {
       cache_metadata: Result.CacheMetadata;
 
       /**
-       * Whether the page changed since your last scrape of this URL. Compares the page
-       * Markdown, ignoring whitespace, with your last successful scrape that had
-       * `formats.changes` on and the same content options.
+       * Whether the page's content changed since your last scrape with the same content
+       * options.
        */
       changes: Result.Changes;
 
       /**
-       * Relevant Markdown excerpts in page order. `[Heading]` adds context; `…` marks
-       * omitted text.
+       * Excerpts that best match your query, in page order. `[Heading]` adds context;
+       * `…` marks skipped text.
        */
       highlights: Result.Highlights;
 
@@ -1404,7 +1380,7 @@ export namespace BatchGetResultsResponse {
 
       /**
        * Responses the page loaded from URLs matching `networkParams.urls`, in arrival
-       * order. Up to 20 responses of up to 2 MiB each. `[]` when none matched.
+       * order. Up to 20, 2 MiB each.
        */
       network: Result.Network;
 
@@ -1437,21 +1413,20 @@ export namespace BatchGetResultsResponse {
       screenshot: Result.Screenshot;
 
       /**
-       * Final URL after redirects and browser actions. When the site blocks the request,
-       * the URL the request reached before the block.
+       * Final URL after redirects and browser actions, or the last one reached when the
+       * site blocks the request.
        */
       url: string;
 
       /**
-       * One outcome per action in `sharedParams.actions`, in request order. Present when
-       * actions ran. When any action is not `applied`, every requested output fails with
-       * `ACTION_FAILED` and the request is not billed.
+       * One outcome per browser action, in order. If any action isn't `applied`, every
+       * output fails with `ACTION_FAILED` and the request is free.
        */
       actionsApplied?: Array<Result.ActionsApplied>;
 
       /**
-       * `true` when at least one requested output succeeded but others failed or are
-       * incomplete. Absent otherwise.
+       * `true` when some outputs succeeded and others failed or are incomplete. Absent
+       * otherwise.
        */
       isPartial?: true;
 
@@ -1463,7 +1438,7 @@ export namespace BatchGetResultsResponse {
 
     export namespace Result {
       /**
-       * The original HTTP response body, unchanged by waits, actions, and filters.
+       * The original response body, untouched by waits, actions, and filters.
        */
       export interface Bytes {
         data: Bytes.Data | null;
@@ -1521,9 +1496,8 @@ export namespace BatchGetResultsResponse {
       }
 
       /**
-       * Whether the page changed since your last scrape of this URL. Compares the page
-       * Markdown, ignoring whitespace, with your last successful scrape that had
-       * `formats.changes` on and the same content options.
+       * Whether the page's content changed since your last scrape with the same content
+       * options.
        */
       export interface Changes {
         /**
@@ -1559,20 +1533,19 @@ export namespace BatchGetResultsResponse {
          */
         export interface Data {
           /**
-           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           * Each check on its own, whether or not `changesParams.compareBy` used it.
            */
           checks: Data.Checks;
 
           /**
-           * Fingerprint of the page content. Two scrapes with the same value returned the
-           * same content.
+           * Fingerprint of the page content. The same value means the same content.
            */
           contentHash: string;
 
           /**
-           * Lines added (`+`) and removed (`-`) since your last scrape. `null` unless
-           * `changesParams.diff` is set, `status` is `changed`, and the change is small
-           * enough to diff: at most 400 changed lines on a page of up to 200,000 characters.
+           * Lines added (`+`) and removed (`-`) since your last scrape. Needs
+           * `changesParams.diff`. `null` when nothing changed, or above 400 changed lines or
+           * 200,000 characters.
            */
           diff: string | null;
 
@@ -1582,16 +1555,15 @@ export namespace BatchGetResultsResponse {
           previousScrapeAt: string | null;
 
           /**
-           * `new` when you have not scraped this page with these content options before,
-           * `changed` when any check in `changesParams.compareBy` changed since your last
-           * scrape, `unchanged` otherwise.
+           * `new` on your first scrape of this page with these content options, `changed`
+           * when it differs from your last scrape, `unchanged` otherwise.
            */
           status: 'new' | 'changed' | 'unchanged';
         }
 
         export namespace Data {
           /**
-           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           * Each check on its own, whether or not `changesParams.compareBy` used it.
            */
           export interface Checks {
             /**
@@ -1602,7 +1574,7 @@ export namespace BatchGetResultsResponse {
 
             /**
              * Whether the page's `ETag` header changed since your last scrape. `null` when
-             * this scrape or the last one had no `ETag`.
+             * either scrape had none.
              */
             etag: 'changed' | 'unchanged' | null;
           }
@@ -1610,8 +1582,8 @@ export namespace BatchGetResultsResponse {
       }
 
       /**
-       * Relevant Markdown excerpts in page order. `[Heading]` adds context; `…` marks
-       * omitted text.
+       * Excerpts that best match your query, in page order. `[Heading]` adds context;
+       * `…` marks skipped text.
        */
       export interface Highlights {
         data: Array<string> | null;
@@ -1761,8 +1733,8 @@ export namespace BatchGetResultsResponse {
         error_code?: string;
 
         /**
-         * `true` when the page was too long to read in full, so values that appear only in
-         * the unread part may be missing.
+         * `true` when the page was too long to read in full, so some values may be
+         * missing.
          */
         isTruncated?: true;
 
@@ -1800,10 +1772,8 @@ export namespace BatchGetResultsResponse {
         message?: string;
 
         /**
-         * Where the Markdown came from: `markdown-direct` when the site published it,
-         * `html-conversion` when we converted the page HTML. A page that switches source
-         * changes its Markdown without its content changing. Omitted when neither applies,
-         * such as for PDFs and other files.
+         * Where the Markdown came from: `markdown-direct` (published by the site) or
+         * `html-conversion` (converted from the page). Omitted for PDFs and other files.
          */
         source?: 'markdown-direct' | 'html-conversion';
       }
@@ -1813,7 +1783,7 @@ export namespace BatchGetResultsResponse {
        */
       export interface Metadata {
         /**
-         * Other non-social meta tags that don't have their own field.
+         * Other meta tags that don't have their own field.
          */
         additionalMeta?: { [key: string]: string | Array<string> };
 
@@ -1833,7 +1803,7 @@ export namespace BatchGetResultsResponse {
         canonicalUrl?: string;
 
         /**
-         * Best available description, from standard, Open Graph, or Twitter meta tags.
+         * Best description found on the page.
          */
         description?: string;
 
@@ -1843,13 +1813,12 @@ export namespace BatchGetResultsResponse {
         favicon?: string;
 
         /**
-         * Headings (`h1` to `h6`) in document order, from the full page before any
-         * filtering. Up to 500. Omitted when the page has none.
+         * Headings (`h1` to `h6`) in page order, before any filtering. Up to 500.
          */
         headings?: Array<Metadata.Heading>;
 
         /**
-         * Main preview image URL, from Open Graph, Twitter, or image meta tags.
+         * Main preview image URL.
          */
         image?: string;
 
@@ -1869,7 +1838,7 @@ export namespace BatchGetResultsResponse {
         language?: string;
 
         /**
-         * Last-modified date or timestamp from page metadata, when present.
+         * When the page was last modified, when present.
          */
         modifiedTime?: string;
 
@@ -1879,7 +1848,7 @@ export namespace BatchGetResultsResponse {
         openGraph?: { [key: string]: string | Array<string> };
 
         /**
-         * Publish date or timestamp from page metadata, when present.
+         * When the page was published, when present.
          */
         publishedTime?: string;
 
@@ -1889,12 +1858,12 @@ export namespace BatchGetResultsResponse {
         robots?: string;
 
         /**
-         * Site or app name from page metadata.
+         * Name of the site or app.
          */
         siteName?: string;
 
         /**
-         * Best available page title.
+         * Best title found on the page.
          */
         title?: string;
 
@@ -1942,7 +1911,7 @@ export namespace BatchGetResultsResponse {
 
       /**
        * Responses the page loaded from URLs matching `networkParams.urls`, in arrival
-       * order. Up to 20 responses of up to 2 MiB each. `[]` when none matched.
+       * order. Up to 20, 2 MiB each.
        */
       export interface Network {
         data: Array<Network.Data> | null;
@@ -2192,8 +2161,8 @@ export namespace BatchGetResultsResponse {
             targetAudience: Array<string>;
 
             /**
-             * Product variants, such as colors or sizes, with their attributes and images.
-             * `[]` when none are found. May not include every variant the store offers.
+             * Product variants, such as colors or sizes. May not include every variant the
+             * store offers.
              */
             variants: Array<Product.Variant>;
           }
@@ -2201,24 +2170,22 @@ export namespace BatchGetResultsResponse {
           export namespace Product {
             export interface Variant {
               /**
-               * Attributes that define this variant, such as color, size, material, or pattern,
-               * as stated on the page.
+               * What sets this variant apart, such as color, size, material, or pattern.
                */
               attributes: { [key: string]: string };
 
               /**
-               * Image URLs the source attaches to this variant.
+               * Image URLs for this variant.
                */
               images: Array<string>;
 
               /**
-               * SKU of this variant. `null` when the source does not state one.
+               * SKU of this variant. `null` when not stated.
                */
               sku: string | null;
 
               /**
-               * URL of this variant or offer, when the source provides one. Several variants can
-               * share a URL.
+               * URL of this variant, when available. Variants can share a URL.
                */
               url: string | null;
 
@@ -2241,7 +2208,7 @@ export namespace BatchGetResultsResponse {
               currency?: string | null;
 
               /**
-               * Price of this variant, when the source states one per variant.
+               * Price of this variant, when stated.
                */
               price?: number | null;
             }
@@ -2254,8 +2221,8 @@ export namespace BatchGetResultsResponse {
        */
       export interface Profile {
         /**
-         * ID of the browser profile. After creating a profile, save it and pass it as
-         * `sharedParams.profile.profileId` with `type: "existing"`.
+         * ID of the browser profile. Save it, then pass it as
+         * `sharedParams.profile.profileId` to scrape as this user again.
          */
         id: string;
       }
@@ -2292,13 +2259,13 @@ export namespace BatchGetResultsResponse {
         instruction: string;
 
         /**
-         * `applied`: the requested page state was visibly verified. `failed`: it was not
-         * verified. `skipped`: it was not attempted.
+         * `applied` when the result was confirmed on the page, `failed` when it wasn't,
+         * and `skipped` when the action never ran.
          */
         status: 'applied' | 'failed' | 'skipped';
 
         /**
-         * Visible page evidence used to verify an applied action.
+         * What on the page confirmed the action worked.
          */
         completionEvidence?: string;
 
@@ -2353,8 +2320,7 @@ export namespace BatchGetResultsResponse {
     url: string;
 
     /**
-     * Credits charged for this page, including OCR. Cached results are priced the same
-     * as in `POST /web/scrape`.
+     * Credits charged for this page, including OCR.
      */
     credits_used?: number;
 
@@ -2374,20 +2340,18 @@ export namespace BatchGetResultsResponse {
     ocr_pages?: number;
 
     /**
-     * Per-format errors, when the scrape returned a response. Omitted when the page
-     * could not be scraped at all.
+     * Errors for each format. Omitted when the page couldn't be scraped at all.
      */
     result?: Error.Result;
   }
 
   export namespace Error {
     /**
-     * Per-format errors, when the scrape returned a response. Omitted when the page
-     * could not be scraped at all.
+     * Errors for each format. Omitted when the page couldn't be scraped at all.
      */
     export interface Result {
       /**
-       * The original HTTP response body, unchanged by waits, actions, and filters.
+       * The original response body, untouched by waits, actions, and filters.
        */
       bytes: Result.Bytes;
 
@@ -2397,15 +2361,14 @@ export namespace BatchGetResultsResponse {
       cache_metadata: Result.CacheMetadata;
 
       /**
-       * Whether the page changed since your last scrape of this URL. Compares the page
-       * Markdown, ignoring whitespace, with your last successful scrape that had
-       * `formats.changes` on and the same content options.
+       * Whether the page's content changed since your last scrape with the same content
+       * options.
        */
       changes: Result.Changes;
 
       /**
-       * Relevant Markdown excerpts in page order. `[Heading]` adds context; `…` marks
-       * omitted text.
+       * Excerpts that best match your query, in page order. `[Heading]` adds context;
+       * `…` marks skipped text.
        */
       highlights: Result.Highlights;
 
@@ -2436,7 +2399,7 @@ export namespace BatchGetResultsResponse {
 
       /**
        * Responses the page loaded from URLs matching `networkParams.urls`, in arrival
-       * order. Up to 20 responses of up to 2 MiB each. `[]` when none matched.
+       * order. Up to 20, 2 MiB each.
        */
       network: Result.Network;
 
@@ -2469,21 +2432,20 @@ export namespace BatchGetResultsResponse {
       screenshot: Result.Screenshot;
 
       /**
-       * Final URL after redirects and browser actions. When the site blocks the request,
-       * the URL the request reached before the block.
+       * Final URL after redirects and browser actions, or the last one reached when the
+       * site blocks the request.
        */
       url: string;
 
       /**
-       * One outcome per action in `sharedParams.actions`, in request order. Present when
-       * actions ran. When any action is not `applied`, every requested output fails with
-       * `ACTION_FAILED` and the request is not billed.
+       * One outcome per browser action, in order. If any action isn't `applied`, every
+       * output fails with `ACTION_FAILED` and the request is free.
        */
       actionsApplied?: Array<Result.ActionsApplied>;
 
       /**
-       * `true` when at least one requested output succeeded but others failed or are
-       * incomplete. Absent otherwise.
+       * `true` when some outputs succeeded and others failed or are incomplete. Absent
+       * otherwise.
        */
       isPartial?: true;
 
@@ -2495,7 +2457,7 @@ export namespace BatchGetResultsResponse {
 
     export namespace Result {
       /**
-       * The original HTTP response body, unchanged by waits, actions, and filters.
+       * The original response body, untouched by waits, actions, and filters.
        */
       export interface Bytes {
         data: Bytes.Data | null;
@@ -2553,9 +2515,8 @@ export namespace BatchGetResultsResponse {
       }
 
       /**
-       * Whether the page changed since your last scrape of this URL. Compares the page
-       * Markdown, ignoring whitespace, with your last successful scrape that had
-       * `formats.changes` on and the same content options.
+       * Whether the page's content changed since your last scrape with the same content
+       * options.
        */
       export interface Changes {
         /**
@@ -2591,20 +2552,19 @@ export namespace BatchGetResultsResponse {
          */
         export interface Data {
           /**
-           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           * Each check on its own, whether or not `changesParams.compareBy` used it.
            */
           checks: Data.Checks;
 
           /**
-           * Fingerprint of the page content. Two scrapes with the same value returned the
-           * same content.
+           * Fingerprint of the page content. The same value means the same content.
            */
           contentHash: string;
 
           /**
-           * Lines added (`+`) and removed (`-`) since your last scrape. `null` unless
-           * `changesParams.diff` is set, `status` is `changed`, and the change is small
-           * enough to diff: at most 400 changed lines on a page of up to 200,000 characters.
+           * Lines added (`+`) and removed (`-`) since your last scrape. Needs
+           * `changesParams.diff`. `null` when nothing changed, or above 400 changed lines or
+           * 200,000 characters.
            */
           diff: string | null;
 
@@ -2614,16 +2574,15 @@ export namespace BatchGetResultsResponse {
           previousScrapeAt: string | null;
 
           /**
-           * `new` when you have not scraped this page with these content options before,
-           * `changed` when any check in `changesParams.compareBy` changed since your last
-           * scrape, `unchanged` otherwise.
+           * `new` on your first scrape of this page with these content options, `changed`
+           * when it differs from your last scrape, `unchanged` otherwise.
            */
           status: 'new' | 'changed' | 'unchanged';
         }
 
         export namespace Data {
           /**
-           * Each check on its own, whichever ones `changesParams.compareBy` used.
+           * Each check on its own, whether or not `changesParams.compareBy` used it.
            */
           export interface Checks {
             /**
@@ -2634,7 +2593,7 @@ export namespace BatchGetResultsResponse {
 
             /**
              * Whether the page's `ETag` header changed since your last scrape. `null` when
-             * this scrape or the last one had no `ETag`.
+             * either scrape had none.
              */
             etag: 'changed' | 'unchanged' | null;
           }
@@ -2642,8 +2601,8 @@ export namespace BatchGetResultsResponse {
       }
 
       /**
-       * Relevant Markdown excerpts in page order. `[Heading]` adds context; `…` marks
-       * omitted text.
+       * Excerpts that best match your query, in page order. `[Heading]` adds context;
+       * `…` marks skipped text.
        */
       export interface Highlights {
         data: Array<string> | null;
@@ -2793,8 +2752,8 @@ export namespace BatchGetResultsResponse {
         error_code?: string;
 
         /**
-         * `true` when the page was too long to read in full, so values that appear only in
-         * the unread part may be missing.
+         * `true` when the page was too long to read in full, so some values may be
+         * missing.
          */
         isTruncated?: true;
 
@@ -2832,10 +2791,8 @@ export namespace BatchGetResultsResponse {
         message?: string;
 
         /**
-         * Where the Markdown came from: `markdown-direct` when the site published it,
-         * `html-conversion` when we converted the page HTML. A page that switches source
-         * changes its Markdown without its content changing. Omitted when neither applies,
-         * such as for PDFs and other files.
+         * Where the Markdown came from: `markdown-direct` (published by the site) or
+         * `html-conversion` (converted from the page). Omitted for PDFs and other files.
          */
         source?: 'markdown-direct' | 'html-conversion';
       }
@@ -2845,7 +2802,7 @@ export namespace BatchGetResultsResponse {
        */
       export interface Metadata {
         /**
-         * Other non-social meta tags that don't have their own field.
+         * Other meta tags that don't have their own field.
          */
         additionalMeta?: { [key: string]: string | Array<string> };
 
@@ -2865,7 +2822,7 @@ export namespace BatchGetResultsResponse {
         canonicalUrl?: string;
 
         /**
-         * Best available description, from standard, Open Graph, or Twitter meta tags.
+         * Best description found on the page.
          */
         description?: string;
 
@@ -2875,13 +2832,12 @@ export namespace BatchGetResultsResponse {
         favicon?: string;
 
         /**
-         * Headings (`h1` to `h6`) in document order, from the full page before any
-         * filtering. Up to 500. Omitted when the page has none.
+         * Headings (`h1` to `h6`) in page order, before any filtering. Up to 500.
          */
         headings?: Array<Metadata.Heading>;
 
         /**
-         * Main preview image URL, from Open Graph, Twitter, or image meta tags.
+         * Main preview image URL.
          */
         image?: string;
 
@@ -2901,7 +2857,7 @@ export namespace BatchGetResultsResponse {
         language?: string;
 
         /**
-         * Last-modified date or timestamp from page metadata, when present.
+         * When the page was last modified, when present.
          */
         modifiedTime?: string;
 
@@ -2911,7 +2867,7 @@ export namespace BatchGetResultsResponse {
         openGraph?: { [key: string]: string | Array<string> };
 
         /**
-         * Publish date or timestamp from page metadata, when present.
+         * When the page was published, when present.
          */
         publishedTime?: string;
 
@@ -2921,12 +2877,12 @@ export namespace BatchGetResultsResponse {
         robots?: string;
 
         /**
-         * Site or app name from page metadata.
+         * Name of the site or app.
          */
         siteName?: string;
 
         /**
-         * Best available page title.
+         * Best title found on the page.
          */
         title?: string;
 
@@ -2974,7 +2930,7 @@ export namespace BatchGetResultsResponse {
 
       /**
        * Responses the page loaded from URLs matching `networkParams.urls`, in arrival
-       * order. Up to 20 responses of up to 2 MiB each. `[]` when none matched.
+       * order. Up to 20, 2 MiB each.
        */
       export interface Network {
         data: Array<Network.Data> | null;
@@ -3224,8 +3180,8 @@ export namespace BatchGetResultsResponse {
             targetAudience: Array<string>;
 
             /**
-             * Product variants, such as colors or sizes, with their attributes and images.
-             * `[]` when none are found. May not include every variant the store offers.
+             * Product variants, such as colors or sizes. May not include every variant the
+             * store offers.
              */
             variants: Array<Product.Variant>;
           }
@@ -3233,24 +3189,22 @@ export namespace BatchGetResultsResponse {
           export namespace Product {
             export interface Variant {
               /**
-               * Attributes that define this variant, such as color, size, material, or pattern,
-               * as stated on the page.
+               * What sets this variant apart, such as color, size, material, or pattern.
                */
               attributes: { [key: string]: string };
 
               /**
-               * Image URLs the source attaches to this variant.
+               * Image URLs for this variant.
                */
               images: Array<string>;
 
               /**
-               * SKU of this variant. `null` when the source does not state one.
+               * SKU of this variant. `null` when not stated.
                */
               sku: string | null;
 
               /**
-               * URL of this variant or offer, when the source provides one. Several variants can
-               * share a URL.
+               * URL of this variant, when available. Variants can share a URL.
                */
               url: string | null;
 
@@ -3273,7 +3227,7 @@ export namespace BatchGetResultsResponse {
               currency?: string | null;
 
               /**
-               * Price of this variant, when the source states one per variant.
+               * Price of this variant, when stated.
                */
               price?: number | null;
             }
@@ -3286,8 +3240,8 @@ export namespace BatchGetResultsResponse {
        */
       export interface Profile {
         /**
-         * ID of the browser profile. After creating a profile, save it and pass it as
-         * `sharedParams.profile.profileId` with `type: "existing"`.
+         * ID of the browser profile. Save it, then pass it as
+         * `sharedParams.profile.profileId` to scrape as this user again.
          */
         id: string;
       }
@@ -3324,13 +3278,13 @@ export namespace BatchGetResultsResponse {
         instruction: string;
 
         /**
-         * `applied`: the requested page state was visibly verified. `failed`: it was not
-         * verified. `skipped`: it was not attempted.
+         * `applied` when the result was confirmed on the page, `failed` when it wasn't,
+         * and `skipped` when the action never ran.
          */
         status: 'applied' | 'failed' | 'skipped';
 
         /**
-         * Visible page evidence used to verify an applied action.
+         * What on the page confirmed the action worked.
          */
         completionEvidence?: string;
 
@@ -3429,10 +3383,8 @@ export interface BatchSubmitResponse {
   request_id: string;
 
   /**
-   * Current state. `pending` batches are being validated or are waiting for a slot
-   * under your plan's concurrent batch limit, `queued` batches are ready to start,
-   * and `running` batches are scraping. `completed`, `cancelled`, and `failed` are
-   * final.
+   * `pending` is being validated or waiting for a slot, `queued` is ready to start,
+   * and `running` is scraping. `completed`, `cancelled`, and `failed` are final.
    */
   status: 'pending' | 'queued' | 'running' | 'cancelling' | 'completed' | 'cancelled' | 'failed';
 
@@ -3447,8 +3399,8 @@ export interface BatchSubmitResponse {
   key_metadata?: BatchSubmitResponse.KeyMetadata;
 
   /**
-   * Secret for verifying `X-Context-Signature` on this batch's webhooks. Returned
-   * only here and only when you set a webhook, so store it.
+   * Secret for verifying this batch's webhooks with `X-Context-Signature`. Returned
+   * only here, so store it.
    */
   webhook_secret?: string;
 }
@@ -3485,14 +3437,13 @@ export namespace BatchSubmitResponse {
    */
   export interface Formats {
     /**
-     * Return the original HTTP response body.
+     * Return the original file or response body, untouched.
      */
     bytes?: boolean;
 
     /**
-     * Report whether the page changed since your last scrape of this URL with the same
-     * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
-     * available with ZDR.
+     * Report whether the page changed since your last scrape. Always reads the live
+     * page, so `maxAgeMs` is ignored. Not available with ZDR.
      */
     changes?: boolean;
 
@@ -3512,26 +3463,24 @@ export namespace BatchSubmitResponse {
     images?: boolean;
 
     /**
-     * Return an object matching `jsonParams.schema`, extracted from the page text and
-     * embedded data such as JSON-LD, meta tags, and framework state.
+     * Return structured data that matches your own schema (`jsonParams.schema`).
      */
     json?: boolean;
 
     /**
-     * Return the page content, or a video transcript, as Markdown.
+     * Return clean Markdown of the page, or a video's transcript.
      */
     markdown?: boolean;
 
     /**
-     * Return the responses from URLs matching `networkParams.urls` that finished
-     * loading before the page was captured, such as the JSON behind prices. Raise
-     * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
-     * the cache.
+     * Return the API responses a page loads, such as the JSON behind prices, from URLs
+     * matching `networkParams.urls`. Raise `sharedParams.waitFor` for late data. Adds
+     * 1 credit and skips the cache.
      */
     network?: boolean;
 
     /**
-     * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
+     * Return fields extracted with your CSS rules or a prebuilt parser, as `parsed`.
      */
     parse?: boolean;
 
@@ -3586,14 +3535,13 @@ export interface BatchListParams {
   limit?: number;
 
   /**
-   * Search term matched against batch IDs, crawl sources (start URL or sitemap
-   * domain), and tags.
+   * Text to search for in batch IDs, start URLs, sitemap domains, and tags.
    */
   q?: string;
 
   /**
-   * How `q` matches: `prefix` matches the start of a term, for search-as-you-type,
-   * and `exact` matches whole terms. Defaults to `prefix`.
+   * How `q` matches. `prefix` (default) matches the start of a term, for search as
+   * you type. `exact` matches whole terms.
    */
   search_type?: 'exact' | 'prefix';
 
@@ -3603,8 +3551,7 @@ export interface BatchListParams {
   status?: 'pending' | 'queued' | 'running' | 'cancelling' | 'completed' | 'cancelled' | 'failed';
 
   /**
-   * Comma-separated tags. Returns batches that have any of them. You can also repeat
-   * the `tags` parameter.
+   * Comma-separated tags. Returns batches that have any of them.
    */
   tags?: string | Array<string>;
 }
@@ -3616,8 +3563,8 @@ export interface BatchGetResultsParams {
   cursor?: string;
 
   /**
-   * Maximum number of results to return per page. A page can hold fewer to stay
-   * under about 8 MB, so page with `next_cursor` instead of counting records.
+   * Maximum number of results to return per page. Pages can hold fewer to stay under
+   * about 8 MB, so rely on `next_cursor`.
    */
   limit?: number;
 }
@@ -3629,9 +3576,8 @@ export interface BatchSubmitParams {
   input: BatchSubmitParams.Scrape | BatchSubmitParams.Crawl;
 
   /**
-   * Body param: Access policy IDs to apply to every page; each URL must pass all of
-   * them. Requires access policies enabled for your organization; otherwise returns
-   * `ACCESS_POLICIES_NOT_ENABLED`.
+   * Body param: IDs of access policies to apply to every page. A URL must pass all
+   * of them. Access policies must be enabled for your organization.
    */
   policies?: Array<string>;
 
@@ -3641,15 +3587,14 @@ export interface BatchSubmitParams {
   tags?: Array<string>;
 
   /**
-   * Body param: Webhook to notify when the batch finishes. Omit `retry` for a single
-   * attempt, or pass `retry: {}` for the default retry schedule.
+   * Body param: Webhook to notify when the batch finishes. Pass `retry: {}` for
+   * automatic retries, or omit `retry` for a single attempt.
    */
   webhook?: BatchSubmitParams.Webhook;
 
   /**
    * Header param: Unique key for this submission. Retrying with the same key and
-   * body returns the original batch instead of creating another; a different body
-   * returns `409`.
+   * body returns the original batch instead of a new one.
    */
   'Idempotency-Key'?: string;
 }
@@ -3677,7 +3622,7 @@ export namespace BatchSubmitParams {
      */
     export interface BatchUnifiedScrapeData {
       /**
-       * Outputs to return. Set at least one to `true`.
+       * Outputs to return. Turn on as many as you need in one request.
        */
       formats: BatchUnifiedScrapeData.Formats;
 
@@ -3687,68 +3632,66 @@ export namespace BatchSubmitParams {
       urls: Array<BatchUnifiedScrapeData.URL>;
 
       /**
-       * Options for the `changes` output. Requires `formats.changes: true`.
+       * Options for the `changes` output. Use with `formats.changes: true`.
        */
       changesParams?: BatchUnifiedScrapeData.ChangesParams;
 
       /**
-       * Query for the `highlights` output. Required when `formats.highlights` is `true`,
-       * and allowed only then.
+       * Query for the `highlights` output. Required with `formats.highlights: true`.
        */
       highlightsParams?: BatchUnifiedScrapeData.HighlightsParams;
 
       /**
-       * Options for the `images` output. Requires `formats.images: true`.
+       * Options for the `images` output. Use with `formats.images: true`.
        */
       imageParams?: BatchUnifiedScrapeData.ImageParams;
 
       /**
-       * Schema and instructions for the `json` output. Required when `formats.json` is
-       * `true`, and allowed only then.
+       * Schema and instructions for the `json` output. Required with
+       * `formats.json: true`.
        */
       jsonParams?: BatchUnifiedScrapeData.JsonParams;
 
       /**
-       * Options for the `markdown` output. Requires `formats.markdown: true`.
+       * Options for the `markdown` output. Use with `formats.markdown: true`.
        */
       markdownParams?: BatchUnifiedScrapeData.MarkdownParams;
 
       /**
        * Maximum age of a cached result, in milliseconds. `0` always fetches fresh.
-       * Defaults to 3 days (259200000 ms). Maximum: 1 year (31536000000 ms).
+       * Defaults to 3 days.
        */
       maxAgeMs?: number;
 
       /**
-       * URL patterns for the `network` output. Required when `formats.network` is
-       * `true`, and allowed only then.
+       * URL patterns for the `network` output. Required with `formats.network: true`.
        */
       networkParams?: BatchUnifiedScrapeData.NetworkParams;
 
       /**
-       * Custom rules or a prebuilt parser for the `parsed` output. Required when
-       * `formats.parse` is `true`, and allowed only then.
+       * Your own CSS rules or a prebuilt parser, for the `parsed` output. Required with
+       * `formats.parse: true`.
        */
       parseParams?: BatchUnifiedScrapeData.CustomParser | BatchUnifiedScrapeData.PrebuiltParser;
 
       /**
-       * Options for the `product` output. Requires `formats.product: true`.
+       * Options for the `product` output. Use with `formats.product: true`.
        */
       productParams?: BatchUnifiedScrapeData.ProductParams;
 
       /**
-       * Options for the `screenshot` output. Requires `formats.screenshot: true`.
+       * Options for the `screenshot` output. Use with `formats.screenshot: true`.
        */
       screenshotParams?: BatchUnifiedScrapeData.ScreenshotParams;
 
       /**
-       * Browser and content settings shared by all outputs.
+       * Browser and content settings for every output.
        */
       sharedParams?: BatchUnifiedScrapeData.SharedParams;
 
       /**
-       * Labels for this request. Filter usage and request logs by them in the dashboard
-       * or with `GET /org/logs`.
+       * Labels for this request. Filter usage and logs by them in the dashboard or with
+       * `GET /org/logs`.
        */
       tags?: Array<string>;
 
@@ -3759,26 +3702,25 @@ export namespace BatchSubmitParams {
       timeoutOpts?: BatchUnifiedScrapeData.TimeoutOpts;
 
       /**
-       * Zero data retention is not available for batches, because batches store their
-       * results. Sending `enabled` returns `ZDR_NOT_SUPPORTED`.
+       * Not available for batches, because batches store their results. `enabled`
+       * returns `ZDR_NOT_SUPPORTED`.
        */
       zdr?: 'disabled';
     }
 
     export namespace BatchUnifiedScrapeData {
       /**
-       * Outputs to return. Set at least one to `true`.
+       * Outputs to return. Turn on as many as you need in one request.
        */
       export interface Formats {
         /**
-         * Return the original HTTP response body.
+         * Return the original file or response body, untouched.
          */
         bytes?: boolean;
 
         /**
-         * Report whether the page changed since your last scrape of this URL with the same
-         * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
-         * available with ZDR.
+         * Report whether the page changed since your last scrape. Always reads the live
+         * page, so `maxAgeMs` is ignored. Not available with ZDR.
          */
         changes?: boolean;
 
@@ -3798,26 +3740,24 @@ export namespace BatchSubmitParams {
         images?: boolean;
 
         /**
-         * Return an object matching `jsonParams.schema`, extracted from the page text and
-         * embedded data such as JSON-LD, meta tags, and framework state.
+         * Return structured data that matches your own schema (`jsonParams.schema`).
          */
         json?: boolean;
 
         /**
-         * Return the page content, or a video transcript, as Markdown.
+         * Return clean Markdown of the page, or a video's transcript.
          */
         markdown?: boolean;
 
         /**
-         * Return the responses from URLs matching `networkParams.urls` that finished
-         * loading before the page was captured, such as the JSON behind prices. Raise
-         * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
-         * the cache.
+         * Return the API responses a page loads, such as the JSON behind prices, from URLs
+         * matching `networkParams.urls`. Raise `sharedParams.waitFor` for late data. Adds
+         * 1 credit and skips the cache.
          */
         network?: boolean;
 
         /**
-         * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
+         * Return fields extracted with your CSS rules or a prebuilt parser, as `parsed`.
          */
         parse?: boolean;
 
@@ -3854,13 +3794,13 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Options for the `changes` output. Requires `formats.changes: true`.
+       * Options for the `changes` output. Use with `formats.changes: true`.
        */
       export interface ChangesParams {
         /**
-         * Checks that decide `changes.data.status`: `content` compares the page content,
-         * `etag` compares its `ETag` header. The page is `changed` when any listed check
-         * changed. An `etag` check falls back to `content` when the page has no `ETag`.
+         * What counts as a change: `content` compares the page content, `etag` compares
+         * its `ETag` header. Any one can trigger it. `etag` falls back to `content` when
+         * the page has none.
          */
         compareBy?: Array<'content' | 'etag'>;
 
@@ -3871,15 +3811,14 @@ export namespace BatchSubmitParams {
         diff?: boolean;
 
         /**
-         * Keeps a separate change history for this URL. A scrape is compared only with
-         * your last scrape that used the same `streamId`.
+         * Name for a separate change history. Scrapes are compared only with others that
+         * use the same `streamId`.
          */
         streamId?: string;
       }
 
       /**
-       * Query for the `highlights` output. Required when `formats.highlights` is `true`,
-       * and allowed only then.
+       * Query for the `highlights` output. Required with `formats.highlights: true`.
        */
       export interface HighlightsParams {
         /**
@@ -3894,41 +3833,41 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Options for the `images` output. Requires `formats.images: true`.
+       * Options for the `images` output. Use with `formats.images: true`.
        */
       export interface ImageParams {
         /**
-         * Set to `visual` to drop visually duplicate images, keeping the largest copy.
+         * `visual` drops duplicate images and keeps the largest copy.
          */
         dedupe?: 'none' | 'visual';
 
         /**
-         * Extra data to add to each image: `dimensions` adds `width` and `height`,
-         * `classification` adds `classification`, and `file` adds a hosted `fileUrl`.
+         * Extra details for each image: `dimensions` adds `width` and `height`,
+         * `classification` says what it shows, and `file` adds a hosted `fileUrl`.
          */
         enrich?: Array<'dimensions' | 'classification' | 'file'>;
       }
 
       /**
-       * Schema and instructions for the `json` output. Required when `formats.json` is
-       * `true`, and allowed only then.
+       * Schema and instructions for the `json` output. Required with
+       * `formats.json: true`.
        */
       export interface JsonParams {
         /**
-         * JSON Schema for the object to extract, not an example object. Must describe a
-         * top-level object, up to 50 KB. Make fields optional or nullable when the page
-         * may not state them.
+         * JSON Schema for the object you want back, not an example. Must describe a
+         * top-level object, up to 50 KB. Make fields nullable when a page may not state
+         * them.
          */
         schema: { [key: string]: unknown };
 
         /**
-         * Extra guidance, such as which facts to prefer or how to read a field.
+         * Extra guidance, such as which facts to prefer.
          */
         instructions?: string;
       }
 
       /**
-       * Options for the `markdown` output. Requires `formats.markdown: true`.
+       * Options for the `markdown` output. Use with `formats.markdown: true`.
        */
       export interface MarkdownParams {
         /**
@@ -3942,21 +3881,20 @@ export namespace BatchSubmitParams {
         includeLinks?: boolean;
 
         /**
-         * How to write base64 images when `includeImages` is `true`: `placeholder`
-         * shortens the data, `preserve` keeps it in full (`html-conversion` only).
+         * How to write base64 images: `placeholder` shortens them, `preserve` keeps them
+         * in full. Needs `includeImages` (`html-conversion` only).
          */
         inlineImages?: 'placeholder' | 'preserve';
 
         /**
-         * Markdown sources in order of preference: `html-conversion` converts the page
-         * HTML, `markdown-direct` uses Markdown the site publishes.
+         * Where to get the Markdown, in order of preference. `html-conversion` converts
+         * the page; `markdown-direct` uses Markdown the site publishes.
          */
         sourcePreference?: Array<'html-conversion' | 'markdown-direct'>;
       }
 
       /**
-       * URL patterns for the `network` output. Required when `formats.network` is
-       * `true`, and allowed only then.
+       * URL patterns for the `network` output. Required with `formats.network: true`.
        */
       export interface NetworkParams {
         /**
@@ -3967,7 +3905,7 @@ export namespace BatchSubmitParams {
 
       export interface CustomParser {
         /**
-         * Output field names mapped to a CSS selector (such as `h1` or `a@href`) or a rule
+         * Output field names mapped to a CSS selector, such as `h1` or `a@href`, or a rule
          * object. Up to 100 fields, nested up to 5 levels.
          */
         rules: { [key: string]: string | CustomParser.UnionMember1 };
@@ -4210,26 +4148,24 @@ export namespace BatchSubmitParams {
         type: 'prebuilt';
 
         /**
-         * Maximum number of reviews (`google-maps-reviews`, default 100), comments
-         * (`reddit-post`, default 100), or results (`reddit-search`, `reddit-subreddit`,
-         * and `reddit-user`, default 100) to return. Only these parsers accept it.
+         * Maximum number of reviews, comments, or posts to return. Defaults to 100. Works
+         * with `google-maps-reviews` and the Reddit parsers.
          */
         limit?: number;
 
         /**
-         * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`,
-         * `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest`
-         * returns the earliest reviews first. Only this parser accepts it.
+         * Order of reviews for `google-maps-reviews`: `newest` (default), `oldest`,
+         * `relevant`, `highest`, or `lowest`. Only this parser accepts it.
          */
         sort?: 'newest' | 'oldest' | 'relevant' | 'highest' | 'lowest';
       }
 
       /**
-       * Options for the `product` output. Requires `formats.product: true`.
+       * Options for the `product` output. Use with `formats.product: true`.
        */
       export interface ProductParams {
         /**
-         * Drop visually duplicate product images, keeping the largest copy.
+         * Drop duplicate product images and keep the largest copy.
          */
         dedupeImages?: boolean;
 
@@ -4240,7 +4176,7 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Options for the `screenshot` output. Requires `formats.screenshot: true`.
+       * Options for the `screenshot` output. Use with `formats.screenshot: true`.
        */
       export interface ScreenshotParams {
         /**
@@ -4290,11 +4226,11 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Browser and content settings shared by all outputs.
+       * Browser and content settings for every output.
        */
       export interface SharedParams {
         /**
-         * Browser steps to run in order before capture. Requires a paid plan. Skips the
+         * Browser steps to run, in order, before capture. Requires a paid plan. Skips the
          * cache.
          */
         actions?: Array<
@@ -4302,15 +4238,14 @@ export namespace BatchSubmitParams {
         >;
 
         /**
-         * Country to fetch from, as an ISO 3166-1 alpha-2 code such as `US`.
-         * Case-insensitive.
+         * Country to scrape from, as an ISO 3166-1 alpha-2 code such as `US`.
          */
         country?: string;
 
         /**
-         * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
-         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+         * Your own HTTP proxy. The page is fetched only through it, uncached. Can't be
+         * combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt
+         * parsers other than `emails`, `phone-numbers`, and `links`.
          */
         customProxy?: SharedParams.CustomProxy;
 
@@ -4330,15 +4265,14 @@ export namespace BatchSubmitParams {
         excludeSelectors?: Array<string>;
 
         /**
-         * HTTP headers to send to the target site. Requests with headers skip the cache.
+         * HTTP headers to send to the site. Skips the cache.
          */
         headers?: { [key: string]: string };
 
         /**
-         * Which iframes to inline in HTML and text outputs. Screenshots always show
-         * visible frames. `auto` inlines only iframes that hold page content, such as
-         * same-site documents, framesets, job boards, forms, and embedded documents, and
-         * skips ads and widgets. `true` inlines every iframe; `false` inlines none.
+         * Which iframes to include in HTML and text outputs. `auto` includes the ones that
+         * hold page content and skips ads and widgets. `true` includes every iframe;
+         * `false` includes none.
          */
         includeFrames?: boolean | 'auto';
 
@@ -4361,31 +4295,29 @@ export namespace BatchSubmitParams {
         /**
          * Scrape as a signed-in user. Create a profile with `type: "new"` and your
          * credentials, then reuse it with `type: "existing"`. Requires a paid plan and an
-         * HTTPS URL. Profiles keep their session between requests, skip the cache, and
-         * cannot be combined with ZDR, custom headers, `formats.bytes`, or prebuilt
-         * parsers other than `emails`, `phone-numbers`, and `links`.
+         * HTTPS URL. Can't be combined with ZDR, custom headers, `formats.bytes`, or
+         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
          */
         profile?: SharedParams.Existing | SharedParams.New;
 
         /**
-         * Wait for CSS animations to finish before capture. Defaults to `true` when
-         * `formats.screenshot` is `true`.
+         * Let CSS animations finish before capture. Defaults to `true` for screenshots.
          */
         settleAnimations?: boolean;
 
         /**
-         * Emulate a light or dark color scheme.
+         * View the page in light or dark mode.
          */
         theme?: 'light' | 'dark';
 
         /**
-         * Browser viewport in pixels. Defaults to 1920 × 1080. If you pass `viewport`, a
-         * missing `width` defaults to 1440 and a missing `height` to 900.
+         * Browser window size in pixels. Defaults to 1920 × 1080. If you set only one
+         * side, `width` defaults to 1440 and `height` to 900.
          */
         viewport?: SharedParams.Viewport;
 
         /**
-         * Time to wait after actions, in milliseconds, or a CSS selector to wait for.
+         * Time to wait before capture, in milliseconds, or a CSS selector to wait for.
          * Defaults to 500 ms, or 2000 ms when `includeFrames` is `true` or the URL ends in
          * `.xml`.
          */
@@ -4458,9 +4390,9 @@ export namespace BatchSubmitParams {
         }
 
         /**
-         * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
-         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+         * Your own HTTP proxy. The page is fetched only through it, uncached. Can't be
+         * combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt
+         * parsers other than `emails`, `phone-numbers`, and `links`.
          */
         export interface CustomProxy {
           /**
@@ -4500,18 +4432,18 @@ export namespace BatchSubmitParams {
            */
           export interface Pdf {
             /**
-             * Last page to parse. Defaults to the last page. Must be at least `startPage`.
+             * Last page to parse. Defaults to the end of the document.
              */
             endPage?: number;
 
             /**
-             * Start each PDF page in the Markdown with a `<!-- page N -->` line, where `N` is
-             * the original 1-based page number. These responses are never served from cache.
+             * Start each PDF page with a `<!-- page N -->` marker, where `N` is the original
+             * page number. Skips the cache.
              */
             includeNumberedPages?: boolean;
 
             /**
-             * Set to `auto` to read scanned pages with OCR. Adds 1 credit per page read.
+             * `auto` reads scanned pages with OCR. Adds 1 credit per page read.
              */
             ocr?: 'off' | 'auto';
 
@@ -4557,8 +4489,8 @@ export namespace BatchSubmitParams {
         }
 
         /**
-         * Browser viewport in pixels. Defaults to 1920 × 1080. If you pass `viewport`, a
-         * missing `width` defaults to 1440 and a missing `height` to 900.
+         * Browser window size in pixels. Defaults to 1920 × 1080. If you set only one
+         * side, `width` defaults to 1440 and `height` to 900.
          */
         export interface Viewport {
           /**
@@ -4579,16 +4511,15 @@ export namespace BatchSubmitParams {
        */
       export interface TimeoutOpts {
         /**
-         * Deadline in milliseconds.
+         * Time limit in milliseconds.
          */
         milliseconds: number;
 
         /**
-         * `fail` returns 408 at the deadline. `return-partial` returns the results
-         * collected so far and marks the response as partial. `return-partial` requires at
-         * least 5000 ms. On `POST /web/scrape`, an output that is not ready in time fails
-         * with `REQUEST_TIMEOUT` inside a 200 response under either behavior; 408 means
-         * the whole request could not respond by the deadline.
+         * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+         * in time. `return-partial` requires at least 5000 ms. On `POST /web/scrape`, a
+         * single late output fails with `REQUEST_TIMEOUT` inside a 200 response either
+         * way.
          */
         behavior?: 'fail' | 'return-partial';
       }
@@ -4898,8 +4829,8 @@ export namespace BatchSubmitParams {
         shortenBase64Images?: boolean;
 
         /**
-         * Markdown sources in order of preference: `html-conversion` converts the page
-         * HTML, `markdown-direct` uses Markdown the site publishes.
+         * Where to get the Markdown, in order of preference. `html-conversion` converts
+         * the page; `markdown-direct` uses Markdown the site publishes.
          */
         sourcePreference?: Array<'html-conversion' | 'markdown-direct'>;
 
@@ -4920,7 +4851,7 @@ export namespace BatchSubmitParams {
          */
         export interface Pdf {
           /**
-           * Last page to parse. Defaults to the last page. Must be at least `start`.
+           * Last page to parse. Defaults to the end of the document.
            */
           end?: number;
 
@@ -5242,7 +5173,7 @@ export namespace BatchSubmitParams {
          */
         export interface Pdf {
           /**
-           * Last page to parse. Defaults to the last page. Must be at least `start`.
+           * Last page to parse. Defaults to the end of the document.
            */
           end?: number;
 
@@ -5287,7 +5218,7 @@ export namespace BatchSubmitParams {
      */
     export interface BatchUnifiedCrawlData {
       /**
-       * Outputs to return. Set at least one to `true`.
+       * Outputs to return. Turn on as many as you need in one request.
        */
       formats: BatchUnifiedCrawlData.Formats;
 
@@ -5297,68 +5228,66 @@ export namespace BatchSubmitParams {
       source: BatchUnifiedCrawlData.StartURL | BatchUnifiedCrawlData.Sitemap;
 
       /**
-       * Options for the `changes` output. Requires `formats.changes: true`.
+       * Options for the `changes` output. Use with `formats.changes: true`.
        */
       changesParams?: BatchUnifiedCrawlData.ChangesParams;
 
       /**
-       * Query for the `highlights` output. Required when `formats.highlights` is `true`,
-       * and allowed only then.
+       * Query for the `highlights` output. Required with `formats.highlights: true`.
        */
       highlightsParams?: BatchUnifiedCrawlData.HighlightsParams;
 
       /**
-       * Options for the `images` output. Requires `formats.images: true`.
+       * Options for the `images` output. Use with `formats.images: true`.
        */
       imageParams?: BatchUnifiedCrawlData.ImageParams;
 
       /**
-       * Schema and instructions for the `json` output. Required when `formats.json` is
-       * `true`, and allowed only then.
+       * Schema and instructions for the `json` output. Required with
+       * `formats.json: true`.
        */
       jsonParams?: BatchUnifiedCrawlData.JsonParams;
 
       /**
-       * Options for the `markdown` output. Requires `formats.markdown: true`.
+       * Options for the `markdown` output. Use with `formats.markdown: true`.
        */
       markdownParams?: BatchUnifiedCrawlData.MarkdownParams;
 
       /**
        * Maximum age of a cached result, in milliseconds. `0` always fetches fresh.
-       * Defaults to 3 days (259200000 ms). Maximum: 1 year (31536000000 ms).
+       * Defaults to 3 days.
        */
       maxAgeMs?: number;
 
       /**
-       * URL patterns for the `network` output. Required when `formats.network` is
-       * `true`, and allowed only then.
+       * URL patterns for the `network` output. Required with `formats.network: true`.
        */
       networkParams?: BatchUnifiedCrawlData.NetworkParams;
 
       /**
-       * Custom rules or a prebuilt parser for the `parsed` output. Required when
-       * `formats.parse` is `true`, and allowed only then.
+       * Your own CSS rules or a prebuilt parser, for the `parsed` output. Required with
+       * `formats.parse: true`.
        */
       parseParams?: BatchUnifiedCrawlData.CustomParser | BatchUnifiedCrawlData.PrebuiltParser;
 
       /**
-       * Options for the `product` output. Requires `formats.product: true`.
+       * Options for the `product` output. Use with `formats.product: true`.
        */
       productParams?: BatchUnifiedCrawlData.ProductParams;
 
       /**
-       * Options for the `screenshot` output. Requires `formats.screenshot: true`.
+       * Options for the `screenshot` output. Use with `formats.screenshot: true`.
        */
       screenshotParams?: BatchUnifiedCrawlData.ScreenshotParams;
 
       /**
-       * Browser and content settings shared by all outputs.
+       * Browser and content settings for every output.
        */
       sharedParams?: BatchUnifiedCrawlData.SharedParams;
 
       /**
-       * Labels for this request. Filter usage and request logs by them in the dashboard
-       * or with `GET /org/logs`.
+       * Labels for this request. Filter usage and logs by them in the dashboard or with
+       * `GET /org/logs`.
        */
       tags?: Array<string>;
 
@@ -5369,26 +5298,25 @@ export namespace BatchSubmitParams {
       timeoutOpts?: BatchUnifiedCrawlData.TimeoutOpts;
 
       /**
-       * Zero data retention is not available for batches, because batches store their
-       * results. Sending `enabled` returns `ZDR_NOT_SUPPORTED`.
+       * Not available for batches, because batches store their results. `enabled`
+       * returns `ZDR_NOT_SUPPORTED`.
        */
       zdr?: 'disabled';
     }
 
     export namespace BatchUnifiedCrawlData {
       /**
-       * Outputs to return. Set at least one to `true`.
+       * Outputs to return. Turn on as many as you need in one request.
        */
       export interface Formats {
         /**
-         * Return the original HTTP response body.
+         * Return the original file or response body, untouched.
          */
         bytes?: boolean;
 
         /**
-         * Report whether the page changed since your last scrape of this URL with the same
-         * content options. Always reads the live page, so `maxAgeMs` is ignored. Not
-         * available with ZDR.
+         * Report whether the page changed since your last scrape. Always reads the live
+         * page, so `maxAgeMs` is ignored. Not available with ZDR.
          */
         changes?: boolean;
 
@@ -5408,26 +5336,24 @@ export namespace BatchSubmitParams {
         images?: boolean;
 
         /**
-         * Return an object matching `jsonParams.schema`, extracted from the page text and
-         * embedded data such as JSON-LD, meta tags, and framework state.
+         * Return structured data that matches your own schema (`jsonParams.schema`).
          */
         json?: boolean;
 
         /**
-         * Return the page content, or a video transcript, as Markdown.
+         * Return clean Markdown of the page, or a video's transcript.
          */
         markdown?: boolean;
 
         /**
-         * Return the responses from URLs matching `networkParams.urls` that finished
-         * loading before the page was captured, such as the JSON behind prices. Raise
-         * `sharedParams.waitFor` for data the page fetches late. Adds 1 credit and skips
-         * the cache.
+         * Return the API responses a page loads, such as the JSON behind prices, from URLs
+         * matching `networkParams.urls`. Raise `sharedParams.waitFor` for late data. Adds
+         * 1 credit and skips the cache.
          */
         network?: boolean;
 
         /**
-         * Return fields extracted with custom rules or a prebuilt parser, as `parsed`.
+         * Return fields extracted with your CSS rules or a prebuilt parser, as `parsed`.
          */
         parse?: boolean;
 
@@ -5473,8 +5399,7 @@ export namespace BatchSubmitParams {
           exclude?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
 
           /**
-           * Links to follow from each page; every followed page is checked for links again.
-           * Follows all links when omitted.
+           * Links to follow from each page. Follows all links when omitted.
            */
           follow?: Array<
             Controls.CrawlRegexMatcher | Controls.CrawlPaginationMatcher | Controls.CrawlProductMatcher
@@ -5486,8 +5411,8 @@ export namespace BatchSubmitParams {
           followSubdomains?: boolean;
 
           /**
-           * Only follow pages in these languages, or pass `same_as_start_url` to match the
-           * start page. Follows all languages when omitted.
+           * Only follow pages in these languages, or `same_as_start_url` to match the start
+           * page. Follows all when omitted.
            */
           languages?:
             | 'same_as_start_url'
@@ -5575,12 +5500,12 @@ export namespace BatchSubmitParams {
 
           /**
            * Maximum number of pages to fetch, up to 100,000. Credits are reserved for this
-           * many pages and the unused part is refunded.
+           * many pages, and unused ones are refunded.
            */
           maxUrls?: number;
 
           /**
-           * Pages to return in the results. Returns every fetched page when omitted.
+           * Pages to return in the results. Returns every page when omitted.
            */
           scrape?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
         }
@@ -5627,7 +5552,7 @@ export namespace BatchSubmitParams {
           }
 
           /**
-           * Further pages of a paginated list, such as page 2 of a catalog.
+           * More pages of a paginated list, such as page 2 of a catalog.
            */
           export interface CrawlPaginationMatcher {
             /**
@@ -5674,8 +5599,7 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Scrape the pages listed in a domain's sitemap. Links on those pages are not
-       * followed.
+       * Scrape every page in a domain's sitemap. Links on those pages are not followed.
        */
       export interface Sitemap {
         /**
@@ -5690,16 +5614,14 @@ export namespace BatchSubmitParams {
         type: 'sitemap';
 
         /**
-         * Limits and filters for the sitemap URLs. Links on sitemap pages are never
-         * followed.
+         * Limits and filters for the sitemap URLs.
          */
         controls?: Sitemap.Controls;
       }
 
       export namespace Sitemap {
         /**
-         * Limits and filters for the sitemap URLs. Links on sitemap pages are never
-         * followed.
+         * Limits and filters for the sitemap URLs.
          */
         export interface Controls {
           /**
@@ -5708,14 +5630,14 @@ export namespace BatchSubmitParams {
           exclude?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
 
           /**
-           * Path fragments that exclude a sitemap URL. Applies in addition to `scrape` and
-           * `exclude`; pass `[]` to keep every listed URL.
+           * Skip sitemap URLs that contain these path fragments, on top of `scrape` and
+           * `exclude`. `[]` keeps every URL.
            */
           excludePaths?: Array<string>;
 
           /**
            * Maximum number of pages to fetch, up to 100,000. Credits are reserved for this
-           * many pages and the unused part is refunded.
+           * many pages, and unused ones are refunded.
            */
           maxUrls?: number;
 
@@ -5779,13 +5701,13 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Options for the `changes` output. Requires `formats.changes: true`.
+       * Options for the `changes` output. Use with `formats.changes: true`.
        */
       export interface ChangesParams {
         /**
-         * Checks that decide `changes.data.status`: `content` compares the page content,
-         * `etag` compares its `ETag` header. The page is `changed` when any listed check
-         * changed. An `etag` check falls back to `content` when the page has no `ETag`.
+         * What counts as a change: `content` compares the page content, `etag` compares
+         * its `ETag` header. Any one can trigger it. `etag` falls back to `content` when
+         * the page has none.
          */
         compareBy?: Array<'content' | 'etag'>;
 
@@ -5796,15 +5718,14 @@ export namespace BatchSubmitParams {
         diff?: boolean;
 
         /**
-         * Keeps a separate change history for this URL. A scrape is compared only with
-         * your last scrape that used the same `streamId`.
+         * Name for a separate change history. Scrapes are compared only with others that
+         * use the same `streamId`.
          */
         streamId?: string;
       }
 
       /**
-       * Query for the `highlights` output. Required when `formats.highlights` is `true`,
-       * and allowed only then.
+       * Query for the `highlights` output. Required with `formats.highlights: true`.
        */
       export interface HighlightsParams {
         /**
@@ -5819,41 +5740,41 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Options for the `images` output. Requires `formats.images: true`.
+       * Options for the `images` output. Use with `formats.images: true`.
        */
       export interface ImageParams {
         /**
-         * Set to `visual` to drop visually duplicate images, keeping the largest copy.
+         * `visual` drops duplicate images and keeps the largest copy.
          */
         dedupe?: 'none' | 'visual';
 
         /**
-         * Extra data to add to each image: `dimensions` adds `width` and `height`,
-         * `classification` adds `classification`, and `file` adds a hosted `fileUrl`.
+         * Extra details for each image: `dimensions` adds `width` and `height`,
+         * `classification` says what it shows, and `file` adds a hosted `fileUrl`.
          */
         enrich?: Array<'dimensions' | 'classification' | 'file'>;
       }
 
       /**
-       * Schema and instructions for the `json` output. Required when `formats.json` is
-       * `true`, and allowed only then.
+       * Schema and instructions for the `json` output. Required with
+       * `formats.json: true`.
        */
       export interface JsonParams {
         /**
-         * JSON Schema for the object to extract, not an example object. Must describe a
-         * top-level object, up to 50 KB. Make fields optional or nullable when the page
-         * may not state them.
+         * JSON Schema for the object you want back, not an example. Must describe a
+         * top-level object, up to 50 KB. Make fields nullable when a page may not state
+         * them.
          */
         schema: { [key: string]: unknown };
 
         /**
-         * Extra guidance, such as which facts to prefer or how to read a field.
+         * Extra guidance, such as which facts to prefer.
          */
         instructions?: string;
       }
 
       /**
-       * Options for the `markdown` output. Requires `formats.markdown: true`.
+       * Options for the `markdown` output. Use with `formats.markdown: true`.
        */
       export interface MarkdownParams {
         /**
@@ -5867,21 +5788,20 @@ export namespace BatchSubmitParams {
         includeLinks?: boolean;
 
         /**
-         * How to write base64 images when `includeImages` is `true`: `placeholder`
-         * shortens the data, `preserve` keeps it in full (`html-conversion` only).
+         * How to write base64 images: `placeholder` shortens them, `preserve` keeps them
+         * in full. Needs `includeImages` (`html-conversion` only).
          */
         inlineImages?: 'placeholder' | 'preserve';
 
         /**
-         * Markdown sources in order of preference: `html-conversion` converts the page
-         * HTML, `markdown-direct` uses Markdown the site publishes.
+         * Where to get the Markdown, in order of preference. `html-conversion` converts
+         * the page; `markdown-direct` uses Markdown the site publishes.
          */
         sourcePreference?: Array<'html-conversion' | 'markdown-direct'>;
       }
 
       /**
-       * URL patterns for the `network` output. Required when `formats.network` is
-       * `true`, and allowed only then.
+       * URL patterns for the `network` output. Required with `formats.network: true`.
        */
       export interface NetworkParams {
         /**
@@ -5892,7 +5812,7 @@ export namespace BatchSubmitParams {
 
       export interface CustomParser {
         /**
-         * Output field names mapped to a CSS selector (such as `h1` or `a@href`) or a rule
+         * Output field names mapped to a CSS selector, such as `h1` or `a@href`, or a rule
          * object. Up to 100 fields, nested up to 5 levels.
          */
         rules: { [key: string]: string | CustomParser.UnionMember1 };
@@ -6135,26 +6055,24 @@ export namespace BatchSubmitParams {
         type: 'prebuilt';
 
         /**
-         * Maximum number of reviews (`google-maps-reviews`, default 100), comments
-         * (`reddit-post`, default 100), or results (`reddit-search`, `reddit-subreddit`,
-         * and `reddit-user`, default 100) to return. Only these parsers accept it.
+         * Maximum number of reviews, comments, or posts to return. Defaults to 100. Works
+         * with `google-maps-reviews` and the Reddit parsers.
          */
         limit?: number;
 
         /**
-         * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`,
-         * `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest`
-         * returns the earliest reviews first. Only this parser accepts it.
+         * Order of reviews for `google-maps-reviews`: `newest` (default), `oldest`,
+         * `relevant`, `highest`, or `lowest`. Only this parser accepts it.
          */
         sort?: 'newest' | 'oldest' | 'relevant' | 'highest' | 'lowest';
       }
 
       /**
-       * Options for the `product` output. Requires `formats.product: true`.
+       * Options for the `product` output. Use with `formats.product: true`.
        */
       export interface ProductParams {
         /**
-         * Drop visually duplicate product images, keeping the largest copy.
+         * Drop duplicate product images and keep the largest copy.
          */
         dedupeImages?: boolean;
 
@@ -6165,7 +6083,7 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Options for the `screenshot` output. Requires `formats.screenshot: true`.
+       * Options for the `screenshot` output. Use with `formats.screenshot: true`.
        */
       export interface ScreenshotParams {
         /**
@@ -6215,11 +6133,11 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Browser and content settings shared by all outputs.
+       * Browser and content settings for every output.
        */
       export interface SharedParams {
         /**
-         * Browser steps to run in order before capture. Requires a paid plan. Skips the
+         * Browser steps to run, in order, before capture. Requires a paid plan. Skips the
          * cache.
          */
         actions?: Array<
@@ -6227,15 +6145,14 @@ export namespace BatchSubmitParams {
         >;
 
         /**
-         * Country to fetch from, as an ISO 3166-1 alpha-2 code such as `US`.
-         * Case-insensitive.
+         * Country to scrape from, as an ISO 3166-1 alpha-2 code such as `US`.
          */
         country?: string;
 
         /**
-         * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
-         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+         * Your own HTTP proxy. The page is fetched only through it, uncached. Can't be
+         * combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt
+         * parsers other than `emails`, `phone-numbers`, and `links`.
          */
         customProxy?: SharedParams.CustomProxy;
 
@@ -6255,15 +6172,14 @@ export namespace BatchSubmitParams {
         excludeSelectors?: Array<string>;
 
         /**
-         * HTTP headers to send to the target site. Requests with headers skip the cache.
+         * HTTP headers to send to the site. Skips the cache.
          */
         headers?: { [key: string]: string };
 
         /**
-         * Which iframes to inline in HTML and text outputs. Screenshots always show
-         * visible frames. `auto` inlines only iframes that hold page content, such as
-         * same-site documents, framesets, job boards, forms, and embedded documents, and
-         * skips ads and widgets. `true` inlines every iframe; `false` inlines none.
+         * Which iframes to include in HTML and text outputs. `auto` includes the ones that
+         * hold page content and skips ads and widgets. `true` includes every iframe;
+         * `false` includes none.
          */
         includeFrames?: boolean | 'auto';
 
@@ -6286,31 +6202,29 @@ export namespace BatchSubmitParams {
         /**
          * Scrape as a signed-in user. Create a profile with `type: "new"` and your
          * credentials, then reuse it with `type: "existing"`. Requires a paid plan and an
-         * HTTPS URL. Profiles keep their session between requests, skip the cache, and
-         * cannot be combined with ZDR, custom headers, `formats.bytes`, or prebuilt
-         * parsers other than `emails`, `phone-numbers`, and `links`.
+         * HTTPS URL. Can't be combined with ZDR, custom headers, `formats.bytes`, or
+         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
          */
         profile?: SharedParams.Existing | SharedParams.New;
 
         /**
-         * Wait for CSS animations to finish before capture. Defaults to `true` when
-         * `formats.screenshot` is `true`.
+         * Let CSS animations finish before capture. Defaults to `true` for screenshots.
          */
         settleAnimations?: boolean;
 
         /**
-         * Emulate a light or dark color scheme.
+         * View the page in light or dark mode.
          */
         theme?: 'light' | 'dark';
 
         /**
-         * Browser viewport in pixels. Defaults to 1920 × 1080. If you pass `viewport`, a
-         * missing `width` defaults to 1440 and a missing `height` to 900.
+         * Browser window size in pixels. Defaults to 1920 × 1080. If you set only one
+         * side, `width` defaults to 1440 and `height` to 900.
          */
         viewport?: SharedParams.Viewport;
 
         /**
-         * Time to wait after actions, in milliseconds, or a CSS selector to wait for.
+         * Time to wait before capture, in milliseconds, or a CSS selector to wait for.
          * Defaults to 500 ms, or 2000 ms when `includeFrames` is `true` or the URL ends in
          * `.xml`.
          */
@@ -6383,9 +6297,9 @@ export namespace BatchSubmitParams {
         }
 
         /**
-         * Your own HTTP proxy. The page is fetched only through it and skips the cache.
-         * Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or
-         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+         * Your own HTTP proxy. The page is fetched only through it, uncached. Can't be
+         * combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt
+         * parsers other than `emails`, `phone-numbers`, and `links`.
          */
         export interface CustomProxy {
           /**
@@ -6425,18 +6339,18 @@ export namespace BatchSubmitParams {
            */
           export interface Pdf {
             /**
-             * Last page to parse. Defaults to the last page. Must be at least `startPage`.
+             * Last page to parse. Defaults to the end of the document.
              */
             endPage?: number;
 
             /**
-             * Start each PDF page in the Markdown with a `<!-- page N -->` line, where `N` is
-             * the original 1-based page number. These responses are never served from cache.
+             * Start each PDF page with a `<!-- page N -->` marker, where `N` is the original
+             * page number. Skips the cache.
              */
             includeNumberedPages?: boolean;
 
             /**
-             * Set to `auto` to read scanned pages with OCR. Adds 1 credit per page read.
+             * `auto` reads scanned pages with OCR. Adds 1 credit per page read.
              */
             ocr?: 'off' | 'auto';
 
@@ -6482,8 +6396,8 @@ export namespace BatchSubmitParams {
         }
 
         /**
-         * Browser viewport in pixels. Defaults to 1920 × 1080. If you pass `viewport`, a
-         * missing `width` defaults to 1440 and a missing `height` to 900.
+         * Browser window size in pixels. Defaults to 1920 × 1080. If you set only one
+         * side, `width` defaults to 1440 and `height` to 900.
          */
         export interface Viewport {
           /**
@@ -6504,16 +6418,15 @@ export namespace BatchSubmitParams {
        */
       export interface TimeoutOpts {
         /**
-         * Deadline in milliseconds.
+         * Time limit in milliseconds.
          */
         milliseconds: number;
 
         /**
-         * `fail` returns 408 at the deadline. `return-partial` returns the results
-         * collected so far and marks the response as partial. `return-partial` requires at
-         * least 5000 ms. On `POST /web/scrape`, an output that is not ready in time fails
-         * with `REQUEST_TIMEOUT` inside a 200 response under either behavior; 408 means
-         * the whole request could not respond by the deadline.
+         * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+         * in time. `return-partial` requires at least 5000 ms. On `POST /web/scrape`, a
+         * single late output fails with `REQUEST_TIMEOUT` inside a 200 response either
+         * way.
          */
         behavior?: 'fail' | 'return-partial';
       }
@@ -6571,8 +6484,7 @@ export namespace BatchSubmitParams {
           exclude?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
 
           /**
-           * Links to follow from each page; every followed page is checked for links again.
-           * Follows all links when omitted.
+           * Links to follow from each page. Follows all links when omitted.
            */
           follow?: Array<
             Controls.CrawlRegexMatcher | Controls.CrawlPaginationMatcher | Controls.CrawlProductMatcher
@@ -6584,8 +6496,8 @@ export namespace BatchSubmitParams {
           followSubdomains?: boolean;
 
           /**
-           * Only follow pages in these languages, or pass `same_as_start_url` to match the
-           * start page. Follows all languages when omitted.
+           * Only follow pages in these languages, or `same_as_start_url` to match the start
+           * page. Follows all when omitted.
            */
           languages?:
             | 'same_as_start_url'
@@ -6673,12 +6585,12 @@ export namespace BatchSubmitParams {
 
           /**
            * Maximum number of pages to fetch, up to 100,000. Credits are reserved for this
-           * many pages and the unused part is refunded.
+           * many pages, and unused ones are refunded.
            */
           maxUrls?: number;
 
           /**
-           * Pages to return in the results. Returns every fetched page when omitted.
+           * Pages to return in the results. Returns every page when omitted.
            */
           scrape?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
         }
@@ -6725,7 +6637,7 @@ export namespace BatchSubmitParams {
           }
 
           /**
-           * Further pages of a paginated list, such as page 2 of a catalog.
+           * More pages of a paginated list, such as page 2 of a catalog.
            */
           export interface CrawlPaginationMatcher {
             /**
@@ -6772,8 +6684,7 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Scrape the pages listed in a domain's sitemap. Links on those pages are not
-       * followed.
+       * Scrape every page in a domain's sitemap. Links on those pages are not followed.
        */
       export interface Sitemap {
         /**
@@ -6788,16 +6699,14 @@ export namespace BatchSubmitParams {
         type: 'sitemap';
 
         /**
-         * Limits and filters for the sitemap URLs. Links on sitemap pages are never
-         * followed.
+         * Limits and filters for the sitemap URLs.
          */
         controls?: Sitemap.Controls;
       }
 
       export namespace Sitemap {
         /**
-         * Limits and filters for the sitemap URLs. Links on sitemap pages are never
-         * followed.
+         * Limits and filters for the sitemap URLs.
          */
         export interface Controls {
           /**
@@ -6806,14 +6715,14 @@ export namespace BatchSubmitParams {
           exclude?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
 
           /**
-           * Path fragments that exclude a sitemap URL. Applies in addition to `scrape` and
-           * `exclude`; pass `[]` to keep every listed URL.
+           * Skip sitemap URLs that contain these path fragments, on top of `scrape` and
+           * `exclude`. `[]` keeps every URL.
            */
           excludePaths?: Array<string>;
 
           /**
            * Maximum number of pages to fetch, up to 100,000. Credits are reserved for this
-           * many pages and the unused part is refunded.
+           * many pages, and unused ones are refunded.
            */
           maxUrls?: number;
 
@@ -7138,8 +7047,8 @@ export namespace BatchSubmitParams {
         shortenBase64Images?: boolean;
 
         /**
-         * Markdown sources in order of preference: `html-conversion` converts the page
-         * HTML, `markdown-direct` uses Markdown the site publishes.
+         * Where to get the Markdown, in order of preference. `html-conversion` converts
+         * the page; `markdown-direct` uses Markdown the site publishes.
          */
         sourcePreference?: Array<'html-conversion' | 'markdown-direct'>;
 
@@ -7160,7 +7069,7 @@ export namespace BatchSubmitParams {
          */
         export interface Pdf {
           /**
-           * Last page to parse. Defaults to the last page. Must be at least `start`.
+           * Last page to parse. Defaults to the end of the document.
            */
           end?: number;
 
@@ -7234,8 +7143,7 @@ export namespace BatchSubmitParams {
           exclude?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
 
           /**
-           * Links to follow from each page; every followed page is checked for links again.
-           * Follows all links when omitted.
+           * Links to follow from each page. Follows all links when omitted.
            */
           follow?: Array<
             Controls.CrawlRegexMatcher | Controls.CrawlPaginationMatcher | Controls.CrawlProductMatcher
@@ -7247,8 +7155,8 @@ export namespace BatchSubmitParams {
           followSubdomains?: boolean;
 
           /**
-           * Only follow pages in these languages, or pass `same_as_start_url` to match the
-           * start page. Follows all languages when omitted.
+           * Only follow pages in these languages, or `same_as_start_url` to match the start
+           * page. Follows all when omitted.
            */
           languages?:
             | 'same_as_start_url'
@@ -7336,12 +7244,12 @@ export namespace BatchSubmitParams {
 
           /**
            * Maximum number of pages to fetch, up to 100,000. Credits are reserved for this
-           * many pages and the unused part is refunded.
+           * many pages, and unused ones are refunded.
            */
           maxUrls?: number;
 
           /**
-           * Pages to return in the results. Returns every fetched page when omitted.
+           * Pages to return in the results. Returns every page when omitted.
            */
           scrape?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
         }
@@ -7388,7 +7296,7 @@ export namespace BatchSubmitParams {
           }
 
           /**
-           * Further pages of a paginated list, such as page 2 of a catalog.
+           * More pages of a paginated list, such as page 2 of a catalog.
            */
           export interface CrawlPaginationMatcher {
             /**
@@ -7435,8 +7343,7 @@ export namespace BatchSubmitParams {
       }
 
       /**
-       * Scrape the pages listed in a domain's sitemap. Links on those pages are not
-       * followed.
+       * Scrape every page in a domain's sitemap. Links on those pages are not followed.
        */
       export interface Sitemap {
         /**
@@ -7451,16 +7358,14 @@ export namespace BatchSubmitParams {
         type: 'sitemap';
 
         /**
-         * Limits and filters for the sitemap URLs. Links on sitemap pages are never
-         * followed.
+         * Limits and filters for the sitemap URLs.
          */
         controls?: Sitemap.Controls;
       }
 
       export namespace Sitemap {
         /**
-         * Limits and filters for the sitemap URLs. Links on sitemap pages are never
-         * followed.
+         * Limits and filters for the sitemap URLs.
          */
         export interface Controls {
           /**
@@ -7469,14 +7374,14 @@ export namespace BatchSubmitParams {
           exclude?: Array<Controls.CrawlRegexMatcher | Controls.CrawlProductMatcher>;
 
           /**
-           * Path fragments that exclude a sitemap URL. Applies in addition to `scrape` and
-           * `exclude`; pass `[]` to keep every listed URL.
+           * Skip sitemap URLs that contain these path fragments, on top of `scrape` and
+           * `exclude`. `[]` keeps every URL.
            */
           excludePaths?: Array<string>;
 
           /**
            * Maximum number of pages to fetch, up to 100,000. Credits are reserved for this
-           * many pages and the unused part is refunded.
+           * many pages, and unused ones are refunded.
            */
           maxUrls?: number;
 
@@ -7797,7 +7702,7 @@ export namespace BatchSubmitParams {
          */
         export interface Pdf {
           /**
-           * Last page to parse. Defaults to the last page. Must be at least `start`.
+           * Last page to parse. Defaults to the end of the document.
            */
           end?: number;
 
@@ -7821,8 +7726,8 @@ export namespace BatchSubmitParams {
   }
 
   /**
-   * Webhook to notify when the batch finishes. Omit `retry` for a single attempt, or
-   * pass `retry: {}` for the default retry schedule.
+   * Webhook to notify when the batch finishes. Pass `retry: {}` for automatic
+   * retries, or omit `retry` for a single attempt.
    */
   export interface Webhook {
     /**

@@ -5,14 +5,15 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Enrich a person from identity clues, or find people with a natural-language query.
+ * Search 1 billion people, or turn a work email or profile URL into a full professional profile.
  */
 export class People extends APIResource {
   /**
-   * Match a person from a work email, a profile URL, or a name with company,
-   * education, or location context, and get their profile with an identity-match
-   * score from 0 to 100. The best candidate is returned even when the match is weak,
-   * so set a score threshold for your workflow. `not_found` results are free.
+   * Turn a work email, profile URL, or name into a full professional profile, with
+   * work history, education, and a match score from 0 to 100.
+   *
+   * You always get the best candidate, even a weak one, so set a score threshold.
+   * `not_found` results are free.
    *
    * @example
    * ```ts
@@ -33,12 +34,11 @@ export class People extends APIResource {
   }
 
   /**
-   * Find people from a plain-language description, such as
-   * `VPs of sales at solar companies in California` (`semantic`, the default), or
-   * from exact filters such as titles, location and years of experience
-   * (`explicit`). Each result includes the current role and employer, location,
-   * years of experience, skills, schools, and public profile URLs. Pages with no
-   * matches are free.
+   * Search 1 billion people in plain language, such as
+   * `VPs of sales at solar companies in California`, or with exact filters. Get
+   * their role, employer, skills, and profiles.
+   *
+   * Pages with no matches are free.
    *
    * @example
    * ```ts
@@ -72,8 +72,7 @@ export interface PersonEnrichResponse {
   key_metadata?: PersonEnrichResponse.KeyMetadata;
 
   /**
-   * `true` when the `timeoutOpts` deadline ended processing early. The response
-   * holds the data completed so far; unfinished fields are omitted.
+   * `true` when time ran out, so only the fields that finished are included.
    */
   partial?: boolean;
 }
@@ -89,8 +88,8 @@ export namespace PersonEnrichResponse {
     person: PersonEnrichmentCandidateMatch.Person;
 
     /**
-     * Identity-match score from 0 to 100. Higher is a stronger match; weak candidates
-     * are still returned.
+     * Match score from 0 to 100. Higher is stronger; weak candidates are still
+     * returned.
      */
     score: number;
 
@@ -107,9 +106,8 @@ export namespace PersonEnrichResponse {
     export interface Person {
       /**
        * Whether the person's current role is known. `present` means `current_role` is
-       * filled in; `none` means the work history shows every role has ended; `unknown`
-       * means it could not be confirmed either way, so treat a missing `current_role` as
-       * unverified, not vacant.
+       * filled in, `none` means every role has ended, and `unknown` means it couldn't be
+       * confirmed either way.
        */
       current_role_status: 'present' | 'none' | 'unknown';
 
@@ -149,8 +147,7 @@ export namespace PersonEnrichResponse {
       bio?: string;
 
       /**
-       * When Context.dev last refreshed the profile from its sources, as an ISO 8601
-       * timestamp.
+       * When Context.dev last refreshed the profile.
        */
       checked_at?: string;
 
@@ -165,8 +162,7 @@ export namespace PersonEnrichResponse {
       email?: string;
 
       /**
-       * When the profile data last changed at its sources, as an ISO 8601 timestamp.
-       * Omitted when unknown.
+       * When the profile last changed at its sources. Omitted when unknown.
        */
       last_updated?: string;
 
@@ -599,8 +595,8 @@ export namespace PersonSearchResponse {
     name: string | null;
 
     /**
-     * Public professional profile URLs. Send one to `POST /people/enrich` as
-     * `social_urls` for the full profile.
+     * Public profile URLs. Send one to `POST /people/enrich` as `social_urls` for the
+     * full profile.
      */
     profiles: Array<string>;
 
@@ -749,25 +745,24 @@ export interface PersonEnrichParams {
   location?: PersonEnrichParams.Location;
 
   /**
-   * Name of the person. Without an email or profile URL, send both `first` and
-   * `last` plus `company`, `education`, or `location`.
+   * Name of the person. Without an email or profile URL, send `first`, `last`, and
+   * `company`, `education`, or `location`.
    */
   name?: PersonEnrichParams.Name;
 
   /**
-   * Public profile URLs for the person. A person-profile URL is enough to identify
-   * them without a name.
+   * Public profile URLs for the person. One is enough to identify them.
    */
   social_urls?: Array<string>;
 
   /**
-   * Labels for this request. Filter usage and request logs by them in the dashboard
-   * or with `GET /org/logs`.
+   * Labels for this request. Filter usage and logs by them in the dashboard or with
+   * `GET /org/logs`.
    */
   tags?: Array<string>;
 
   /**
-   * Request deadline and what to return when it passes.
+   * How long to wait, and what to return when time runs out.
    */
   timeoutOpts?: PersonEnrichParams.TimeoutOpts;
 
@@ -855,8 +850,8 @@ export namespace PersonEnrichParams {
   }
 
   /**
-   * Name of the person. Without an email or profile URL, send both `first` and
-   * `last` plus `company`, `education`, or `location`.
+   * Name of the person. Without an email or profile URL, send `first`, `last`, and
+   * `company`, `education`, or `location`.
    */
   export interface Name {
     /**
@@ -871,17 +866,17 @@ export namespace PersonEnrichParams {
   }
 
   /**
-   * Request deadline and what to return when it passes.
+   * How long to wait, and what to return when time runs out.
    */
   export interface TimeoutOpts {
     /**
-     * Deadline in milliseconds.
+     * Time limit in milliseconds.
      */
     milliseconds: number;
 
     /**
-     * `fail` returns 408 at the deadline. `return-partial` returns the results
-     * collected so far and marks the response as partial.
+     * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+     * in time.
      */
     behavior?: 'fail' | 'return-partial';
   }
@@ -892,33 +887,32 @@ export type PersonSearchParams = PersonSearchParams.Semantic | PersonSearchParam
 export declare namespace PersonSearchParams {
   export interface Semantic {
     /**
-     * Plain-language description of the people to find. Up to 500 characters in `fast`
+     * Describe the people you want, in plain language. Up to 500 characters in `fast`
      * mode and 5000 in `ultra` mode.
      */
     query: string;
 
     /**
-     * Cursor from the previous page's `next_cursor`. Omit for the first page. Send the
-     * same `query`, `mode`, and `filters` with it.
+     * `next_cursor` from the previous page. Keep the same `query`, `mode`, and
+     * `filters`.
      */
     cursor?: string;
 
     /**
-     * Constraints every result must match, in addition to `query`.
+     * Filters every result must match.
      */
     filters?: Semantic.Filters;
 
     /**
-     * `fast` matches people on basic criteria such as role, location, or background;
-     * `ultra` runs a deeper search, checks every candidate against each criterion in
-     * your query, and adds a `match` score. Complex `ultra` searches can take up to 30
-     * seconds, so set your client timeout to match.
+     * `fast` (10 credits) matches role, location, and background. `ultra` (50 credits)
+     * checks every person against each part of your query and adds a `match` score. It
+     * can take up to 30 seconds, so set your client timeout to match.
      */
     mode?: 'fast' | 'ultra';
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
@@ -936,7 +930,7 @@ export declare namespace PersonSearchParams {
 
   export namespace Semantic {
     /**
-     * Constraints every result must match, in addition to `query`.
+     * Filters every result must match.
      */
     export interface Filters {
       /**
@@ -979,8 +973,7 @@ export declare namespace PersonSearchParams {
     countries?: Array<string>;
 
     /**
-     * Cursor from the previous page's `next_cursor`. Omit for the first page. Send the
-     * same filters with it.
+     * `next_cursor` from the previous page. Keep the same filters.
      */
     cursor?: string;
 
@@ -1048,14 +1041,14 @@ export declare namespace PersonSearchParams {
     skills?: Array<string>;
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
 
     /**
-     * Current job titles; a title matches when it contains every word of any one entry
-     * (`vp sales` matches `VP of Sales, EMEA`).
+     * Current job titles. A title matches when it contains every word of an entry, so
+     * `vp sales` matches `VP of Sales, EMEA`.
      */
     titles?: Array<string>;
 

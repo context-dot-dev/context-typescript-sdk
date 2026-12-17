@@ -26,8 +26,8 @@ export class Webhooks extends APIResource {
  */
 export interface RetryConfig {
   /**
-   * Delay before each automatic retry, in seconds, totaling at most 72 hours. Pass
-   * `[]` to disable automatic retries.
+   * Delay before each automatic retry, in seconds, up to 72 hours in total. `[]`
+   * turns automatic retries off.
    */
   delays_seconds?: Array<number>;
 }

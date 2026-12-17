@@ -302,21 +302,11 @@ export class ContextDev {
   }
 
   /**
-   * One endpoint for the web, news, research papers, people, and companies. Pick
-   * where to search with `index.id`, add that index's filters, and get ranked links
-   * back. Each result can include company, person, and paper records. A `self`
-   * record describes the result. A `mention` describes a person, company, or paper
-   * it references.
+   * Search the entire internet for web pages, news articles, research papers, 1
+   * billion people, and 100 million companies.
    *
-   * Each 10 results cost 1 credit on `web`, `news`, and `scholar`, 10 on `people`
-   * (50 in `ultra` mode), and 2 on `companies` (10 in `ultra` mode). Highlights add
-   * 1 credit per 10 results.
-   *
-   * Page with `cursor` and `next_cursor` on every index but `web`, which returns up
-   * to 100 results in one page.
-   *
-   * Basic `web` searches, up to 10 results without highlights, also work without an
-   * API key, with rate limits. The other indexes and highlights need an API key.
+   * Basic web searches, up to 10 results without highlights, work without an API
+   * key, with rate limits.
    *
    * @example
    * ```ts
@@ -858,50 +848,50 @@ export class ContextDev {
   static toFile = Uploads.toFile;
 
   /**
-   * Convert uploaded files, such as PDFs and Office documents, into Markdown.
+   * Turn PDFs, Word, Excel, PowerPoint, and 40+ other file types into clean Markdown.
    */
   parse: API.Parse = new API.Parse(this);
   web: API.Web = new API.Web(this);
   /**
-   * Get a brand's logos, colors, styleguide, company details, and social links, or find brands by name or domain.
+   * Get a company's logos, colors, fonts, website styles, and social links from a single identifier.
    */
   brand: API.Brand = new API.Brand(this);
   /**
-   * Extract structured data, competitors, and fonts from any website.
+   * Turn websites into structured data, competitor lists, and font files.
    */
   industry: API.Industry = new API.Industry(this);
   /**
-   * Prefetch brand and styleguide data so later lookups return sooner.
+   * Warm up brand data before you need it, so lookups return faster.
    */
   utility: API.Utility = new API.Utility(this);
   /**
-   * Watch websites on a schedule for exact or meaningful changes.
+   * Watch pages, sitemaps, searches, and site data, and get alerted when something changes.
    */
   monitors: API.Monitors = new API.Monitors(this);
   /**
-   * Scrape up to 100,000 URLs or crawl a site asynchronously.
+   * Scrape up to 100,000 URLs or crawl a whole site in one request.
    */
   batch: API.Batch = new API.Batch(this);
   webhooks: API.Webhooks = new API.Webhooks(this);
   /**
-   * Enrich a person from identity clues, or find people with a natural-language query.
+   * Search 1 billion people, or turn a work email or profile URL into a full professional profile.
    */
   people: API.People = new API.People(this);
   /**
-   * Search live and historical news by company or with a natural-language query.
+   * Search live and historical news from publishers worldwide.
    */
   news: API.News = new API.News(this);
   /**
-   * Search full-text academic papers from arXiv and Europe PMC.
+   * Search the full text of research papers from arXiv and Europe PMC.
    */
   scholar: API.Scholar = new API.Scholar(this);
   /**
-   * Inspect your organization's API requests, including retained inputs and responses.
+   * See what your organization sent, what came back, and what it cost.
    */
   logs: API.Logs = new API.Logs(this);
   browser: API.Browser = new API.Browser(this);
   /**
-   * Report bugs, wrong results, and docs mismatches to the Context.dev team.
+   * Report bugs, wrong results, and docs mismatches straight to the Context.dev team.
    */
   feedback: API.Feedback = new API.Feedback(this);
 }

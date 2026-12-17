@@ -8,11 +8,12 @@ import { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 /**
- * Inspect and retry batch and monitor webhook deliveries.
+ * See every webhook delivery for your batches and monitors, and resend the ones you missed.
  */
 export class Deliveries extends APIResource {
   /**
-   * Retrieve a webhook delivery's status, retry settings, and most recent attempt.
+   * Find out whether a webhook arrived, what happened on the last attempt, and when
+   * the next retry is due.
    *
    * @example
    * ```ts
@@ -30,8 +31,8 @@ export class Deliveries extends APIResource {
   }
 
   /**
-   * List webhook deliveries for your batches or monitors from the last 30 days,
-   * newest first. Filter by source, status, or creation time.
+   * See every webhook sent for your batches or monitors in the last 30 days, newest
+   * first. Filter by source, status, or time.
    *
    * @example
    * ```ts
@@ -47,7 +48,8 @@ export class Deliveries extends APIResource {
   }
 
   /**
-   * List a webhook delivery's attempts, newest first.
+   * See every attempt to deliver a webhook, newest first, with the status code or
+   * error from your endpoint.
    *
    * @example
    * ```ts
@@ -66,8 +68,8 @@ export class Deliveries extends APIResource {
   }
 
   /**
-   * Resend a delivery's original payload to the source's current webhook URL, signed
-   * with its current secret. Available for 7 days after the event.
+   * Missed a webhook? Resend the original payload to your current URL, signed with
+   * your current secret. Available for 7 days after the event.
    *
    * @example
    * ```ts
@@ -121,8 +123,7 @@ export interface Attempt {
 
   /**
    * What started the attempt: `initial` is the first send, `automatic` is a
-   * scheduled retry, and `manual` came from
-   * `POST /webhooks/deliveries/{delivery_id}/retry`.
+   * scheduled retry, and `manual` is a retry you requested.
    */
   trigger: 'initial' | 'automatic' | 'manual';
 
@@ -171,8 +172,8 @@ export interface Delivery {
   event: 'batch.completed' | 'batch.failed' | 'batch.cancelled' | 'change.detected' | 'run.completed';
 
   /**
-   * Event ID, sent as `X-Context-Id` and as `id` in the payload. It stays the same
-   * across retries, so use it to deduplicate.
+   * Event ID, also sent as `X-Context-Id`. Stays the same across retries, so you can
+   * deduplicate with it.
    */
   event_id: string;
 
@@ -207,10 +208,9 @@ export interface Delivery {
   source: Delivery.Batch | Delivery.Monitor;
 
   /**
-   * Delivery state. `pending` is waiting for an attempt, `delivering` has an attempt
-   * in progress, `retrying` is waiting for an automatic retry, `delivered` was
-   * acknowledged with a 2xx, `failed` has no automatic retries left, and `cancelled`
-   * means the source or its webhook was removed.
+   * `pending` is waiting to send, `delivering` is in progress, `retrying` is waiting
+   * for an automatic retry, `delivered` got a 2xx, `failed` has no automatic retries
+   * left, and `cancelled` lost its source or webhook.
    */
   status: 'pending' | 'delivering' | 'retrying' | 'delivered' | 'failed' | 'cancelled';
 
@@ -308,10 +308,9 @@ export interface DeliverySummary {
   source: DeliverySummary.Batch | DeliverySummary.Monitor;
 
   /**
-   * Delivery state. `pending` is waiting for an attempt, `delivering` has an attempt
-   * in progress, `retrying` is waiting for an automatic retry, `delivered` was
-   * acknowledged with a 2xx, `failed` has no automatic retries left, and `cancelled`
-   * means the source or its webhook was removed.
+   * `pending` is waiting to send, `delivering` is in progress, `retrying` is waiting
+   * for an automatic retry, `delivered` got a 2xx, `failed` has no automatic retries
+   * left, and `cancelled` lost its source or webhook.
    */
   status: 'pending' | 'delivering' | 'retrying' | 'delivered' | 'failed' | 'cancelled';
 
@@ -524,8 +523,8 @@ export namespace DeliveryRetryResponse {
 
 export interface DeliveryRetrieveParams {
   /**
-   * Comma-separated labels for this request, such as `production,team-alpha`. Filter
-   * usage and request logs by them.
+   * Comma-separated labels, such as `production,team-alpha`. Filter usage and logs
+   * by them.
    */
   tags?: Array<string>;
 }
@@ -565,8 +564,8 @@ export declare namespace DeliveryListParams {
     status?: 'pending' | 'delivering' | 'retrying' | 'delivered' | 'failed' | 'cancelled';
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
   }
@@ -608,8 +607,8 @@ export declare namespace DeliveryListParams {
     status?: 'pending' | 'delivering' | 'retrying' | 'delivered' | 'failed' | 'cancelled';
 
     /**
-     * Labels for this request. Filter usage and request logs by them in the dashboard
-     * or with `GET /org/logs`.
+     * Labels for this request. Filter usage and logs by them in the dashboard or with
+     * `GET /org/logs`.
      */
     tags?: Array<string>;
   }
@@ -627,8 +626,8 @@ export interface DeliveryListAttemptsParams {
   limit?: number;
 
   /**
-   * Comma-separated labels for this request, such as `production,team-alpha`. Filter
-   * usage and request logs by them.
+   * Comma-separated labels, such as `production,team-alpha`. Filter usage and logs
+   * by them.
    */
   tags?: Array<string>;
 }
@@ -640,14 +639,14 @@ export interface DeliveryRetryParams {
   force?: boolean;
 
   /**
-   * Body param: Labels for this request. Filter usage and request logs by them in
-   * the dashboard or with `GET /org/logs`.
+   * Body param: Labels for this request. Filter usage and logs by them in the
+   * dashboard or with `GET /org/logs`.
    */
   tags?: Array<string>;
 
   /**
-   * Header param: Unique key for this retry. Repeating the request with the same key
-   * does not send the payload again.
+   * Header param: Unique key for this retry. Sending the same key again never
+   * resends the payload.
    */
   'Idempotency-Key'?: string;
 }

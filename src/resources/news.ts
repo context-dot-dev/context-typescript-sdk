@@ -5,14 +5,12 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Search live and historical news by company or with a natural-language query.
+ * Search live and historical news from publishers worldwide.
  */
 export class News extends APIResource {
   /**
-   * Find news about a company by name, domain, ticker, or ISIN, or search all news
-   * with a natural-language query. Each article includes its publisher, type of
-   * coverage, and, for company searches, whether the company is the main subject.
-   * Narrow results by publisher, country, language, article type, or publish date.
+   * Search live and historical news from publishers worldwide. Track a company by
+   * name, domain, ticker, or ISIN, or ask for any topic in plain language.
    *
    * @example
    * ```ts
@@ -65,8 +63,8 @@ export interface NewsSearchResponse {
 export namespace NewsSearchResponse {
   export interface Data {
     /**
-     * Unique ID of the article. It stays the same across requests, so you can use it
-     * to deduplicate.
+     * Unique ID of the article. Stays the same across requests, so you can deduplicate
+     * with it.
      */
     id: string;
 
@@ -76,8 +74,8 @@ export namespace NewsSearchResponse {
     authors: Array<string>;
 
     /**
-     * Summary or excerpt of the article. For natural-language searches, it includes
-     * the matching passages, up to 2,000 characters.
+     * Summary or excerpt of the article. Plain-language searches include the matching
+     * passages, up to 2,000 characters.
      */
     description: string | null;
 
@@ -93,7 +91,7 @@ export namespace NewsSearchResponse {
 
     /**
      * How the article relates to the company you searched for. `null` for
-     * natural-language searches.
+     * plain-language searches.
      */
     match: Data.Match | null;
 
@@ -110,7 +108,7 @@ export namespace NewsSearchResponse {
 
     /**
      * ID shared by articles that cover the same story on the same day. Use it to group
-     * syndicated copies of one announcement across outlets.
+     * syndicated copies.
      */
     story_id: string;
 
@@ -120,8 +118,8 @@ export namespace NewsSearchResponse {
     title: string;
 
     /**
-     * Type of coverage. Use it to separate independent reporting (`editorial`) from
-     * company-issued content (`press_release`, `regulatory_filing`, `advisory`).
+     * Type of coverage. `editorial` is independent reporting; `press_release`,
+     * `regulatory_filing`, and `advisory` are issued by companies.
      */
     type: 'editorial' | 'press_release' | 'regulatory_filing' | 'advisory';
 
@@ -134,7 +132,7 @@ export namespace NewsSearchResponse {
   export namespace Data {
     /**
      * How the article relates to the company you searched for. `null` for
-     * natural-language searches.
+     * plain-language searches.
      */
     export interface Match {
       /**
@@ -143,8 +141,8 @@ export namespace NewsSearchResponse {
       confidence: number | null;
 
       /**
-       * `primary` when the article is mainly about the company; `secondary` when the
-       * company is mentioned but is not the main subject.
+       * `primary` when the article is mainly about the company, `secondary` when it only
+       * mentions it.
        */
       level: 'primary' | 'secondary';
     }
@@ -154,8 +152,8 @@ export namespace NewsSearchResponse {
      */
     export interface Source {
       /**
-       * Whether the article came directly from the publisher's own feed rather than
-       * through an aggregator.
+       * Whether the article came straight from the publisher's own feed instead of an
+       * aggregator.
        */
       direct: boolean;
 
@@ -199,8 +197,7 @@ export namespace NewsSearchResponse {
 
 export interface NewsSearchParams {
   /**
-   * What to search for: news about a specific company, or a natural-language query
-   * across all news.
+   * Search for news about one company, or search all news in plain language.
    */
   searchBy: NewsSearchParams.NewsSearchByNaturalLanguage | NewsSearchParams.NewsSearchByEntity;
 
@@ -210,9 +207,8 @@ export interface NewsSearchParams {
   cursor?: string | null;
 
   /**
-   * Filters for the results. Use at most one of `sourceDomain`, `sourceCountry`,
-   * `articleLanguage`, or `articleType`, optionally combined with `date` (epoch
-   * milliseconds).
+   * Narrow results by one of `sourceDomain`, `sourceCountry`, `articleLanguage`, or
+   * `articleType`, plus an optional `date`.
    */
   filterBy?: NewsSearchParams.FilterBy;
 
@@ -222,29 +218,28 @@ export interface NewsSearchParams {
   limit?: number;
 
   /**
-   * Access policy IDs to apply; each URL must pass all of them. Requires access
-   * policies enabled for your organization; otherwise returns
-   * `ACCESS_POLICIES_NOT_ENABLED`.
+   * IDs of access policies to apply. A URL must pass all of them. Access policies
+   * must be enabled for your organization.
    */
   policies?: Array<string>;
 
   /**
-   * How to order results. Company searches default to `newest`; natural-language
+   * How to order results. Company searches default to `newest`; plain-language
    * searches always use `relevance`.
    */
   sortBy?: NewsSearchParams.SortBy;
 
   /**
-   * Labels for this request. Filter usage and request logs by them in the dashboard
-   * or with `GET /org/logs`.
+   * Labels for this request. Filter usage and logs by them in the dashboard or with
+   * `GET /org/logs`.
    */
   tags?: Array<string>;
 }
 
 export namespace NewsSearchParams {
   /**
-   * Search all news with a plain-language query. Returns up to 100 matches, ordered
-   * by relevance.
+   * Search all news in plain language. Returns up to 100 matches, most relevant
+   * first.
    */
   export interface NewsSearchByNaturalLanguage {
     /**
@@ -254,7 +249,7 @@ export namespace NewsSearchParams {
     query: string;
 
     /**
-     * Set to `natural_language` to search all news with a plain-language query.
+     * Set to `natural_language` to search all news in plain language.
      */
     type: 'natural_language';
   }
@@ -264,7 +259,7 @@ export namespace NewsSearchParams {
    */
   export interface NewsSearchByEntity {
     /**
-     * The company to search news for, identified by name, domain, ticker, or ISIN.
+     * Company to search for, by name, domain, ticker, or ISIN.
      */
     entity:
       | NewsSearchByEntity.NewsSearchEntityByName
@@ -324,8 +319,7 @@ export namespace NewsSearchParams {
       type: 'ticker';
 
       /**
-       * Exchange the ticker trades on. Use it when the same ticker is listed on more
-       * than one exchange.
+       * Exchange the ticker trades on. Use it when a ticker is listed on more than one.
        */
       exchange?:
         | 'AMEX'
@@ -420,9 +414,8 @@ export namespace NewsSearchParams {
   }
 
   /**
-   * Filters for the results. Use at most one of `sourceDomain`, `sourceCountry`,
-   * `articleLanguage`, or `articleType`, optionally combined with `date` (epoch
-   * milliseconds).
+   * Narrow results by one of `sourceDomain`, `sourceCountry`, `articleLanguage`, or
+   * `articleType`, plus an optional `date`.
    */
   export interface FilterBy {
     /**
@@ -573,7 +566,7 @@ export namespace NewsSearchParams {
   }
 
   /**
-   * How to order results. Company searches default to `newest`; natural-language
+   * How to order results. Company searches default to `newest`; plain-language
    * searches always use `relevance`.
    */
   export interface SortBy {

@@ -5,11 +5,12 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Extract structured data, competitors, and fonts from any website.
+ * Turn websites into structured data, competitor lists, and font files.
  */
 export class Industry extends APIResource {
   /**
-   * Classify a company into NAICS industry codes.
+   * Turn a company's domain or name into NAICS industry codes, with a confidence
+   * level for each.
    *
    * @deprecated
    */
@@ -21,7 +22,8 @@ export class Industry extends APIResource {
   }
 
   /**
-   * Classify a company into SIC industry codes.
+   * Turn a company's domain or name into SIC industry codes, with a confidence level
+   * for each. Choose the original 1987 codes or the latest SEC list.
    *
    * @deprecated
    */
@@ -41,12 +43,12 @@ export interface IndustryRetrieveNaicsResponse {
   request_id: string;
 
   /**
-   * Array of NAICS codes and titles.
+   * NAICS codes for the company.
    */
   codes?: Array<IndustryRetrieveNaicsResponse.Code>;
 
   /**
-   * Domain found for the brand
+   * Domain of the company.
    */
   domain?: string;
 
@@ -56,8 +58,7 @@ export interface IndustryRetrieveNaicsResponse {
   key_metadata?: IndustryRetrieveNaicsResponse.KeyMetadata;
 
   /**
-   * True when the timeout ended processing and this response contains only usable
-   * results completed so far. Unfinished results are omitted.
+   * `true` when time ran out, so only the results that finished are included.
    */
   partial?: boolean;
 
@@ -67,7 +68,7 @@ export interface IndustryRetrieveNaicsResponse {
   status?: string;
 
   /**
-   * Industry classification type, for naics api it will be `naics`
+   * Always `naics`.
    */
   type?: string;
 }
@@ -75,17 +76,17 @@ export interface IndustryRetrieveNaicsResponse {
 export namespace IndustryRetrieveNaicsResponse {
   export interface Code {
     /**
-     * NAICS code
+     * NAICS code.
      */
     code: string;
 
     /**
-     * Confidence level for how well this NAICS code matches the company description
+     * How well this code fits the company.
      */
     confidence: 'high' | 'medium' | 'low';
 
     /**
-     * NAICS title
+     * Title of the NAICS code.
      */
     name: string;
   }
@@ -114,19 +115,17 @@ export interface IndustryRetrieveSicResponse {
   request_id: string;
 
   /**
-   * Echoes back which SIC dataset was used to classify the brand.
+   * SIC list used for this result.
    */
   classification?: 'original_sic' | 'latest_sec';
 
   /**
-   * Array of SIC codes with confidence scores. Extra fields depend on the requested
-   * classification: `original_sic` results include `majorGroup` and
-   * `majorGroupName`; `latest_sec` results include `office`.
+   * SIC codes for the company.
    */
   codes?: Array<IndustryRetrieveSicResponse.Code>;
 
   /**
-   * Domain found for the brand
+   * Domain of the company.
    */
   domain?: string;
 
@@ -136,8 +135,7 @@ export interface IndustryRetrieveSicResponse {
   key_metadata?: IndustryRetrieveSicResponse.KeyMetadata;
 
   /**
-   * True when the timeout ended processing and this response contains only usable
-   * results completed so far. Unfinished results are omitted.
+   * `true` when time ran out, so only the results that finished are included.
    */
   partial?: boolean;
 
@@ -147,7 +145,7 @@ export interface IndustryRetrieveSicResponse {
   status?: string;
 
   /**
-   * Industry classification type, for sic api it will be `sic`
+   * Always `sic`.
    */
   type?: string;
 }
@@ -155,35 +153,33 @@ export interface IndustryRetrieveSicResponse {
 export namespace IndustryRetrieveSicResponse {
   export interface Code {
     /**
-     * SIC code (4-digit).
+     * Four-digit SIC code.
      */
     code: string;
 
     /**
-     * Confidence level for how well this SIC code matches the company description.
+     * How well this code fits the company.
      */
     confidence: 'high' | 'medium' | 'low';
 
     /**
-     * SIC industry title.
+     * Title of the SIC code.
      */
     name: string;
 
     /**
-     * 2-digit major group identifier (the leading two digits of the code). Only
-     * present when `classification` is `original_sic`.
+     * Two-digit major group, from the first two digits of the code. Only with
+     * `original_sic`.
      */
     majorGroup?: string;
 
     /**
-     * Description of the 2-digit major group. Only present when `classification` is
-     * `original_sic`.
+     * Name of the major group. Only with `original_sic`.
      */
     majorGroupName?: string;
 
     /**
-     * SEC review office responsible for filings under this code. Only present when
-     * `classification` is `latest_sec`.
+     * SEC office that reviews filings under this code. Only with `latest_sec`.
      */
     office?: string;
   }
@@ -206,31 +202,28 @@ export namespace IndustryRetrieveSicResponse {
 
 export interface IndustryRetrieveNaicsParams {
   /**
-   * Brand domain or title to retrieve NAICS code for. If a valid domain is provided,
-   * it will be used for classification, otherwise, we will search for the brand
-   * using the provided title.
+   * Domain or name of the company to classify.
    */
   input: string;
 
   /**
-   * Maximum number of NAICS codes to return. Must be between 1 and 10. Defaults
-   * to 5.
+   * Maximum number of codes to return, from 1 to 10. Defaults to 5.
    */
   maxResults?: number;
 
   /**
-   * Minimum number of NAICS codes to return. Must be at least 1. Defaults to 1.
+   * Minimum number of codes to return. Defaults to 1.
    */
   minResults?: number;
 
   /**
-   * Comma-separated labels for this request, such as `production,team-alpha`. Filter
-   * usage and request logs by them.
+   * Comma-separated labels, such as `production,team-alpha`. Filter usage and logs
+   * by them.
    */
   tags?: Array<string>;
 
   /**
-   * Request deadline and what to return when it passes.
+   * How long to wait, and what to return when time runs out.
    */
   timeoutOpts?: IndustryRetrieveNaicsParams.TimeoutOpts;
 
@@ -243,17 +236,17 @@ export interface IndustryRetrieveNaicsParams {
 
 export namespace IndustryRetrieveNaicsParams {
   /**
-   * Request deadline and what to return when it passes.
+   * How long to wait, and what to return when time runs out.
    */
   export interface TimeoutOpts {
     /**
-     * Deadline in milliseconds.
+     * Time limit in milliseconds.
      */
     milliseconds: number;
 
     /**
-     * `fail` returns 408 at the deadline. `return-partial` returns the results
-     * collected so far and marks the response as partial.
+     * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+     * in time.
      */
     behavior?: 'fail' | 'return-partial';
   }
@@ -261,35 +254,33 @@ export namespace IndustryRetrieveNaicsParams {
 
 export interface IndustryRetrieveSicParams {
   /**
-   * Brand domain or title to retrieve SIC code for. If a valid domain is provided,
-   * it will be used for classification, otherwise, we will search for the brand
-   * using the provided title.
+   * Domain or name of the company to classify.
    */
   input: string;
 
   /**
-   * Maximum number of SIC codes to return. Must be between 1 and 10. Defaults to 5.
+   * Maximum number of codes to return, from 1 to 10. Defaults to 5.
    */
   maxResults?: number;
 
   /**
-   * Minimum number of SIC codes to return. Must be at least 1. Defaults to 1.
+   * Minimum number of codes to return. Defaults to 1.
    */
   minResults?: number;
 
   /**
-   * Comma-separated labels for this request, such as `production,team-alpha`. Filter
-   * usage and request logs by them.
+   * Comma-separated labels, such as `production,team-alpha`. Filter usage and logs
+   * by them.
    */
   tags?: Array<string>;
 
   /**
-   * Request deadline and what to return when it passes.
+   * How long to wait, and what to return when time runs out.
    */
   timeoutOpts?: IndustryRetrieveSicParams.TimeoutOpts;
 
   /**
-   * SIC dataset: `original_sic` (1987) or `latest_sec` (current SEC list).
+   * SIC list to use: `original_sic` (1987) or `latest_sec` (the current SEC list).
    */
   type?: 'original_sic' | 'latest_sec';
 
@@ -302,17 +293,17 @@ export interface IndustryRetrieveSicParams {
 
 export namespace IndustryRetrieveSicParams {
   /**
-   * Request deadline and what to return when it passes.
+   * How long to wait, and what to return when time runs out.
    */
   export interface TimeoutOpts {
     /**
-     * Deadline in milliseconds.
+     * Time limit in milliseconds.
      */
     milliseconds: number;
 
     /**
-     * `fail` returns 408 at the deadline. `return-partial` returns the results
-     * collected so far and marks the response as partial.
+     * `fail` returns 408 at the deadline. `return-partial` returns whatever finished
+     * in time.
      */
     behavior?: 'fail' | 'return-partial';
   }

@@ -6,20 +6,23 @@ import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 
 /**
- * Inspect your organization's API requests, including retained inputs and responses.
+ * See what your organization sent, what came back, and what it cost.
  */
 export class Logs extends APIResource {
   /**
-   * Retrieve a request's metadata, retained input, and response. A request that just
-   * finished can return 404 `NOT_FOUND` for a few seconds, so retry shortly.
+   * Open any request to see what you sent, what came back, how long it took, and
+   * what it cost.
+   *
+   * New requests take a few seconds to appear. If you get a 404 `NOT_FOUND` right
+   * after a request, retry shortly.
    */
   retrieve(requestID: string, options?: RequestOptions): APIPromise<LogRetrieveResponse> {
     return this._client.get(path`/org/logs/${requestID}`, options);
   }
 
   /**
-   * List your organization's API requests, newest first. Filter by time, endpoint,
-   * API key, status, error code, tags, or text. Includes batch settlements and
+   * See your organization's API requests in one searchable feed, newest first.
+   * Filter by endpoint, key, status, error, tag, or text. Includes batches and
    * monitor runs.
    */
   list(query: LogListParams | null | undefined = {}, options?: RequestOptions): APIPromise<LogListResponse> {
@@ -295,7 +298,7 @@ export interface LogListParams {
   path?: string;
 
   /**
-   * Case-insensitive text to find in the request query or body, such as a domain.
+   * Text to find in the request query or body, such as a domain. Not case-sensitive.
    */
   search?: string;
 
@@ -305,8 +308,7 @@ export interface LogListParams {
   status_code?: number;
 
   /**
-   * Comma-separated tags. Returns log entries that have any of them. Up to 20 tags
-   * of 1 to 50 characters each.
+   * Comma-separated tags. Returns requests that have any of them. Up to 20.
    */
   tags?: string;
 

@@ -5,12 +5,12 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Prefetch brand and styleguide data so later lookups return sooner.
+ * Warm up brand data before you need it, so lookups return faster.
  */
 export class Utility extends APIResource {
   /**
-   * Start fetching a domain's brand data in the background so a later lookup returns
-   * faster. Accepts a domain or a work email.
+   * Warm up a brand before you need it. Send a domain or work email, and the next
+   * lookup returns faster.
    *
    * @example
    * ```ts
@@ -84,26 +84,25 @@ export interface UtilityPrefetchParams {
     | UtilityPrefetchParams.UtilityPrefetchEmailIdentifier;
 
   /**
-   * Data to prefetch. `brand` prepares everything `POST /brand` returns;
-   * `styleguide` prepares only the styleguide.
+   * What to prefetch. `brand` covers everything `POST /brand` returns; `styleguide`
+   * covers only the styleguide.
    */
   type: 'brand' | 'styleguide';
 
   /**
-   * Access policy IDs to apply; each URL must pass all of them. Requires access
-   * policies enabled for your organization; otherwise returns
-   * `ACCESS_POLICIES_NOT_ENABLED`.
+   * IDs of access policies to apply. A URL must pass all of them. Access policies
+   * must be enabled for your organization.
    */
   policies?: Array<string>;
 
   /**
-   * Labels for this request. Filter usage and request logs by them in the dashboard
-   * or with `GET /org/logs`.
+   * Labels for this request. Filter usage and logs by them in the dashboard or with
+   * `GET /org/logs`.
    */
   tags?: Array<string>;
 
   /**
-   * Request deadline. The request fails with 408 when it passes.
+   * Time limit for the request. It fails with 408 when time runs out.
    */
   timeoutOpts?: UtilityPrefetchParams.TimeoutOpts;
 }
@@ -124,18 +123,18 @@ export namespace UtilityPrefetchParams {
    */
   export interface UtilityPrefetchEmailIdentifier {
     /**
-     * Work email whose domain to prefetch. Free email providers such as `gmail.com`
-     * and disposable addresses are rejected with 422.
+     * Work email whose domain to prefetch. Free and disposable email providers
+     * return 422.
      */
     email: string;
   }
 
   /**
-   * Request deadline. The request fails with 408 when it passes.
+   * Time limit for the request. It fails with 408 when time runs out.
    */
   export interface TimeoutOpts {
     /**
-     * Deadline in milliseconds.
+     * Time limit in milliseconds.
      */
     milliseconds: number;
 

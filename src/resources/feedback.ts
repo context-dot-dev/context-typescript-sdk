@@ -5,13 +5,14 @@ import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Report bugs, wrong results, and docs mismatches to the Context.dev team.
+ * Report bugs, wrong results, and docs mismatches straight to the Context.dev team.
  */
 export class Feedback extends APIResource {
   /**
-   * Report a bug, docs mismatch, or wrong result to the Context.dev team. Send
-   * `request_id`, `url`, or both. Any API key can submit, and a repeat report for
-   * the same `request_id` returns the original feedback.
+   * Found a bug, a wrong result, or a docs mismatch? Report it straight to the
+   * Context.dev team from your code or agent.
+   *
+   * Send `request_id`, `url`, or both. Any API key can submit.
    *
    * @example
    * ```ts
@@ -30,8 +31,8 @@ export class Feedback extends APIResource {
 
 export interface FeedbackSubmitResponse {
   /**
-   * `true` when feedback for this `request_id` was already recorded. `feedback_id`
-   * is then the original ID.
+   * `true` when you already reported this `request_id`. `feedback_id` is then the
+   * original ID.
    */
   already_submitted: boolean;
 
@@ -72,7 +73,7 @@ export namespace FeedbackSubmitResponse {
 export interface FeedbackSubmitParams {
   /**
    * Kind of issue. Use `quality_degradation` for wrong or incomplete results and
-   * `bad_brand` for wrong or outdated brand data, such as a logo or colors.
+   * `bad_brand` for wrong or outdated brand data.
    */
   category:
     | 'bug'
@@ -90,20 +91,20 @@ export interface FeedbackSubmitParams {
   note: string;
 
   /**
-   * ID of the API call the feedback is about, from its `request_id` or
-   * `X-Request-Id` header. Send this, `url`, or both.
+   * ID of the API call you're reporting, from its `request_id` or `X-Request-Id`
+   * header. Send this, `url`, or both.
    */
   request_id?: string;
 
   /**
-   * Labels for this request. Filter usage and request logs by them in the dashboard
-   * or with `GET /org/logs`.
+   * Labels for this request. Filter usage and logs by them in the dashboard or with
+   * `GET /org/logs`.
    */
   tags?: Array<string>;
 
   /**
-   * URL the feedback is about, such as one page of a crawl or a docs page. Send
-   * this, `request_id`, or both.
+   * URL you're reporting, such as a crawled page or a docs page. Send this,
+   * `request_id`, or both.
    */
   url?: string;
 }

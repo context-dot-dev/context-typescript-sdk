@@ -32,10 +32,8 @@ export namespace SearchResponse {
     description: string;
 
     /**
-     * Records describing the result (`self`) or referenced by it (`mention`). Multiple
-     * records can share a type. Omitted details were not provided, `null` means
-     * unknown, and an empty list means no known entries. Skip types you do not
-     * recognize.
+     * Company, person, and paper details: for the result itself (`self`) or anything
+     * it references (`mention`). `null` means unknown. Skip types you don't recognize.
      */
     entities: Array<Result.SearchCompanyEntity | Result.SearchPersonEntity | Result.SearchPaperEntity>;
 
@@ -63,7 +61,7 @@ export namespace SearchResponse {
 
   export namespace Result {
     /**
-     * A company with its name and any available business details.
+     * A company, with any business details available.
      */
     export interface SearchCompanyEntity {
       /**
@@ -72,8 +70,8 @@ export namespace SearchResponse {
       name: string;
 
       /**
-       * `self` describes the result itself. A `mention` is a record referenced by the
-       * result.
+       * `self` describes the result itself. `mention` is something the result
+       * references.
        */
       relation: 'self' | 'mention';
 
@@ -83,8 +81,8 @@ export namespace SearchResponse {
       type: 'company';
 
       /**
-       * Stable identifier for the record. Always present for `self`. An unresolved
-       * mention has no ID.
+       * Stable ID of the record. Always present for `self`; missing for mentions that
+       * couldn't be matched.
        */
       id?: string;
 
@@ -175,18 +173,17 @@ export namespace SearchResponse {
        */
       export interface Funding {
         /**
-         * Count including rounds of unknown type. Can exceed the length of `rounds`.
+         * Number of rounds, including those of unknown type.
          */
         round_count: number;
 
         /**
-         * Rounds of known type. Only a uniquely matched latest round can include an
-         * amount.
+         * Rounds of known type. Only the latest round can include an amount.
          */
         rounds: Array<Funding.Round>;
 
         /**
-         * Most recent round with a known type. `null` when no such round is known.
+         * Most recent round of known type. `null` when unknown.
          */
         latest_round?: Funding.LatestRound | null;
 
@@ -214,7 +211,7 @@ export namespace SearchResponse {
           type: string;
 
           /**
-           * Round size in US dollars. `null` when unavailable in search, even if disclosed.
+           * Round size in US dollars. `null` when not available.
            */
           amount_usd?: number | null;
 
@@ -226,7 +223,7 @@ export namespace SearchResponse {
         }
 
         /**
-         * Most recent round with a known type. `null` when no such round is known.
+         * Most recent round of known type. `null` when unknown.
          */
         export interface LatestRound {
           /**
@@ -240,7 +237,7 @@ export namespace SearchResponse {
           type: string;
 
           /**
-           * Round size in US dollars. `null` when unavailable in search, even if disclosed.
+           * Round size in US dollars. `null` when not available.
            */
           amount_usd?: number | null;
         }
@@ -338,7 +335,7 @@ export namespace SearchResponse {
     }
 
     /**
-     * A person with their name and any available professional details.
+     * A person, with any professional details available.
      */
     export interface SearchPersonEntity {
       /**
@@ -347,8 +344,8 @@ export namespace SearchResponse {
       name: string;
 
       /**
-       * `self` describes the result itself. A `mention` is a record referenced by the
-       * result.
+       * `self` describes the result itself. `mention` is something the result
+       * references.
        */
       relation: 'self' | 'mention';
 
@@ -358,8 +355,8 @@ export namespace SearchResponse {
       type: 'person';
 
       /**
-       * Stable identifier for the record. Always present for `self`. An unresolved
-       * mention has no ID.
+       * Stable ID of the record. Always present for `self`; missing for mentions that
+       * couldn't be matched.
        */
       id?: string;
 
@@ -384,8 +381,8 @@ export namespace SearchResponse {
       match?: SearchPersonEntity.Match;
 
       /**
-       * Public professional profile URLs. Send one to `POST /people/enrich` as
-       * `social_urls` for the full profile.
+       * Public profile URLs. Send one to `POST /people/enrich` as `social_urls` for the
+       * full profile.
        */
       profiles?: Array<string>;
 
@@ -490,13 +487,12 @@ export namespace SearchResponse {
     }
 
     /**
-     * A paper with its title and any available metadata. The full text URL and format
-     * are included together when available.
+     * A research paper, with any details available.
      */
     export interface SearchPaperEntity {
       /**
-       * `self` describes the result itself. A `mention` is a record referenced by the
-       * result.
+       * `self` describes the result itself. `mention` is something the result
+       * references.
        */
       relation: 'self' | 'mention';
 
@@ -511,8 +507,8 @@ export namespace SearchResponse {
       type: 'paper';
 
       /**
-       * Stable identifier for the record. Always present for `self`. An unresolved
-       * mention has no ID.
+       * Stable ID of the record. Always present for `self`; missing for mentions that
+       * couldn't be matched.
        */
       id?: string;
 
@@ -532,7 +528,7 @@ export namespace SearchResponse {
       published_at?: string | null;
 
       /**
-       * Passage that matches the query, or the opening passage when the query is only a
+       * Passage that matches your query, or the opening passage when you send only a
        * paper ID.
        */
       snippet?: string;
@@ -562,19 +558,20 @@ export namespace SearchResponse {
 
 export interface SearchParams {
   /**
-   * What to search for, in plain language.
+   * What to search for, in plain language. Up to 500 characters, or 5000 in `ultra`
+   * mode.
    */
   query: string;
 
   /**
-   * Send the previous page's `next_cursor` with the same `query`, `index`, and
-   * `limit` to fetch the next page.
+   * `next_cursor` from the previous page. Keep the same `query`, `index`, and
+   * `limit`. Not available on `web`, which returns every result in one page.
    */
   cursor?: string;
 
   /**
-   * Where to search. `id` picks the index; the other fields are that index's
-   * filters. Defaults to `{ "id": "web" }`.
+   * What to search: `web`, `news`, `scholar`, `people`, or `companies`, each with
+   * its own filters. Defaults to `web`.
    */
   index?:
     | SearchParams.SearchWebIndex
@@ -589,20 +586,19 @@ export interface SearchParams {
   limit?: number;
 
   /**
-   * Access policy IDs to apply; each URL must pass all of them. Requires access
-   * policies enabled for your organization; otherwise returns
-   * `ACCESS_POLICIES_NOT_ENABLED`.
+   * IDs of access policies to apply. A URL must pass all of them. Access policies
+   * must be enabled for your organization.
    */
   policies?: Array<string>;
 
   /**
-   * Labels for this request. Filter usage and request logs by them in the dashboard
-   * or with `GET /org/logs`.
+   * Labels for this request. Filter usage and logs by them in the dashboard or with
+   * `GET /org/logs`.
    */
   tags?: Array<string>;
 
   /**
-   * Request deadline. The request fails with 408 when it passes.
+   * Time limit for the request. It fails with 408 when time runs out.
    */
   timeoutOpts?: SearchParams.TimeoutOpts;
 
@@ -616,7 +612,7 @@ export interface SearchParams {
 export namespace SearchParams {
   export interface SearchWebIndex {
     /**
-     * The open web: pages, articles, papers, and docs. Queries up to 500 characters.
+     * The entire internet: pages, articles, papers, and docs. 1 credit per 10 results.
      */
     id: 'web';
 
@@ -631,8 +627,8 @@ export namespace SearchParams {
     excludeDomains?: Array<string>;
 
     /**
-     * Also return the passages of each result that best match your query. Send `{}`
-     * for the defaults.
+     * Also return the passages that best match your query. Send `{}` for the defaults.
+     * Adds 1 credit per 10 results.
      */
     highlights?: SearchWebIndex.Highlights;
 
@@ -728,21 +724,21 @@ export namespace SearchParams {
      */
     export interface Date {
       /**
-       * Earliest publish date, inclusive, as an ISO 8601 date or date-time such as
-       * `2026-11-01`.
+       * Earliest publish date, such as `2026-11-01`. Accepts an ISO 8601 date or
+       * date-time.
        */
       from?: (string & {}) | (string & {});
 
       /**
-       * Latest publish date, inclusive, as an ISO 8601 date or date-time. A date alone
-       * includes that whole day (UTC).
+       * Latest publish date, such as `2026-11-30`. A date alone includes that whole day
+       * (UTC).
        */
       to?: (string & {}) | (string & {});
     }
 
     /**
-     * Also return the passages of each result that best match your query. Send `{}`
-     * for the defaults.
+     * Also return the passages that best match your query. Send `{}` for the defaults.
+     * Adds 1 credit per 10 results.
      */
     export interface Highlights {
       /**
@@ -753,12 +749,12 @@ export namespace SearchParams {
   }
 
   /**
-   * Use at most one of `includeDomains`, `countries`, `languages`, or `types`,
-   * optionally with `date`.
+   * Filter by one of `includeDomains`, `countries`, `languages`, or `types`, plus an
+   * optional `date`.
    */
   export interface SearchNewsIndex {
     /**
-     * News articles from publishers worldwide. Queries up to 500 characters.
+     * News articles from publishers worldwide. 1 credit per 10 results.
      */
     id: 'news';
 
@@ -802,8 +798,8 @@ export namespace SearchParams {
     date?: SearchNewsIndex.Date;
 
     /**
-     * Also return the passages of each result that best match your query. Send `{}`
-     * for the defaults.
+     * Also return the passages that best match your query. Send `{}` for the defaults.
+     * Adds 1 credit per 10 results.
      */
     highlights?: SearchNewsIndex.Highlights;
 
@@ -905,21 +901,21 @@ export namespace SearchParams {
      */
     export interface Date {
       /**
-       * Earliest publish date, inclusive, as an ISO 8601 date or date-time such as
-       * `2026-11-01`.
+       * Earliest publish date, such as `2026-11-01`. Accepts an ISO 8601 date or
+       * date-time.
        */
       from?: (string & {}) | (string & {});
 
       /**
-       * Latest publish date, inclusive, as an ISO 8601 date or date-time. A date alone
-       * includes that whole day (UTC).
+       * Latest publish date, such as `2026-11-30`. A date alone includes that whole day
+       * (UTC).
        */
       to?: (string & {}) | (string & {});
     }
 
     /**
-     * Also return the passages of each result that best match your query. Send `{}`
-     * for the defaults.
+     * Also return the passages that best match your query. Send `{}` for the defaults.
+     * Adds 1 credit per 10 results.
      */
     export interface Highlights {
       /**
@@ -931,7 +927,7 @@ export namespace SearchParams {
 
   export interface SearchScholarIndex {
     /**
-     * Research papers. Queries up to 500 characters.
+     * Full-text research papers from arXiv and Europe PMC. 1 credit per 10 results.
      */
     id: 'scholar';
 
@@ -941,8 +937,8 @@ export namespace SearchParams {
     date?: SearchScholarIndex.Date;
 
     /**
-     * `relevance` puts the closest matches first; `date_desc` puts the newest papers
-     * first, with undated papers last. Both orders apply to the top 250 matches.
+     * `relevance` puts the closest matches first. `date_desc` puts the newest first
+     * and undated papers last. Both cover the top 250 matches.
      */
     sort?: 'relevance' | 'date_desc';
   }
@@ -953,14 +949,14 @@ export namespace SearchParams {
      */
     export interface Date {
       /**
-       * Earliest publish date, inclusive, as an ISO 8601 date or date-time such as
-       * `2026-11-01`.
+       * Earliest publish date, such as `2026-11-01`. Accepts an ISO 8601 date or
+       * date-time.
        */
       from?: (string & {}) | (string & {});
 
       /**
-       * Latest publish date, inclusive, as an ISO 8601 date or date-time. A date alone
-       * includes that whole day (UTC).
+       * Latest publish date, such as `2026-11-30`. A date alone includes that whole day
+       * (UTC).
        */
       to?: (string & {}) | (string & {});
     }
@@ -968,39 +964,38 @@ export namespace SearchParams {
 
   export interface SearchPeopleIndex {
     /**
-     * Professional profiles, matched on role, company, and background.
+     * 1 billion professional profiles. 10 credits per 10 results, or 50 in `ultra`
+     * mode.
      */
     id: 'people';
 
     /**
-     * `fast` matches on role, location, and background in seconds, with queries up to
-     * 500 characters. `ultra` checks every person against each part of your query,
-     * adds a `match` score, and takes queries up to 5000 characters; it can take up to
-     * 30 seconds.
+     * `fast` matches role, location, and background in seconds. `ultra` checks every
+     * person against each part of your query and adds a `match` score; it can take up
+     * to 30 seconds.
      */
     mode?: 'fast' | 'ultra';
   }
 
   export interface SearchCompaniesIndex {
     /**
-     * Company profiles with industry, size, and location.
+     * 100 million company profiles. 2 credits per 10 results, or 10 in `ultra` mode.
      */
     id: 'companies';
 
     /**
-     * `fast` returns in about 2 seconds, with queries up to 500 characters. `ultra`
-     * checks every company against each part of your query and takes queries up to
-     * 5000 characters; it can take up to 20 seconds.
+     * `fast` returns in about 2 seconds. `ultra` checks every company against each
+     * part of your query; it can take up to 20 seconds.
      */
     mode?: 'fast' | 'ultra';
   }
 
   /**
-   * Request deadline. The request fails with 408 when it passes.
+   * Time limit for the request. It fails with 408 when time runs out.
    */
   export interface TimeoutOpts {
     /**
-     * Deadline in milliseconds.
+     * Time limit in milliseconds.
      */
     milliseconds: number;
 

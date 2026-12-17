@@ -8,13 +8,15 @@ import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 
 /**
- * Watch websites on a schedule for exact or meaningful changes.
+ * Watch pages, sitemaps, searches, and site data, and get alerted when something changes.
  */
 export class Monitors extends APIResource {
   /**
-   * Watch a web page, a sitemap, data extracted from a site, or web search results
-   * on a schedule, and get a webhook when something changes. Creating a monitor
-   * queues its baseline run right away.
+   * Get alerted when a page, a sitemap, search results, or data on a site changes.
+   * Check as often as every 10 minutes and get a webhook for every change.
+   *
+   * Pass `webhook` to get notified. The first run starts right away and records a
+   * baseline.
    *
    * @example
    * ```ts
@@ -37,7 +39,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Retrieve a monitor's configuration, status, and current baseline.
+   * See what a monitor is watching, whether it's healthy, and the baseline it
+   * compares against.
    *
    * @example
    * ```ts
@@ -49,8 +52,11 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Change a monitor's settings, or pause and resume it. Changing the target or
-   * change detection replaces the baseline and queues a new baseline run.
+   * Change what you watch, how often, or who gets alerted. Pause and resume any
+   * time.
+   *
+   * Changing the target or change detection replaces the baseline and queues a new
+   * baseline run.
    *
    * @example
    * ```ts
@@ -75,8 +81,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * List your monitors, newest first. Search by name, URL, or instructions, and
-   * filter by status, target type, detection type, or tags.
+   * See everything you're watching, newest first. Search by name, URL, or
+   * instructions, and filter by status, type, or tag.
    *
    * @example
    * ```ts
@@ -104,9 +110,10 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * List credits charged per monitor, highest first, from up to the 10,000 most
-   * recent runs in the time window. Pass `tag` to report on one group of monitors,
-   * such as a single customer's.
+   * See which monitors use the most credits. Filter by tag to split costs by
+   * customer, team, or project.
+   *
+   * Covers up to the 10,000 most recent runs in the time window.
    *
    * @example
    * ```ts
@@ -121,7 +128,7 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Retrieve how many monitors your organization has and how many your plan allows.
+   * See how many monitors you have and how many your plan allows.
    *
    * @example
    * ```ts
@@ -133,8 +140,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * List detected changes across all your monitors, newest first. Filter by monitor,
-   * target type, detection type, tag, or time range.
+   * See every change across all your monitors in one feed, newest first. Filter by
+   * monitor, type, tag, or time.
    *
    * @example
    * ```ts
@@ -149,7 +156,7 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * List runs across all your monitors, newest first.
+   * See every run across all your monitors in one feed, newest first.
    *
    * @example
    * ```ts
@@ -164,8 +171,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * List a monitor's detected changes, newest first. Each change includes its full
-   * diff and evidence.
+   * See every change a monitor has caught, newest first, with the full diff and
+   * evidence.
    *
    * @example
    * ```ts
@@ -183,7 +190,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * List a monitor's runs, newest first.
+   * See every check a monitor has run, newest first, with its status, timing, and
+   * credits.
    *
    * @example
    * ```ts
@@ -199,7 +207,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Retrieve a detected change with its summary, diff, URLs, and evidence.
+   * See exactly what changed: a plain-language summary, the diff, the URLs, and the
+   * evidence behind it.
    *
    * @example
    * ```ts
@@ -213,8 +222,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Retrieve a run's status, timing, credit charge, and webhook deliveries. If the
-   * run found a change, `change_id` points to it.
+   * See how a run went: status, timing, credits, webhook deliveries, and the change
+   * it found, if any.
    *
    * @example
    * ```ts
@@ -234,8 +243,8 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Replace the monitor's webhook signing secret. The new secret signs every
-   * delivery attempt from now on, including retries.
+   * Replace a monitor's webhook signing secret. The new one signs every delivery
+   * from now on, including retries.
    *
    * @example
    * ```ts
@@ -252,8 +261,10 @@ export class Monitors extends APIResource {
   }
 
   /**
-   * Queue a run now without changing the monitor's schedule. Returns the run ID to
-   * poll. Paused monitors return `409`.
+   * Check for changes right now, without touching the schedule. Returns a run ID to
+   * poll.
+   *
+   * Paused monitors return `409`.
    *
    * @example
    * ```ts
@@ -289,7 +300,7 @@ export interface WebhookDelivery {
   http_status: number | null;
 
   /**
-   * Outcome of the delivery: `delivered` (2xx response), `rejected` (non-2xx
+   * How the delivery ended: `delivered` (2xx response), `rejected` (non-2xx
    * response), `failed` (no response), or `skipped_unsafe_url` (the URL isn't a safe
    * public endpoint).
    */
@@ -322,9 +333,9 @@ export interface MonitorCreateResponse {
   id: string;
 
   /**
-   * How changes are judged. Defaults to `semantic` for extract and search targets
-   * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-   * support only `exact`, and extract targets only `semantic`.
+   * How changes are judged. Defaults to `semantic` for extract targets, search
+   * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+   * `exact`, and extract targets only `semantic`.
    */
   change_detection:
     | MonitorCreateResponse.MonitorsExactChangeDetection
@@ -336,8 +347,8 @@ export interface MonitorCreateResponse {
   created_at: string;
 
   /**
-   * ID of the baseline run queued at creation. `null` if the baseline runs at the
-   * next scheduled time instead.
+   * ID of the first run, which records the baseline. `null` if it waits for the next
+   * scheduled time.
    */
   initial_run_id: string | null;
 
@@ -358,10 +369,9 @@ export interface MonitorCreateResponse {
   request_id: string;
 
   /**
-   * `active` monitors run on schedule. `failed` monitors keep running after a failed
-   * run and return to `active` on the next success. `paused` monitors don't run
-   * until you set `status` to `active`; Context.dev also pauses monitors after
-   * repeated failures or credit shortfalls.
+   * `active` runs on schedule. `failed` keeps running and returns to `active` on the
+   * next success. `paused` waits until you set it to `active`; repeated failures or
+   * low credits also pause a monitor.
    */
   status: 'active' | 'paused' | 'failed';
 
@@ -382,8 +392,8 @@ export interface MonitorCreateResponse {
 
   /**
    * What the next run compares against. Returned only by
-   * `GET /monitors/{monitor_id}`; `null` until the first capture finishes or after
-   * the target changes.
+   * `GET /monitors/{monitor_id}`. `null` until the first capture, or after the
+   * target changes.
    */
   baseline?:
     | MonitorCreateResponse.MonitorsPageBaseline
@@ -423,8 +433,7 @@ export interface MonitorCreateResponse {
   policies?: Array<string>;
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   schedule?: MonitorCreateResponse.Schedule;
 
@@ -439,17 +448,16 @@ export interface MonitorCreateResponse {
   webhook?: MonitorCreateResponse.Webhook | null;
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   webhook_failure?: MonitorCreateResponse.WebhookFailure | null;
 }
 
 export namespace MonitorCreateResponse {
   /**
-   * Report every change: visible-text diffs for pages, added or removed URLs for
-   * sitemaps, and every new result for searches.
+   * Report every change: text on pages, URLs in sitemaps, and new results for
+   * searches.
    */
   export interface MonitorsExactChangeDetection {
     /**
@@ -459,8 +467,8 @@ export namespace MonitorCreateResponse {
   }
 
   /**
-   * Report only changes that matter, judged against the target's `instructions` and,
-   * for extract targets, its `schema`.
+   * Report only the changes that matter, judged against your `instructions` and
+   * `schema`.
    */
   export interface MonitorsSemanticChangeDetection {
     /**
@@ -469,15 +477,15 @@ export namespace MonitorCreateResponse {
     type: 'semantic';
 
     /**
-     * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+     * Minimum confidence a change needs to be reported. Raise it for fewer, more
      * certain alerts.
      */
     confidence_threshold?: number;
   }
 
   /**
-   * Watch one web page. `exact` detection reports any change to the visible text;
-   * `semantic` detection reports only confirmed changes that match `instructions`.
+   * Watch one web page. `exact` reports any text change; `semantic` reports only
+   * changes that match your `instructions`.
    */
   export interface MonitorsPageTarget {
     /**
@@ -491,8 +499,8 @@ export namespace MonitorCreateResponse {
     url: string;
 
     /**
-     * Browser actions to run in order after the page loads and before each capture.
-     * Requires a paid plan. Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires a paid plan.
+     * Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -501,26 +509,25 @@ export namespace MonitorCreateResponse {
     > | null;
 
     /**
-     * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-     * it resets the baseline.
+     * CSS selectors for the parts of the page to ignore. Changing it resets the
+     * baseline.
      */
     exclude_selectors?: Array<string>;
 
     /**
-     * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-     * content. Changing it resets the baseline.
+     * CSS selectors for the parts of the page to watch. Defaults to the main content.
+     * Changing it resets the baseline.
      */
     include_selectors?: Array<string>;
 
     /**
-     * Plain-language description of the changes that matter. Requires `semantic`
-     * detection, which is selected when `change_detection` is omitted.
+     * Describe the changes you care about, in plain language. Uses `semantic`
+     * detection.
      */
     instructions?: string;
 
     /**
-     * Collapse whitespace before comparing text, so spacing-only edits are not
-     * reported.
+     * Ignore edits that only change spacing.
      */
     normalize_whitespace?: boolean;
   }
@@ -557,8 +564,7 @@ export namespace MonitorCreateResponse {
     }
 
     /**
-     * Scroll the page or a scrollable container. Waits for new content to settle after
-     * each scroll.
+     * Scroll the page or a container, waiting for new content after each scroll.
      */
     export interface WebScrapeScrollAction {
       /**
@@ -619,14 +625,12 @@ export namespace MonitorCreateResponse {
   }
 
   /**
-   * Extract structured data from the most relevant pages of a site and report
-   * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-   * page set is refreshed periodically.
+   * Watch structured data across a site and get alerted to meaningful changes. Pages
+   * are picked from your `schema` and `instructions` and refreshed over time.
    */
   export interface MonitorsExtractTarget {
     /**
-     * Plain-language description of the pages and facts to track and the changes to
-     * report.
+     * Describe the facts to track and the changes to report, in plain language.
      */
     instructions: string;
 
@@ -636,7 +640,7 @@ export namespace MonitorCreateResponse {
     type: 'extract';
 
     /**
-     * Public HTTP(S) URL where page discovery starts, usually the site home page.
+     * Public HTTP(S) URL where page discovery starts, usually the home page.
      */
     url: string;
 
@@ -656,17 +660,15 @@ export namespace MonitorCreateResponse {
     max_pages?: number;
 
     /**
-     * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-     * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+     * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+     * pages are tracked. Defaults to a `summary` and a `key_points` list.
      */
     schema?: { [key: string]: unknown };
   }
 
   /**
-   * Search the web on every run and report results not seen before, listed in the
-   * change's `matched_urls` and `evidence`. `semantic` detection reports only
-   * results about a new development that matches `instructions`; `exact` detection
-   * reports every new result.
+   * Search the web on every run and report new results. `semantic` reports only new
+   * developments that match your `instructions`; `exact` reports every new result.
    */
   export interface MonitorsSearchTarget {
     /**
@@ -681,14 +683,14 @@ export namespace MonitorCreateResponse {
     type: 'search';
 
     /**
-     * Plain-language description of the new results that matter. Defaults to `query`.
-     * Not allowed with `exact` detection.
+     * Describe the new results that matter, in plain language. Defaults to `query`.
+     * Can't be used with `exact` detection.
      */
     instructions?: string;
   }
 
   /**
-   * Baseline for a `page` target: the page's visible text from the last capture.
+   * The page's visible text from the last capture.
    */
   export interface MonitorsPageBaseline {
     /**
@@ -703,8 +705,7 @@ export namespace MonitorCreateResponse {
   }
 
   /**
-   * Baseline for a `sitemap` target: the normalized set of URLs from the last
-   * capture.
+   * The sitemap's URLs from the last capture.
    */
   export interface MonitorsSitemapBaseline {
     /**
@@ -724,8 +725,7 @@ export namespace MonitorCreateResponse {
   }
 
   /**
-   * Baseline for an `extract` target: the tracked pages and the data last extracted
-   * from them.
+   * The pages being tracked and the data last extracted from them.
    */
   export interface MonitorsExtractBaseline {
     /**
@@ -734,8 +734,8 @@ export namespace MonitorCreateResponse {
     captured_at: string;
 
     /**
-     * Latest extracted data, matching the target's `schema`. Refreshed at most once a
-     * day; `null` before the first capture.
+     * Latest extracted data, in the shape of your `schema`. Refreshed at most once a
+     * day. `null` before the first capture.
      */
     data: unknown;
 
@@ -746,7 +746,7 @@ export namespace MonitorCreateResponse {
   }
 
   /**
-   * Baseline for a `search` target: the results from the last capture.
+   * The search results from the last capture.
    */
   export interface MonitorsSearchBaseline {
     /**
@@ -815,13 +815,12 @@ export namespace MonitorCreateResponse {
   }
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   export interface Schedule {
     /**
-     * Number of `unit` periods between runs. The interval must be between 10 minutes
-     * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+     * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+     * between 10 minutes and 1 year.
      */
     frequency: number;
 
@@ -847,8 +846,8 @@ export namespace MonitorCreateResponse {
     url: string;
 
     /**
-     * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-     * delivery after every completed run, including runs with no change.
+     * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+     * every completed run, even when nothing changed.
      */
     events?: Array<'change.detected' | 'run.completed'>;
 
@@ -858,16 +857,15 @@ export namespace MonitorCreateResponse {
     retry?: WebhooksAPI.RetryConfig;
 
     /**
-     * Signing secret for verifying deliveries, generated by Context.dev. Returned only
-     * to API keys with full access or the `monitors:write` permission.
+     * Secret for verifying deliveries. Returned only to API keys with full access or
+     * the `monitors:write` permission.
      */
     secret?: string;
   }
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   export interface WebhookFailure {
     /**
@@ -886,9 +884,8 @@ export namespace MonitorCreateResponse {
     last_message: string;
 
     /**
-     * Outcome of the most recent failed delivery: `rejected` (non-2xx response),
-     * `failed` (no response), or `skipped_unsafe_url` (the URL isn't a safe public
-     * endpoint).
+     * How the last failed delivery ended: `rejected` (non-2xx response), `failed` (no
+     * response), or `skipped_unsafe_url` (the URL isn't a safe public endpoint).
      */
     last_status: 'rejected' | 'failed' | 'skipped_unsafe_url';
   }
@@ -901,9 +898,9 @@ export interface MonitorRetrieveResponse {
   id: string;
 
   /**
-   * How changes are judged. Defaults to `semantic` for extract and search targets
-   * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-   * support only `exact`, and extract targets only `semantic`.
+   * How changes are judged. Defaults to `semantic` for extract targets, search
+   * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+   * `exact`, and extract targets only `semantic`.
    */
   change_detection:
     | MonitorRetrieveResponse.MonitorsExactChangeDetection
@@ -931,10 +928,9 @@ export interface MonitorRetrieveResponse {
   request_id: string;
 
   /**
-   * `active` monitors run on schedule. `failed` monitors keep running after a failed
-   * run and return to `active` on the next success. `paused` monitors don't run
-   * until you set `status` to `active`; Context.dev also pauses monitors after
-   * repeated failures or credit shortfalls.
+   * `active` runs on schedule. `failed` keeps running and returns to `active` on the
+   * next success. `paused` waits until you set it to `active`; repeated failures or
+   * low credits also pause a monitor.
    */
   status: 'active' | 'paused' | 'failed';
 
@@ -955,8 +951,8 @@ export interface MonitorRetrieveResponse {
 
   /**
    * What the next run compares against. Returned only by
-   * `GET /monitors/{monitor_id}`; `null` until the first capture finishes or after
-   * the target changes.
+   * `GET /monitors/{monitor_id}`. `null` until the first capture, or after the
+   * target changes.
    */
   baseline?:
     | MonitorRetrieveResponse.MonitorsPageBaseline
@@ -996,8 +992,7 @@ export interface MonitorRetrieveResponse {
   policies?: Array<string>;
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   schedule?: MonitorRetrieveResponse.Schedule;
 
@@ -1012,17 +1007,16 @@ export interface MonitorRetrieveResponse {
   webhook?: MonitorRetrieveResponse.Webhook | null;
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   webhook_failure?: MonitorRetrieveResponse.WebhookFailure | null;
 }
 
 export namespace MonitorRetrieveResponse {
   /**
-   * Report every change: visible-text diffs for pages, added or removed URLs for
-   * sitemaps, and every new result for searches.
+   * Report every change: text on pages, URLs in sitemaps, and new results for
+   * searches.
    */
   export interface MonitorsExactChangeDetection {
     /**
@@ -1032,8 +1026,8 @@ export namespace MonitorRetrieveResponse {
   }
 
   /**
-   * Report only changes that matter, judged against the target's `instructions` and,
-   * for extract targets, its `schema`.
+   * Report only the changes that matter, judged against your `instructions` and
+   * `schema`.
    */
   export interface MonitorsSemanticChangeDetection {
     /**
@@ -1042,15 +1036,15 @@ export namespace MonitorRetrieveResponse {
     type: 'semantic';
 
     /**
-     * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+     * Minimum confidence a change needs to be reported. Raise it for fewer, more
      * certain alerts.
      */
     confidence_threshold?: number;
   }
 
   /**
-   * Watch one web page. `exact` detection reports any change to the visible text;
-   * `semantic` detection reports only confirmed changes that match `instructions`.
+   * Watch one web page. `exact` reports any text change; `semantic` reports only
+   * changes that match your `instructions`.
    */
   export interface MonitorsPageTarget {
     /**
@@ -1064,8 +1058,8 @@ export namespace MonitorRetrieveResponse {
     url: string;
 
     /**
-     * Browser actions to run in order after the page loads and before each capture.
-     * Requires a paid plan. Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires a paid plan.
+     * Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -1074,26 +1068,25 @@ export namespace MonitorRetrieveResponse {
     > | null;
 
     /**
-     * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-     * it resets the baseline.
+     * CSS selectors for the parts of the page to ignore. Changing it resets the
+     * baseline.
      */
     exclude_selectors?: Array<string>;
 
     /**
-     * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-     * content. Changing it resets the baseline.
+     * CSS selectors for the parts of the page to watch. Defaults to the main content.
+     * Changing it resets the baseline.
      */
     include_selectors?: Array<string>;
 
     /**
-     * Plain-language description of the changes that matter. Requires `semantic`
-     * detection, which is selected when `change_detection` is omitted.
+     * Describe the changes you care about, in plain language. Uses `semantic`
+     * detection.
      */
     instructions?: string;
 
     /**
-     * Collapse whitespace before comparing text, so spacing-only edits are not
-     * reported.
+     * Ignore edits that only change spacing.
      */
     normalize_whitespace?: boolean;
   }
@@ -1130,8 +1123,7 @@ export namespace MonitorRetrieveResponse {
     }
 
     /**
-     * Scroll the page or a scrollable container. Waits for new content to settle after
-     * each scroll.
+     * Scroll the page or a container, waiting for new content after each scroll.
      */
     export interface WebScrapeScrollAction {
       /**
@@ -1192,14 +1184,12 @@ export namespace MonitorRetrieveResponse {
   }
 
   /**
-   * Extract structured data from the most relevant pages of a site and report
-   * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-   * page set is refreshed periodically.
+   * Watch structured data across a site and get alerted to meaningful changes. Pages
+   * are picked from your `schema` and `instructions` and refreshed over time.
    */
   export interface MonitorsExtractTarget {
     /**
-     * Plain-language description of the pages and facts to track and the changes to
-     * report.
+     * Describe the facts to track and the changes to report, in plain language.
      */
     instructions: string;
 
@@ -1209,7 +1199,7 @@ export namespace MonitorRetrieveResponse {
     type: 'extract';
 
     /**
-     * Public HTTP(S) URL where page discovery starts, usually the site home page.
+     * Public HTTP(S) URL where page discovery starts, usually the home page.
      */
     url: string;
 
@@ -1229,17 +1219,15 @@ export namespace MonitorRetrieveResponse {
     max_pages?: number;
 
     /**
-     * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-     * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+     * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+     * pages are tracked. Defaults to a `summary` and a `key_points` list.
      */
     schema?: { [key: string]: unknown };
   }
 
   /**
-   * Search the web on every run and report results not seen before, listed in the
-   * change's `matched_urls` and `evidence`. `semantic` detection reports only
-   * results about a new development that matches `instructions`; `exact` detection
-   * reports every new result.
+   * Search the web on every run and report new results. `semantic` reports only new
+   * developments that match your `instructions`; `exact` reports every new result.
    */
   export interface MonitorsSearchTarget {
     /**
@@ -1254,14 +1242,14 @@ export namespace MonitorRetrieveResponse {
     type: 'search';
 
     /**
-     * Plain-language description of the new results that matter. Defaults to `query`.
-     * Not allowed with `exact` detection.
+     * Describe the new results that matter, in plain language. Defaults to `query`.
+     * Can't be used with `exact` detection.
      */
     instructions?: string;
   }
 
   /**
-   * Baseline for a `page` target: the page's visible text from the last capture.
+   * The page's visible text from the last capture.
    */
   export interface MonitorsPageBaseline {
     /**
@@ -1276,8 +1264,7 @@ export namespace MonitorRetrieveResponse {
   }
 
   /**
-   * Baseline for a `sitemap` target: the normalized set of URLs from the last
-   * capture.
+   * The sitemap's URLs from the last capture.
    */
   export interface MonitorsSitemapBaseline {
     /**
@@ -1297,8 +1284,7 @@ export namespace MonitorRetrieveResponse {
   }
 
   /**
-   * Baseline for an `extract` target: the tracked pages and the data last extracted
-   * from them.
+   * The pages being tracked and the data last extracted from them.
    */
   export interface MonitorsExtractBaseline {
     /**
@@ -1307,8 +1293,8 @@ export namespace MonitorRetrieveResponse {
     captured_at: string;
 
     /**
-     * Latest extracted data, matching the target's `schema`. Refreshed at most once a
-     * day; `null` before the first capture.
+     * Latest extracted data, in the shape of your `schema`. Refreshed at most once a
+     * day. `null` before the first capture.
      */
     data: unknown;
 
@@ -1319,7 +1305,7 @@ export namespace MonitorRetrieveResponse {
   }
 
   /**
-   * Baseline for a `search` target: the results from the last capture.
+   * The search results from the last capture.
    */
   export interface MonitorsSearchBaseline {
     /**
@@ -1388,13 +1374,12 @@ export namespace MonitorRetrieveResponse {
   }
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   export interface Schedule {
     /**
-     * Number of `unit` periods between runs. The interval must be between 10 minutes
-     * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+     * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+     * between 10 minutes and 1 year.
      */
     frequency: number;
 
@@ -1420,8 +1405,8 @@ export namespace MonitorRetrieveResponse {
     url: string;
 
     /**
-     * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-     * delivery after every completed run, including runs with no change.
+     * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+     * every completed run, even when nothing changed.
      */
     events?: Array<'change.detected' | 'run.completed'>;
 
@@ -1431,16 +1416,15 @@ export namespace MonitorRetrieveResponse {
     retry?: WebhooksAPI.RetryConfig;
 
     /**
-     * Signing secret for verifying deliveries, generated by Context.dev. Returned only
-     * to API keys with full access or the `monitors:write` permission.
+     * Secret for verifying deliveries. Returned only to API keys with full access or
+     * the `monitors:write` permission.
      */
     secret?: string;
   }
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   export interface WebhookFailure {
     /**
@@ -1459,9 +1443,8 @@ export namespace MonitorRetrieveResponse {
     last_message: string;
 
     /**
-     * Outcome of the most recent failed delivery: `rejected` (non-2xx response),
-     * `failed` (no response), or `skipped_unsafe_url` (the URL isn't a safe public
-     * endpoint).
+     * How the last failed delivery ended: `rejected` (non-2xx response), `failed` (no
+     * response), or `skipped_unsafe_url` (the URL isn't a safe public endpoint).
      */
     last_status: 'rejected' | 'failed' | 'skipped_unsafe_url';
   }
@@ -1474,9 +1457,9 @@ export interface MonitorUpdateResponse {
   id: string;
 
   /**
-   * How changes are judged. Defaults to `semantic` for extract and search targets
-   * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-   * support only `exact`, and extract targets only `semantic`.
+   * How changes are judged. Defaults to `semantic` for extract targets, search
+   * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+   * `exact`, and extract targets only `semantic`.
    */
   change_detection:
     | MonitorUpdateResponse.MonitorsExactChangeDetection
@@ -1504,10 +1487,9 @@ export interface MonitorUpdateResponse {
   request_id: string;
 
   /**
-   * `active` monitors run on schedule. `failed` monitors keep running after a failed
-   * run and return to `active` on the next success. `paused` monitors don't run
-   * until you set `status` to `active`; Context.dev also pauses monitors after
-   * repeated failures or credit shortfalls.
+   * `active` runs on schedule. `failed` keeps running and returns to `active` on the
+   * next success. `paused` waits until you set it to `active`; repeated failures or
+   * low credits also pause a monitor.
    */
   status: 'active' | 'paused' | 'failed';
 
@@ -1528,8 +1510,8 @@ export interface MonitorUpdateResponse {
 
   /**
    * What the next run compares against. Returned only by
-   * `GET /monitors/{monitor_id}`; `null` until the first capture finishes or after
-   * the target changes.
+   * `GET /monitors/{monitor_id}`. `null` until the first capture, or after the
+   * target changes.
    */
   baseline?:
     | MonitorUpdateResponse.MonitorsPageBaseline
@@ -1569,8 +1551,7 @@ export interface MonitorUpdateResponse {
   policies?: Array<string>;
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   schedule?: MonitorUpdateResponse.Schedule;
 
@@ -1585,17 +1566,16 @@ export interface MonitorUpdateResponse {
   webhook?: MonitorUpdateResponse.Webhook | null;
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   webhook_failure?: MonitorUpdateResponse.WebhookFailure | null;
 }
 
 export namespace MonitorUpdateResponse {
   /**
-   * Report every change: visible-text diffs for pages, added or removed URLs for
-   * sitemaps, and every new result for searches.
+   * Report every change: text on pages, URLs in sitemaps, and new results for
+   * searches.
    */
   export interface MonitorsExactChangeDetection {
     /**
@@ -1605,8 +1585,8 @@ export namespace MonitorUpdateResponse {
   }
 
   /**
-   * Report only changes that matter, judged against the target's `instructions` and,
-   * for extract targets, its `schema`.
+   * Report only the changes that matter, judged against your `instructions` and
+   * `schema`.
    */
   export interface MonitorsSemanticChangeDetection {
     /**
@@ -1615,15 +1595,15 @@ export namespace MonitorUpdateResponse {
     type: 'semantic';
 
     /**
-     * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+     * Minimum confidence a change needs to be reported. Raise it for fewer, more
      * certain alerts.
      */
     confidence_threshold?: number;
   }
 
   /**
-   * Watch one web page. `exact` detection reports any change to the visible text;
-   * `semantic` detection reports only confirmed changes that match `instructions`.
+   * Watch one web page. `exact` reports any text change; `semantic` reports only
+   * changes that match your `instructions`.
    */
   export interface MonitorsPageTarget {
     /**
@@ -1637,8 +1617,8 @@ export namespace MonitorUpdateResponse {
     url: string;
 
     /**
-     * Browser actions to run in order after the page loads and before each capture.
-     * Requires a paid plan. Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires a paid plan.
+     * Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -1647,26 +1627,25 @@ export namespace MonitorUpdateResponse {
     > | null;
 
     /**
-     * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-     * it resets the baseline.
+     * CSS selectors for the parts of the page to ignore. Changing it resets the
+     * baseline.
      */
     exclude_selectors?: Array<string>;
 
     /**
-     * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-     * content. Changing it resets the baseline.
+     * CSS selectors for the parts of the page to watch. Defaults to the main content.
+     * Changing it resets the baseline.
      */
     include_selectors?: Array<string>;
 
     /**
-     * Plain-language description of the changes that matter. Requires `semantic`
-     * detection, which is selected when `change_detection` is omitted.
+     * Describe the changes you care about, in plain language. Uses `semantic`
+     * detection.
      */
     instructions?: string;
 
     /**
-     * Collapse whitespace before comparing text, so spacing-only edits are not
-     * reported.
+     * Ignore edits that only change spacing.
      */
     normalize_whitespace?: boolean;
   }
@@ -1703,8 +1682,7 @@ export namespace MonitorUpdateResponse {
     }
 
     /**
-     * Scroll the page or a scrollable container. Waits for new content to settle after
-     * each scroll.
+     * Scroll the page or a container, waiting for new content after each scroll.
      */
     export interface WebScrapeScrollAction {
       /**
@@ -1765,14 +1743,12 @@ export namespace MonitorUpdateResponse {
   }
 
   /**
-   * Extract structured data from the most relevant pages of a site and report
-   * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-   * page set is refreshed periodically.
+   * Watch structured data across a site and get alerted to meaningful changes. Pages
+   * are picked from your `schema` and `instructions` and refreshed over time.
    */
   export interface MonitorsExtractTarget {
     /**
-     * Plain-language description of the pages and facts to track and the changes to
-     * report.
+     * Describe the facts to track and the changes to report, in plain language.
      */
     instructions: string;
 
@@ -1782,7 +1758,7 @@ export namespace MonitorUpdateResponse {
     type: 'extract';
 
     /**
-     * Public HTTP(S) URL where page discovery starts, usually the site home page.
+     * Public HTTP(S) URL where page discovery starts, usually the home page.
      */
     url: string;
 
@@ -1802,17 +1778,15 @@ export namespace MonitorUpdateResponse {
     max_pages?: number;
 
     /**
-     * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-     * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+     * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+     * pages are tracked. Defaults to a `summary` and a `key_points` list.
      */
     schema?: { [key: string]: unknown };
   }
 
   /**
-   * Search the web on every run and report results not seen before, listed in the
-   * change's `matched_urls` and `evidence`. `semantic` detection reports only
-   * results about a new development that matches `instructions`; `exact` detection
-   * reports every new result.
+   * Search the web on every run and report new results. `semantic` reports only new
+   * developments that match your `instructions`; `exact` reports every new result.
    */
   export interface MonitorsSearchTarget {
     /**
@@ -1827,14 +1801,14 @@ export namespace MonitorUpdateResponse {
     type: 'search';
 
     /**
-     * Plain-language description of the new results that matter. Defaults to `query`.
-     * Not allowed with `exact` detection.
+     * Describe the new results that matter, in plain language. Defaults to `query`.
+     * Can't be used with `exact` detection.
      */
     instructions?: string;
   }
 
   /**
-   * Baseline for a `page` target: the page's visible text from the last capture.
+   * The page's visible text from the last capture.
    */
   export interface MonitorsPageBaseline {
     /**
@@ -1849,8 +1823,7 @@ export namespace MonitorUpdateResponse {
   }
 
   /**
-   * Baseline for a `sitemap` target: the normalized set of URLs from the last
-   * capture.
+   * The sitemap's URLs from the last capture.
    */
   export interface MonitorsSitemapBaseline {
     /**
@@ -1870,8 +1843,7 @@ export namespace MonitorUpdateResponse {
   }
 
   /**
-   * Baseline for an `extract` target: the tracked pages and the data last extracted
-   * from them.
+   * The pages being tracked and the data last extracted from them.
    */
   export interface MonitorsExtractBaseline {
     /**
@@ -1880,8 +1852,8 @@ export namespace MonitorUpdateResponse {
     captured_at: string;
 
     /**
-     * Latest extracted data, matching the target's `schema`. Refreshed at most once a
-     * day; `null` before the first capture.
+     * Latest extracted data, in the shape of your `schema`. Refreshed at most once a
+     * day. `null` before the first capture.
      */
     data: unknown;
 
@@ -1892,7 +1864,7 @@ export namespace MonitorUpdateResponse {
   }
 
   /**
-   * Baseline for a `search` target: the results from the last capture.
+   * The search results from the last capture.
    */
   export interface MonitorsSearchBaseline {
     /**
@@ -1961,13 +1933,12 @@ export namespace MonitorUpdateResponse {
   }
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   export interface Schedule {
     /**
-     * Number of `unit` periods between runs. The interval must be between 10 minutes
-     * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+     * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+     * between 10 minutes and 1 year.
      */
     frequency: number;
 
@@ -1993,8 +1964,8 @@ export namespace MonitorUpdateResponse {
     url: string;
 
     /**
-     * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-     * delivery after every completed run, including runs with no change.
+     * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+     * every completed run, even when nothing changed.
      */
     events?: Array<'change.detected' | 'run.completed'>;
 
@@ -2004,16 +1975,15 @@ export namespace MonitorUpdateResponse {
     retry?: WebhooksAPI.RetryConfig;
 
     /**
-     * Signing secret for verifying deliveries, generated by Context.dev. Returned only
-     * to API keys with full access or the `monitors:write` permission.
+     * Secret for verifying deliveries. Returned only to API keys with full access or
+     * the `monitors:write` permission.
      */
     secret?: string;
   }
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   export interface WebhookFailure {
     /**
@@ -2032,9 +2002,8 @@ export namespace MonitorUpdateResponse {
     last_message: string;
 
     /**
-     * Outcome of the most recent failed delivery: `rejected` (non-2xx response),
-     * `failed` (no response), or `skipped_unsafe_url` (the URL isn't a safe public
-     * endpoint).
+     * How the last failed delivery ended: `rejected` (non-2xx response), `failed` (no
+     * response), or `skipped_unsafe_url` (the URL isn't a safe public endpoint).
      */
     last_status: 'rejected' | 'failed' | 'skipped_unsafe_url';
   }
@@ -2070,9 +2039,8 @@ export interface MonitorListResponse {
 
 export namespace MonitorListResponse {
   /**
-   * A monitor checks a web page, sitemap, site data, or web search on a schedule and
-   * records each change it detects. `target` sets what to watch, `change_detection`
-   * how changes are judged, and `schedule` how often it runs.
+   * Watches a page, sitemap, site data, or search on a schedule and records every
+   * change it detects.
    */
   export interface Data {
     /**
@@ -2081,9 +2049,9 @@ export namespace MonitorListResponse {
     id: string;
 
     /**
-     * How changes are judged. Defaults to `semantic` for extract and search targets
-     * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-     * support only `exact`, and extract targets only `semantic`.
+     * How changes are judged. Defaults to `semantic` for extract targets, search
+     * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+     * `exact`, and extract targets only `semantic`.
      */
     change_detection: Data.MonitorsExactChangeDetection | Data.MonitorsSemanticChangeDetection;
 
@@ -2103,16 +2071,14 @@ export namespace MonitorListResponse {
     name: string;
 
     /**
-     * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-     * interval must be between 10 minutes and 1 year.
+     * Run at a fixed interval, anywhere from every 10 minutes to once a year.
      */
     schedule: Data.Schedule;
 
     /**
-     * `active` monitors run on schedule. `failed` monitors keep running after a failed
-     * run and return to `active` on the next success. `paused` monitors don't run
-     * until you set `status` to `active`; Context.dev also pauses monitors after
-     * repeated failures or credit shortfalls.
+     * `active` runs on schedule. `failed` keeps running and returns to `active` on the
+     * next success. `paused` waits until you set it to `active`; repeated failures or
+     * low credits also pause a monitor.
      */
     status: 'active' | 'paused' | 'failed';
 
@@ -2133,8 +2099,8 @@ export namespace MonitorListResponse {
 
     /**
      * What the next run compares against. Returned only by
-     * `GET /monitors/{monitor_id}`; `null` until the first capture finishes or after
-     * the target changes.
+     * `GET /monitors/{monitor_id}`. `null` until the first capture, or after the
+     * target changes.
      */
     baseline?:
       | Data.MonitorsPageBaseline
@@ -2179,17 +2145,16 @@ export namespace MonitorListResponse {
     webhook?: Data.Webhook | null;
 
     /**
-     * Details of failing webhook deliveries. `null` when deliveries succeed or no
-     * webhook is configured; cleared by the next successful delivery or a new webhook
-     * URL.
+     * Details when webhook deliveries are failing. `null` when they succeed or no
+     * webhook is set.
      */
     webhook_failure?: Data.WebhookFailure | null;
   }
 
   export namespace Data {
     /**
-     * Report every change: visible-text diffs for pages, added or removed URLs for
-     * sitemaps, and every new result for searches.
+     * Report every change: text on pages, URLs in sitemaps, and new results for
+     * searches.
      */
     export interface MonitorsExactChangeDetection {
       /**
@@ -2199,8 +2164,8 @@ export namespace MonitorListResponse {
     }
 
     /**
-     * Report only changes that matter, judged against the target's `instructions` and,
-     * for extract targets, its `schema`.
+     * Report only the changes that matter, judged against your `instructions` and
+     * `schema`.
      */
     export interface MonitorsSemanticChangeDetection {
       /**
@@ -2209,20 +2174,19 @@ export namespace MonitorListResponse {
       type: 'semantic';
 
       /**
-       * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+       * Minimum confidence a change needs to be reported. Raise it for fewer, more
        * certain alerts.
        */
       confidence_threshold?: number;
     }
 
     /**
-     * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-     * interval must be between 10 minutes and 1 year.
+     * Run at a fixed interval, anywhere from every 10 minutes to once a year.
      */
     export interface Schedule {
       /**
-       * Number of `unit` periods between runs. The interval must be between 10 minutes
-       * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+       * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+       * between 10 minutes and 1 year.
        */
       frequency: number;
 
@@ -2238,8 +2202,8 @@ export namespace MonitorListResponse {
     }
 
     /**
-     * Watch one web page. `exact` detection reports any change to the visible text;
-     * `semantic` detection reports only confirmed changes that match `instructions`.
+     * Watch one web page. `exact` reports any text change; `semantic` reports only
+     * changes that match your `instructions`.
      */
     export interface MonitorsPageTarget {
       /**
@@ -2253,8 +2217,8 @@ export namespace MonitorListResponse {
       url: string;
 
       /**
-       * Browser actions to run in order after the page loads and before each capture.
-       * Requires a paid plan. Changing it resets the baseline.
+       * Browser actions to run, in order, before each check. Requires a paid plan.
+       * Changing it resets the baseline.
        */
       actions?: Array<
         | MonitorsPageTarget.WebScrapeWaitAction
@@ -2263,26 +2227,25 @@ export namespace MonitorListResponse {
       > | null;
 
       /**
-       * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-       * it resets the baseline.
+       * CSS selectors for the parts of the page to ignore. Changing it resets the
+       * baseline.
        */
       exclude_selectors?: Array<string>;
 
       /**
-       * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-       * content. Changing it resets the baseline.
+       * CSS selectors for the parts of the page to watch. Defaults to the main content.
+       * Changing it resets the baseline.
        */
       include_selectors?: Array<string>;
 
       /**
-       * Plain-language description of the changes that matter. Requires `semantic`
-       * detection, which is selected when `change_detection` is omitted.
+       * Describe the changes you care about, in plain language. Uses `semantic`
+       * detection.
        */
       instructions?: string;
 
       /**
-       * Collapse whitespace before comparing text, so spacing-only edits are not
-       * reported.
+       * Ignore edits that only change spacing.
        */
       normalize_whitespace?: boolean;
     }
@@ -2319,8 +2282,7 @@ export namespace MonitorListResponse {
       }
 
       /**
-       * Scroll the page or a scrollable container. Waits for new content to settle after
-       * each scroll.
+       * Scroll the page or a container, waiting for new content after each scroll.
        */
       export interface WebScrapeScrollAction {
         /**
@@ -2381,14 +2343,12 @@ export namespace MonitorListResponse {
     }
 
     /**
-     * Extract structured data from the most relevant pages of a site and report
-     * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-     * page set is refreshed periodically.
+     * Watch structured data across a site and get alerted to meaningful changes. Pages
+     * are picked from your `schema` and `instructions` and refreshed over time.
      */
     export interface MonitorsExtractTarget {
       /**
-       * Plain-language description of the pages and facts to track and the changes to
-       * report.
+       * Describe the facts to track and the changes to report, in plain language.
        */
       instructions: string;
 
@@ -2398,7 +2358,7 @@ export namespace MonitorListResponse {
       type: 'extract';
 
       /**
-       * Public HTTP(S) URL where page discovery starts, usually the site home page.
+       * Public HTTP(S) URL where page discovery starts, usually the home page.
        */
       url: string;
 
@@ -2418,17 +2378,15 @@ export namespace MonitorListResponse {
       max_pages?: number;
 
       /**
-       * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-       * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+       * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+       * pages are tracked. Defaults to a `summary` and a `key_points` list.
        */
       schema?: { [key: string]: unknown };
     }
 
     /**
-     * Search the web on every run and report results not seen before, listed in the
-     * change's `matched_urls` and `evidence`. `semantic` detection reports only
-     * results about a new development that matches `instructions`; `exact` detection
-     * reports every new result.
+     * Search the web on every run and report new results. `semantic` reports only new
+     * developments that match your `instructions`; `exact` reports every new result.
      */
     export interface MonitorsSearchTarget {
       /**
@@ -2443,14 +2401,14 @@ export namespace MonitorListResponse {
       type: 'search';
 
       /**
-       * Plain-language description of the new results that matter. Defaults to `query`.
-       * Not allowed with `exact` detection.
+       * Describe the new results that matter, in plain language. Defaults to `query`.
+       * Can't be used with `exact` detection.
        */
       instructions?: string;
     }
 
     /**
-     * Baseline for a `page` target: the page's visible text from the last capture.
+     * The page's visible text from the last capture.
      */
     export interface MonitorsPageBaseline {
       /**
@@ -2465,8 +2423,7 @@ export namespace MonitorListResponse {
     }
 
     /**
-     * Baseline for a `sitemap` target: the normalized set of URLs from the last
-     * capture.
+     * The sitemap's URLs from the last capture.
      */
     export interface MonitorsSitemapBaseline {
       /**
@@ -2486,8 +2443,7 @@ export namespace MonitorListResponse {
     }
 
     /**
-     * Baseline for an `extract` target: the tracked pages and the data last extracted
-     * from them.
+     * The pages being tracked and the data last extracted from them.
      */
     export interface MonitorsExtractBaseline {
       /**
@@ -2496,8 +2452,8 @@ export namespace MonitorListResponse {
       captured_at: string;
 
       /**
-       * Latest extracted data, matching the target's `schema`. Refreshed at most once a
-       * day; `null` before the first capture.
+       * Latest extracted data, in the shape of your `schema`. Refreshed at most once a
+       * day. `null` before the first capture.
        */
       data: unknown;
 
@@ -2508,7 +2464,7 @@ export namespace MonitorListResponse {
     }
 
     /**
-     * Baseline for a `search` target: the results from the last capture.
+     * The search results from the last capture.
      */
     export interface MonitorsSearchBaseline {
       /**
@@ -2572,8 +2528,8 @@ export namespace MonitorListResponse {
       url: string;
 
       /**
-       * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-       * delivery after every completed run, including runs with no change.
+       * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+       * every completed run, even when nothing changed.
        */
       events?: Array<'change.detected' | 'run.completed'>;
 
@@ -2583,16 +2539,15 @@ export namespace MonitorListResponse {
       retry?: WebhooksAPI.RetryConfig;
 
       /**
-       * Signing secret for verifying deliveries, generated by Context.dev. Returned only
-       * to API keys with full access or the `monitors:write` permission.
+       * Secret for verifying deliveries. Returned only to API keys with full access or
+       * the `monitors:write` permission.
        */
       secret?: string;
     }
 
     /**
-     * Details of failing webhook deliveries. `null` when deliveries succeed or no
-     * webhook is configured; cleared by the next successful delivery or a new webhook
-     * URL.
+     * Details when webhook deliveries are failing. `null` when they succeed or no
+     * webhook is set.
      */
     export interface WebhookFailure {
       /**
@@ -2611,9 +2566,8 @@ export namespace MonitorListResponse {
       last_message: string;
 
       /**
-       * Outcome of the most recent failed delivery: `rejected` (non-2xx response),
-       * `failed` (no response), or `skipped_unsafe_url` (the URL isn't a safe public
-       * endpoint).
+       * How the last failed delivery ended: `rejected` (non-2xx response), `failed` (no
+       * response), or `skipped_unsafe_url` (the URL isn't a safe public endpoint).
        */
       last_status: 'rejected' | 'failed' | 'skipped_unsafe_url';
     }
@@ -2814,8 +2768,8 @@ export interface MonitorListAccountChangesResponse {
 
 export namespace MonitorListAccountChangesResponse {
   /**
-   * A change detected by a monitor run, with a summary and, depending on the target,
-   * a text diff, added or removed URLs, matched results, and evidence.
+   * A change your monitor detected, with a summary and, depending on the target, a
+   * diff, URLs, and evidence.
    */
   export interface Data {
     /**
@@ -2879,7 +2833,7 @@ export namespace MonitorListAccountChangesResponse {
     added_url_count?: number;
 
     /**
-     * URLs added to the sitemap, up to 500. `added_url_count` has the full count.
+     * URLs added to the sitemap. Up to 500; `added_url_count` has the full count.
      */
     added_urls?: Array<string>;
 
@@ -2900,8 +2854,7 @@ export namespace MonitorListAccountChangesResponse {
     confidence?: number;
 
     /**
-     * Text diff of the change, for page and extract targets. Extract diffs have one
-     * section per changed page.
+     * Text diff of the change, for page and extract targets.
      */
     diff?: string;
 
@@ -2921,9 +2874,8 @@ export namespace MonitorListAccountChangesResponse {
     matched_url_count?: number;
 
     /**
-     * URLs where the change was found: the changed pages for page and extract targets,
-     * or the new results for search targets. Up to 500; `matched_url_count` has the
-     * full count.
+     * Pages where the change was found, or the new search results. Up to 500;
+     * `matched_url_count` has the full count.
      */
     matched_urls?: Array<string>;
 
@@ -2933,8 +2885,8 @@ export namespace MonitorListAccountChangesResponse {
     removed_url_count?: number;
 
     /**
-     * URLs removed from the sitemap, or pages no longer found for extract targets, up
-     * to 500. `removed_url_count` has the full count.
+     * URLs removed from the sitemap, or extract pages no longer found. Up to 500;
+     * `removed_url_count` has the full count.
      */
     removed_urls?: Array<string>;
   }
@@ -3013,8 +2965,7 @@ export namespace MonitorListAccountRunsResponse {
     id: string;
 
     /**
-     * `true` when this run captured the monitor's baseline instead of checking for
-     * changes.
+     * `true` when this run recorded the baseline instead of checking for changes.
      */
     baseline_created: boolean;
 
@@ -3039,13 +2990,13 @@ export namespace MonitorListAccountRunsResponse {
     monitor_id: string;
 
     /**
-     * `baseline` runs capture a fresh baseline after creation or a target or detection
-     * change. `scheduled` runs, including on-demand ones, check for changes.
+     * `baseline` runs record a fresh starting point. `scheduled` runs, including
+     * on-demand ones, check for changes.
      */
     run_type: 'baseline' | 'scheduled';
 
     /**
-     * Run status. `skipped` runs never executed; `skip_reason` says why.
+     * Run status. `skipped` runs never started; `skip_reason` says why.
      */
     status: 'queued' | 'running' | 'completed' | 'failed' | 'skipped';
 
@@ -3067,8 +3018,8 @@ export namespace MonitorListAccountRunsResponse {
     error?: Data.Error | null;
 
     /**
-     * Why the run was skipped; `superseded` means a concurrent run took its place or
-     * the monitor was deleted. `null` unless `status` is `skipped`.
+     * Why the run was skipped. `superseded` means another run took its place or the
+     * monitor was deleted. `null` unless `status` is `skipped`.
      */
     skip_reason?: 'insufficient_credits' | 'monitor_paused' | 'superseded' | null;
 
@@ -3078,8 +3029,8 @@ export namespace MonitorListAccountRunsResponse {
     started_at?: string | null;
 
     /**
-     * Webhook deliveries for this run, one per subscribed event that fired. Omitted
-     * when no delivery was attempted.
+     * Webhook deliveries for this run, one per event. Omitted when none were
+     * attempted.
      */
     webhook_deliveries?: Array<MonitorsAPI.WebhookDelivery>;
 
@@ -3154,8 +3105,8 @@ export interface MonitorListChangesResponse {
 
 export namespace MonitorListChangesResponse {
   /**
-   * A change detected by a monitor run, with a summary and, depending on the target,
-   * a text diff, added or removed URLs, matched results, and evidence.
+   * A change your monitor detected, with a summary and, depending on the target, a
+   * diff, URLs, and evidence.
    */
   export interface Data {
     /**
@@ -3219,7 +3170,7 @@ export namespace MonitorListChangesResponse {
     added_url_count?: number;
 
     /**
-     * URLs added to the sitemap, up to 500. `added_url_count` has the full count.
+     * URLs added to the sitemap. Up to 500; `added_url_count` has the full count.
      */
     added_urls?: Array<string>;
 
@@ -3240,8 +3191,7 @@ export namespace MonitorListChangesResponse {
     confidence?: number;
 
     /**
-     * Text diff of the change, for page and extract targets. Extract diffs have one
-     * section per changed page.
+     * Text diff of the change, for page and extract targets.
      */
     diff?: string;
 
@@ -3261,9 +3211,8 @@ export namespace MonitorListChangesResponse {
     matched_url_count?: number;
 
     /**
-     * URLs where the change was found: the changed pages for page and extract targets,
-     * or the new results for search targets. Up to 500; `matched_url_count` has the
-     * full count.
+     * Pages where the change was found, or the new search results. Up to 500;
+     * `matched_url_count` has the full count.
      */
     matched_urls?: Array<string>;
 
@@ -3273,8 +3222,8 @@ export namespace MonitorListChangesResponse {
     removed_url_count?: number;
 
     /**
-     * URLs removed from the sitemap, or pages no longer found for extract targets, up
-     * to 500. `removed_url_count` has the full count.
+     * URLs removed from the sitemap, or extract pages no longer found. Up to 500;
+     * `removed_url_count` has the full count.
      */
     removed_urls?: Array<string>;
   }
@@ -3353,8 +3302,7 @@ export namespace MonitorListRunsResponse {
     id: string;
 
     /**
-     * `true` when this run captured the monitor's baseline instead of checking for
-     * changes.
+     * `true` when this run recorded the baseline instead of checking for changes.
      */
     baseline_created: boolean;
 
@@ -3379,13 +3327,13 @@ export namespace MonitorListRunsResponse {
     monitor_id: string;
 
     /**
-     * `baseline` runs capture a fresh baseline after creation or a target or detection
-     * change. `scheduled` runs, including on-demand ones, check for changes.
+     * `baseline` runs record a fresh starting point. `scheduled` runs, including
+     * on-demand ones, check for changes.
      */
     run_type: 'baseline' | 'scheduled';
 
     /**
-     * Run status. `skipped` runs never executed; `skip_reason` says why.
+     * Run status. `skipped` runs never started; `skip_reason` says why.
      */
     status: 'queued' | 'running' | 'completed' | 'failed' | 'skipped';
 
@@ -3407,8 +3355,8 @@ export namespace MonitorListRunsResponse {
     error?: Data.Error | null;
 
     /**
-     * Why the run was skipped; `superseded` means a concurrent run took its place or
-     * the monitor was deleted. `null` unless `status` is `skipped`.
+     * Why the run was skipped. `superseded` means another run took its place or the
+     * monitor was deleted. `null` unless `status` is `skipped`.
      */
     skip_reason?: 'insufficient_credits' | 'monitor_paused' | 'superseded' | null;
 
@@ -3418,8 +3366,8 @@ export namespace MonitorListRunsResponse {
     started_at?: string | null;
 
     /**
-     * Webhook deliveries for this run, one per subscribed event that fired. Omitted
-     * when no delivery was attempted.
+     * Webhook deliveries for this run, one per event. Omitted when none were
+     * attempted.
      */
     webhook_deliveries?: Array<MonitorsAPI.WebhookDelivery>;
 
@@ -3532,7 +3480,7 @@ export interface MonitorRetrieveChangeResponse {
   added_url_count?: number;
 
   /**
-   * URLs added to the sitemap, up to 500. `added_url_count` has the full count.
+   * URLs added to the sitemap. Up to 500; `added_url_count` has the full count.
    */
   added_urls?: Array<string>;
 
@@ -3553,8 +3501,7 @@ export interface MonitorRetrieveChangeResponse {
   confidence?: number;
 
   /**
-   * Text diff of the change, for page and extract targets. Extract diffs have one
-   * section per changed page.
+   * Text diff of the change, for page and extract targets.
    */
   diff?: string;
 
@@ -3579,9 +3526,8 @@ export interface MonitorRetrieveChangeResponse {
   matched_url_count?: number;
 
   /**
-   * URLs where the change was found: the changed pages for page and extract targets,
-   * or the new results for search targets. Up to 500; `matched_url_count` has the
-   * full count.
+   * Pages where the change was found, or the new search results. Up to 500;
+   * `matched_url_count` has the full count.
    */
   matched_urls?: Array<string>;
 
@@ -3591,8 +3537,8 @@ export interface MonitorRetrieveChangeResponse {
   removed_url_count?: number;
 
   /**
-   * URLs removed from the sitemap, or pages no longer found for extract targets, up
-   * to 500. `removed_url_count` has the full count.
+   * URLs removed from the sitemap, or extract pages no longer found. Up to 500;
+   * `removed_url_count` has the full count.
    */
   removed_urls?: Array<string>;
 }
@@ -3641,8 +3587,7 @@ export interface MonitorRetrieveRunResponse {
   id: string;
 
   /**
-   * `true` when this run captured the monitor's baseline instead of checking for
-   * changes.
+   * `true` when this run recorded the baseline instead of checking for changes.
    */
   baseline_created: boolean;
 
@@ -3673,13 +3618,13 @@ export interface MonitorRetrieveRunResponse {
   request_id: string;
 
   /**
-   * `baseline` runs capture a fresh baseline after creation or a target or detection
-   * change. `scheduled` runs, including on-demand ones, check for changes.
+   * `baseline` runs record a fresh starting point. `scheduled` runs, including
+   * on-demand ones, check for changes.
    */
   run_type: 'baseline' | 'scheduled';
 
   /**
-   * Run status. `skipped` runs never executed; `skip_reason` says why.
+   * Run status. `skipped` runs never started; `skip_reason` says why.
    */
   status: 'queued' | 'running' | 'completed' | 'failed' | 'skipped';
 
@@ -3706,8 +3651,8 @@ export interface MonitorRetrieveRunResponse {
   key_metadata?: MonitorRetrieveRunResponse.KeyMetadata;
 
   /**
-   * Why the run was skipped; `superseded` means a concurrent run took its place or
-   * the monitor was deleted. `null` unless `status` is `skipped`.
+   * Why the run was skipped. `superseded` means another run took its place or the
+   * monitor was deleted. `null` unless `status` is `skipped`.
    */
   skip_reason?: 'insufficient_credits' | 'monitor_paused' | 'superseded' | null;
 
@@ -3717,8 +3662,8 @@ export interface MonitorRetrieveRunResponse {
   started_at?: string | null;
 
   /**
-   * Webhook deliveries for this run, one per subscribed event that fired. Omitted
-   * when no delivery was attempted.
+   * Webhook deliveries for this run, one per event. Omitted when none were
+   * attempted.
    */
   webhook_deliveries?: Array<WebhookDelivery>;
 
@@ -3769,9 +3714,9 @@ export interface MonitorRotateWebhookSecretResponse {
   id: string;
 
   /**
-   * How changes are judged. Defaults to `semantic` for extract and search targets
-   * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-   * support only `exact`, and extract targets only `semantic`.
+   * How changes are judged. Defaults to `semantic` for extract targets, search
+   * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+   * `exact`, and extract targets only `semantic`.
    */
   change_detection:
     | MonitorRotateWebhookSecretResponse.MonitorsExactChangeDetection
@@ -3799,10 +3744,9 @@ export interface MonitorRotateWebhookSecretResponse {
   request_id: string;
 
   /**
-   * `active` monitors run on schedule. `failed` monitors keep running after a failed
-   * run and return to `active` on the next success. `paused` monitors don't run
-   * until you set `status` to `active`; Context.dev also pauses monitors after
-   * repeated failures or credit shortfalls.
+   * `active` runs on schedule. `failed` keeps running and returns to `active` on the
+   * next success. `paused` waits until you set it to `active`; repeated failures or
+   * low credits also pause a monitor.
    */
   status: 'active' | 'paused' | 'failed';
 
@@ -3823,8 +3767,8 @@ export interface MonitorRotateWebhookSecretResponse {
 
   /**
    * What the next run compares against. Returned only by
-   * `GET /monitors/{monitor_id}`; `null` until the first capture finishes or after
-   * the target changes.
+   * `GET /monitors/{monitor_id}`. `null` until the first capture, or after the
+   * target changes.
    */
   baseline?:
     | MonitorRotateWebhookSecretResponse.MonitorsPageBaseline
@@ -3864,8 +3808,7 @@ export interface MonitorRotateWebhookSecretResponse {
   policies?: Array<string>;
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   schedule?: MonitorRotateWebhookSecretResponse.Schedule;
 
@@ -3880,17 +3823,16 @@ export interface MonitorRotateWebhookSecretResponse {
   webhook?: MonitorRotateWebhookSecretResponse.Webhook | null;
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   webhook_failure?: MonitorRotateWebhookSecretResponse.WebhookFailure | null;
 }
 
 export namespace MonitorRotateWebhookSecretResponse {
   /**
-   * Report every change: visible-text diffs for pages, added or removed URLs for
-   * sitemaps, and every new result for searches.
+   * Report every change: text on pages, URLs in sitemaps, and new results for
+   * searches.
    */
   export interface MonitorsExactChangeDetection {
     /**
@@ -3900,8 +3842,8 @@ export namespace MonitorRotateWebhookSecretResponse {
   }
 
   /**
-   * Report only changes that matter, judged against the target's `instructions` and,
-   * for extract targets, its `schema`.
+   * Report only the changes that matter, judged against your `instructions` and
+   * `schema`.
    */
   export interface MonitorsSemanticChangeDetection {
     /**
@@ -3910,15 +3852,15 @@ export namespace MonitorRotateWebhookSecretResponse {
     type: 'semantic';
 
     /**
-     * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+     * Minimum confidence a change needs to be reported. Raise it for fewer, more
      * certain alerts.
      */
     confidence_threshold?: number;
   }
 
   /**
-   * Watch one web page. `exact` detection reports any change to the visible text;
-   * `semantic` detection reports only confirmed changes that match `instructions`.
+   * Watch one web page. `exact` reports any text change; `semantic` reports only
+   * changes that match your `instructions`.
    */
   export interface MonitorsPageTarget {
     /**
@@ -3932,8 +3874,8 @@ export namespace MonitorRotateWebhookSecretResponse {
     url: string;
 
     /**
-     * Browser actions to run in order after the page loads and before each capture.
-     * Requires a paid plan. Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires a paid plan.
+     * Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -3942,26 +3884,25 @@ export namespace MonitorRotateWebhookSecretResponse {
     > | null;
 
     /**
-     * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-     * it resets the baseline.
+     * CSS selectors for the parts of the page to ignore. Changing it resets the
+     * baseline.
      */
     exclude_selectors?: Array<string>;
 
     /**
-     * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-     * content. Changing it resets the baseline.
+     * CSS selectors for the parts of the page to watch. Defaults to the main content.
+     * Changing it resets the baseline.
      */
     include_selectors?: Array<string>;
 
     /**
-     * Plain-language description of the changes that matter. Requires `semantic`
-     * detection, which is selected when `change_detection` is omitted.
+     * Describe the changes you care about, in plain language. Uses `semantic`
+     * detection.
      */
     instructions?: string;
 
     /**
-     * Collapse whitespace before comparing text, so spacing-only edits are not
-     * reported.
+     * Ignore edits that only change spacing.
      */
     normalize_whitespace?: boolean;
   }
@@ -3998,8 +3939,7 @@ export namespace MonitorRotateWebhookSecretResponse {
     }
 
     /**
-     * Scroll the page or a scrollable container. Waits for new content to settle after
-     * each scroll.
+     * Scroll the page or a container, waiting for new content after each scroll.
      */
     export interface WebScrapeScrollAction {
       /**
@@ -4060,14 +4000,12 @@ export namespace MonitorRotateWebhookSecretResponse {
   }
 
   /**
-   * Extract structured data from the most relevant pages of a site and report
-   * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-   * page set is refreshed periodically.
+   * Watch structured data across a site and get alerted to meaningful changes. Pages
+   * are picked from your `schema` and `instructions` and refreshed over time.
    */
   export interface MonitorsExtractTarget {
     /**
-     * Plain-language description of the pages and facts to track and the changes to
-     * report.
+     * Describe the facts to track and the changes to report, in plain language.
      */
     instructions: string;
 
@@ -4077,7 +4015,7 @@ export namespace MonitorRotateWebhookSecretResponse {
     type: 'extract';
 
     /**
-     * Public HTTP(S) URL where page discovery starts, usually the site home page.
+     * Public HTTP(S) URL where page discovery starts, usually the home page.
      */
     url: string;
 
@@ -4097,17 +4035,15 @@ export namespace MonitorRotateWebhookSecretResponse {
     max_pages?: number;
 
     /**
-     * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-     * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+     * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+     * pages are tracked. Defaults to a `summary` and a `key_points` list.
      */
     schema?: { [key: string]: unknown };
   }
 
   /**
-   * Search the web on every run and report results not seen before, listed in the
-   * change's `matched_urls` and `evidence`. `semantic` detection reports only
-   * results about a new development that matches `instructions`; `exact` detection
-   * reports every new result.
+   * Search the web on every run and report new results. `semantic` reports only new
+   * developments that match your `instructions`; `exact` reports every new result.
    */
   export interface MonitorsSearchTarget {
     /**
@@ -4122,14 +4058,14 @@ export namespace MonitorRotateWebhookSecretResponse {
     type: 'search';
 
     /**
-     * Plain-language description of the new results that matter. Defaults to `query`.
-     * Not allowed with `exact` detection.
+     * Describe the new results that matter, in plain language. Defaults to `query`.
+     * Can't be used with `exact` detection.
      */
     instructions?: string;
   }
 
   /**
-   * Baseline for a `page` target: the page's visible text from the last capture.
+   * The page's visible text from the last capture.
    */
   export interface MonitorsPageBaseline {
     /**
@@ -4144,8 +4080,7 @@ export namespace MonitorRotateWebhookSecretResponse {
   }
 
   /**
-   * Baseline for a `sitemap` target: the normalized set of URLs from the last
-   * capture.
+   * The sitemap's URLs from the last capture.
    */
   export interface MonitorsSitemapBaseline {
     /**
@@ -4165,8 +4100,7 @@ export namespace MonitorRotateWebhookSecretResponse {
   }
 
   /**
-   * Baseline for an `extract` target: the tracked pages and the data last extracted
-   * from them.
+   * The pages being tracked and the data last extracted from them.
    */
   export interface MonitorsExtractBaseline {
     /**
@@ -4175,8 +4109,8 @@ export namespace MonitorRotateWebhookSecretResponse {
     captured_at: string;
 
     /**
-     * Latest extracted data, matching the target's `schema`. Refreshed at most once a
-     * day; `null` before the first capture.
+     * Latest extracted data, in the shape of your `schema`. Refreshed at most once a
+     * day. `null` before the first capture.
      */
     data: unknown;
 
@@ -4187,7 +4121,7 @@ export namespace MonitorRotateWebhookSecretResponse {
   }
 
   /**
-   * Baseline for a `search` target: the results from the last capture.
+   * The search results from the last capture.
    */
   export interface MonitorsSearchBaseline {
     /**
@@ -4256,13 +4190,12 @@ export namespace MonitorRotateWebhookSecretResponse {
   }
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   export interface Schedule {
     /**
-     * Number of `unit` periods between runs. The interval must be between 10 minutes
-     * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+     * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+     * between 10 minutes and 1 year.
      */
     frequency: number;
 
@@ -4288,8 +4221,8 @@ export namespace MonitorRotateWebhookSecretResponse {
     url: string;
 
     /**
-     * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-     * delivery after every completed run, including runs with no change.
+     * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+     * every completed run, even when nothing changed.
      */
     events?: Array<'change.detected' | 'run.completed'>;
 
@@ -4299,16 +4232,15 @@ export namespace MonitorRotateWebhookSecretResponse {
     retry?: WebhooksAPI.RetryConfig;
 
     /**
-     * Signing secret for verifying deliveries, generated by Context.dev. Returned only
-     * to API keys with full access or the `monitors:write` permission.
+     * Secret for verifying deliveries. Returned only to API keys with full access or
+     * the `monitors:write` permission.
      */
     secret?: string;
   }
 
   /**
-   * Details of failing webhook deliveries. `null` when deliveries succeed or no
-   * webhook is configured; cleared by the next successful delivery or a new webhook
-   * URL.
+   * Details when webhook deliveries are failing. `null` when they succeed or no
+   * webhook is set.
    */
   export interface WebhookFailure {
     /**
@@ -4327,9 +4259,8 @@ export namespace MonitorRotateWebhookSecretResponse {
     last_message: string;
 
     /**
-     * Outcome of the most recent failed delivery: `rejected` (non-2xx response),
-     * `failed` (no response), or `skipped_unsafe_url` (the URL isn't a safe public
-     * endpoint).
+     * How the last failed delivery ended: `rejected` (non-2xx response), `failed` (no
+     * response), or `skipped_unsafe_url` (the URL isn't a safe public endpoint).
      */
     last_status: 'rejected' | 'failed' | 'skipped_unsafe_url';
   }
@@ -4397,9 +4328,9 @@ export interface MonitorCreateParams {
     | MonitorCreateParams.MonitorsSearchTarget;
 
   /**
-   * How changes are judged. Defaults to `semantic` for extract and search targets
-   * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-   * support only `exact`, and extract targets only `semantic`.
+   * How changes are judged. Defaults to `semantic` for extract targets, search
+   * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+   * `exact`, and extract targets only `semantic`.
    */
   change_detection?:
     | MonitorCreateParams.MonitorsExactChangeDetection
@@ -4411,14 +4342,13 @@ export interface MonitorCreateParams {
   mode?: 'web';
 
   /**
-   * Access policy IDs to apply to every run. Requires access policies enabled for
-   * your organization; otherwise returns `ACCESS_POLICIES_NOT_ENABLED`.
+   * IDs of access policies to apply to every run. Access policies must be enabled
+   * for your organization.
    */
   policies?: Array<string>;
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   schedule?: MonitorCreateParams.Schedule;
 
@@ -4435,8 +4365,8 @@ export interface MonitorCreateParams {
 
 export namespace MonitorCreateParams {
   /**
-   * Watch one web page. `exact` detection reports any change to the visible text;
-   * `semantic` detection reports only confirmed changes that match `instructions`.
+   * Watch one web page. `exact` reports any text change; `semantic` reports only
+   * changes that match your `instructions`.
    */
   export interface MonitorsPageTarget {
     /**
@@ -4450,8 +4380,8 @@ export namespace MonitorCreateParams {
     url: string;
 
     /**
-     * Browser actions to run in order after the page loads and before each capture.
-     * Requires a paid plan. Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires a paid plan.
+     * Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -4460,26 +4390,25 @@ export namespace MonitorCreateParams {
     > | null;
 
     /**
-     * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-     * it resets the baseline.
+     * CSS selectors for the parts of the page to ignore. Changing it resets the
+     * baseline.
      */
     exclude_selectors?: Array<string>;
 
     /**
-     * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-     * content. Changing it resets the baseline.
+     * CSS selectors for the parts of the page to watch. Defaults to the main content.
+     * Changing it resets the baseline.
      */
     include_selectors?: Array<string>;
 
     /**
-     * Plain-language description of the changes that matter. Requires `semantic`
-     * detection, which is selected when `change_detection` is omitted.
+     * Describe the changes you care about, in plain language. Uses `semantic`
+     * detection.
      */
     instructions?: string;
 
     /**
-     * Collapse whitespace before comparing text, so spacing-only edits are not
-     * reported.
+     * Ignore edits that only change spacing.
      */
     normalize_whitespace?: boolean;
   }
@@ -4516,8 +4445,7 @@ export namespace MonitorCreateParams {
     }
 
     /**
-     * Scroll the page or a scrollable container. Waits for new content to settle after
-     * each scroll.
+     * Scroll the page or a container, waiting for new content after each scroll.
      */
     export interface WebScrapeScrollAction {
       /**
@@ -4578,14 +4506,12 @@ export namespace MonitorCreateParams {
   }
 
   /**
-   * Extract structured data from the most relevant pages of a site and report
-   * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-   * page set is refreshed periodically.
+   * Watch structured data across a site and get alerted to meaningful changes. Pages
+   * are picked from your `schema` and `instructions` and refreshed over time.
    */
   export interface MonitorsExtractTarget {
     /**
-     * Plain-language description of the pages and facts to track and the changes to
-     * report.
+     * Describe the facts to track and the changes to report, in plain language.
      */
     instructions: string;
 
@@ -4595,7 +4521,7 @@ export namespace MonitorCreateParams {
     type: 'extract';
 
     /**
-     * Public HTTP(S) URL where page discovery starts, usually the site home page.
+     * Public HTTP(S) URL where page discovery starts, usually the home page.
      */
     url: string;
 
@@ -4615,17 +4541,15 @@ export namespace MonitorCreateParams {
     max_pages?: number;
 
     /**
-     * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-     * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+     * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+     * pages are tracked. Defaults to a `summary` and a `key_points` list.
      */
     schema?: { [key: string]: unknown };
   }
 
   /**
-   * Search the web on every run and report results not seen before, listed in the
-   * change's `matched_urls` and `evidence`. `semantic` detection reports only
-   * results about a new development that matches `instructions`; `exact` detection
-   * reports every new result.
+   * Search the web on every run and report new results. `semantic` reports only new
+   * developments that match your `instructions`; `exact` reports every new result.
    */
   export interface MonitorsSearchTarget {
     /**
@@ -4640,15 +4564,15 @@ export namespace MonitorCreateParams {
     type: 'search';
 
     /**
-     * Plain-language description of the new results that matter. Defaults to `query`.
-     * Not allowed with `exact` detection.
+     * Describe the new results that matter, in plain language. Defaults to `query`.
+     * Can't be used with `exact` detection.
      */
     instructions?: string;
   }
 
   /**
-   * Report every change: visible-text diffs for pages, added or removed URLs for
-   * sitemaps, and every new result for searches.
+   * Report every change: text on pages, URLs in sitemaps, and new results for
+   * searches.
    */
   export interface MonitorsExactChangeDetection {
     /**
@@ -4658,8 +4582,8 @@ export namespace MonitorCreateParams {
   }
 
   /**
-   * Report only changes that matter, judged against the target's `instructions` and,
-   * for extract targets, its `schema`.
+   * Report only the changes that matter, judged against your `instructions` and
+   * `schema`.
    */
   export interface MonitorsSemanticChangeDetection {
     /**
@@ -4668,20 +4592,19 @@ export namespace MonitorCreateParams {
     type: 'semantic';
 
     /**
-     * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+     * Minimum confidence a change needs to be reported. Raise it for fewer, more
      * certain alerts.
      */
     confidence_threshold?: number;
   }
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   export interface Schedule {
     /**
-     * Number of `unit` periods between runs. The interval must be between 10 minutes
-     * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+     * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+     * between 10 minutes and 1 year.
      */
     frequency: number;
 
@@ -4707,8 +4630,8 @@ export namespace MonitorCreateParams {
     url: string;
 
     /**
-     * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-     * delivery after every completed run, including runs with no change.
+     * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+     * every completed run, even when nothing changed.
      */
     events?: Array<'change.detected' | 'run.completed'>;
 
@@ -4721,9 +4644,9 @@ export namespace MonitorCreateParams {
 
 export interface MonitorUpdateParams {
   /**
-   * How changes are judged. Defaults to `semantic` for extract and search targets
-   * and for page targets with `instructions`; otherwise `exact`. Sitemap targets
-   * support only `exact`, and extract targets only `semantic`.
+   * How changes are judged. Defaults to `semantic` for extract targets, search
+   * targets, and pages with `instructions`; otherwise `exact`. Sitemaps support only
+   * `exact`, and extract targets only `semantic`.
    */
   change_detection?:
     | MonitorUpdateParams.MonitorsExactChangeDetection
@@ -4735,21 +4658,19 @@ export interface MonitorUpdateParams {
   name?: string;
 
   /**
-   * Access policy IDs to apply to every run, or an empty list to remove them.
-   * Requires access policies enabled for your organization; otherwise returns
-   * `ACCESS_POLICIES_NOT_ENABLED`.
+   * IDs of access policies to apply to every run. Send an empty list to remove them.
+   * Access policies must be enabled for your organization.
    */
   policies?: Array<string>;
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   schedule?: MonitorUpdateParams.Schedule;
 
   /**
-   * Set `paused` to stop scheduled runs or `active` to resume them. A resumed
-   * monitor runs promptly instead of waiting a full interval.
+   * `paused` stops scheduled runs. `active` resumes them and runs the monitor
+   * promptly.
    */
   status?: 'active' | 'paused';
 
@@ -4776,8 +4697,8 @@ export interface MonitorUpdateParams {
 
 export namespace MonitorUpdateParams {
   /**
-   * Report every change: visible-text diffs for pages, added or removed URLs for
-   * sitemaps, and every new result for searches.
+   * Report every change: text on pages, URLs in sitemaps, and new results for
+   * searches.
    */
   export interface MonitorsExactChangeDetection {
     /**
@@ -4787,8 +4708,8 @@ export namespace MonitorUpdateParams {
   }
 
   /**
-   * Report only changes that matter, judged against the target's `instructions` and,
-   * for extract targets, its `schema`.
+   * Report only the changes that matter, judged against your `instructions` and
+   * `schema`.
    */
   export interface MonitorsSemanticChangeDetection {
     /**
@@ -4797,20 +4718,19 @@ export namespace MonitorUpdateParams {
     type: 'semantic';
 
     /**
-     * Minimum confidence a change needs to be reported. Higher values mean fewer, more
+     * Minimum confidence a change needs to be reported. Raise it for fewer, more
      * certain alerts.
      */
     confidence_threshold?: number;
   }
 
   /**
-   * Run the monitor at a fixed interval, such as every 6 hours or every 2 days. The
-   * interval must be between 10 minutes and 1 year.
+   * Run at a fixed interval, anywhere from every 10 minutes to once a year.
    */
   export interface Schedule {
     /**
-     * Number of `unit` periods between runs. The interval must be between 10 minutes
-     * and 1 year, so at least `10` with `minutes` and at most `365` with `days`.
+     * Number of `unit`s between runs, such as `6` with `hours`. The total must be
+     * between 10 minutes and 1 year.
      */
     frequency: number;
 
@@ -4826,8 +4746,8 @@ export namespace MonitorUpdateParams {
   }
 
   /**
-   * Watch one web page. `exact` detection reports any change to the visible text;
-   * `semantic` detection reports only confirmed changes that match `instructions`.
+   * Watch one web page. `exact` reports any text change; `semantic` reports only
+   * changes that match your `instructions`.
    */
   export interface MonitorsPageTarget {
     /**
@@ -4841,8 +4761,8 @@ export namespace MonitorUpdateParams {
     url: string;
 
     /**
-     * Browser actions to run in order after the page loads and before each capture.
-     * Requires a paid plan. Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires a paid plan.
+     * Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -4851,26 +4771,25 @@ export namespace MonitorUpdateParams {
     > | null;
 
     /**
-     * CSS selectors for regions to ignore, applied after `include_selectors`. Changing
-     * it resets the baseline.
+     * CSS selectors for the parts of the page to ignore. Changing it resets the
+     * baseline.
      */
     exclude_selectors?: Array<string>;
 
     /**
-     * CSS selectors for the regions to watch. Omit or leave empty to watch the main
-     * content. Changing it resets the baseline.
+     * CSS selectors for the parts of the page to watch. Defaults to the main content.
+     * Changing it resets the baseline.
      */
     include_selectors?: Array<string>;
 
     /**
-     * Plain-language description of the changes that matter. Requires `semantic`
-     * detection, which is selected when `change_detection` is omitted.
+     * Describe the changes you care about, in plain language. Uses `semantic`
+     * detection.
      */
     instructions?: string;
 
     /**
-     * Collapse whitespace before comparing text, so spacing-only edits are not
-     * reported.
+     * Ignore edits that only change spacing.
      */
     normalize_whitespace?: boolean;
   }
@@ -4907,8 +4826,7 @@ export namespace MonitorUpdateParams {
     }
 
     /**
-     * Scroll the page or a scrollable container. Waits for new content to settle after
-     * each scroll.
+     * Scroll the page or a container, waiting for new content after each scroll.
      */
     export interface WebScrapeScrollAction {
       /**
@@ -4969,14 +4887,12 @@ export namespace MonitorUpdateParams {
   }
 
   /**
-   * Extract structured data from the most relevant pages of a site and report
-   * meaningful changes. Pages are chosen from `schema` and `instructions`, and the
-   * page set is refreshed periodically.
+   * Watch structured data across a site and get alerted to meaningful changes. Pages
+   * are picked from your `schema` and `instructions` and refreshed over time.
    */
   export interface MonitorsExtractTarget {
     /**
-     * Plain-language description of the pages and facts to track and the changes to
-     * report.
+     * Describe the facts to track and the changes to report, in plain language.
      */
     instructions: string;
 
@@ -4986,7 +4902,7 @@ export namespace MonitorUpdateParams {
     type: 'extract';
 
     /**
-     * Public HTTP(S) URL where page discovery starts, usually the site home page.
+     * Public HTTP(S) URL where page discovery starts, usually the home page.
      */
     url: string;
 
@@ -5006,17 +4922,15 @@ export namespace MonitorUpdateParams {
     max_pages?: number;
 
     /**
-     * JSON Schema for the data to extract, up to 20,000 characters; it also guides
-     * which pages are tracked. Defaults to a `summary` string and a `key_points` list.
+     * JSON Schema for the data to extract, up to 20,000 characters. Also guides which
+     * pages are tracked. Defaults to a `summary` and a `key_points` list.
      */
     schema?: { [key: string]: unknown };
   }
 
   /**
-   * Search the web on every run and report results not seen before, listed in the
-   * change's `matched_urls` and `evidence`. `semantic` detection reports only
-   * results about a new development that matches `instructions`; `exact` detection
-   * reports every new result.
+   * Search the web on every run and report new results. `semantic` reports only new
+   * developments that match your `instructions`; `exact` reports every new result.
    */
   export interface MonitorsSearchTarget {
     /**
@@ -5031,8 +4945,8 @@ export namespace MonitorUpdateParams {
     type: 'search';
 
     /**
-     * Plain-language description of the new results that matter. Defaults to `query`.
-     * Not allowed with `exact` detection.
+     * Describe the new results that matter, in plain language. Defaults to `query`.
+     * Can't be used with `exact` detection.
      */
     instructions?: string;
   }
@@ -5048,8 +4962,8 @@ export namespace MonitorUpdateParams {
     url: string;
 
     /**
-     * Events to send. Defaults to `change.detected`. Add `run.completed` to get a
-     * delivery after every completed run, including runs with no change.
+     * Events to send. Defaults to `change.detected`. Add `run.completed` to hear about
+     * every completed run, even when nothing changed.
      */
     events?: Array<'change.detected' | 'run.completed'>;
 
@@ -5082,14 +4996,14 @@ export interface MonitorListParams {
   q?: string;
 
   /**
-   * Comma-separated fields to search with `q`. Defaults to all fields. For search
-   * targets, `url` matches the target's `query`.
+   * Comma-separated fields to search with `q`. Defaults to all. For search monitors,
+   * `url` matches the query.
    */
   search_by?: Array<'name' | 'url' | 'instructions' | 'tags'> | null;
 
   /**
-   * How `q` matches. `prefix` matches the start of words and tolerates one typo, for
-   * search as you type; `exact` matches whole words only. Defaults to `prefix`.
+   * How `q` matches. `prefix` (default) matches the start of words and allows one
+   * typo. `exact` matches whole words.
    */
   search_type?: 'exact' | 'prefix';
 
@@ -5116,8 +5030,8 @@ export interface MonitorGetCreditUsageParams {
   since?: string;
 
   /**
-   * Return usage only for monitors that currently have this tag. Deleted monitors
-   * are excluded.
+   * Only include monitors that currently have this tag. Deleted monitors are left
+   * out.
    */
   tag?: string;
 

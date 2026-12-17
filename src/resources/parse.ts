@@ -7,13 +7,14 @@ import { buildHeaders } from '../internal/headers';
 import { RequestOptions } from '../internal/request-options';
 
 /**
- * Convert uploaded files, such as PDFs and Office documents, into Markdown.
+ * Turn PDFs, Word, Excel, PowerPoint, and 40+ other file types into clean Markdown.
  */
 export class Parse extends APIResource {
   /**
-   * Convert a file to Markdown. Handles PDF, Word, Excel, PowerPoint, HTML, XML,
-   * CSV, JSON, YAML, source code, subtitles, images, and WARC archives. Send the raw
-   * bytes as the request body; set `ocr=true` to read scanned pages and images.
+   * Turn PDFs, Word, Excel, PowerPoint, images, and 40+ other file types into clean
+   * Markdown. Set `ocr=true` to read scanned pages and images.
+   *
+   * Send the raw file bytes as the request body.
    */
   handle(
     body: Uploadable,
@@ -152,17 +153,16 @@ export interface ParseHandleParams {
   client?: string;
 
   /**
-   * Query param: Describe each chart, diagram, map or picture in a PDF in words, so
-   * figures are searchable. Each description follows the figure's caption as a
-   * `> **[Figure description]**` quote, and states only what the figure shows, never
-   * values read off it. Adds 1 credit per page with a described figure.
+   * Query param: Describe charts, diagrams, maps, and pictures in a PDF in words, so
+   * figures are searchable. Added after each caption as a
+   * `> **[Figure description]**` quote, without exact values. Adds 1 credit per page
+   * with a described figure.
    */
   describeFigures?: boolean;
 
   /**
-   * Query param: File type hint, such as `pdf`, `docx`, `xlsx`, `pptx`, `html`,
-   * `json`, `csv`, `md`, `py`, `rtf`, `jpg`, `png`, `txt`, `warc`, or `warc.gz`. Use
-   * it when the `Content-Type` header is missing or generic.
+   * Query param: File type, such as `pdf`, `docx`, `xlsx`, `pptx`, `html`, `csv`,
+   * `png`, or `warc.gz`. Send it when `Content-Type` is missing or generic.
    */
   extension?:
     | 'warc'
@@ -239,9 +239,8 @@ export interface ParseHandleParams {
     | 'pnm';
 
   /**
-   * Query param: OCR every PDF page in the `pdf` page range, even pages with a
-   * readable text layer, and use the OCR text for each page it reads. Implies `ocr`.
-   * Adds 1 credit per page read.
+   * Query param: Read every PDF page with OCR, even pages that already have text.
+   * Turns on `ocr`. Adds 1 credit per page read.
    */
   forceOcr?: boolean;
 
@@ -256,14 +255,14 @@ export interface ParseHandleParams {
   includeLinks?: boolean;
 
   /**
-   * Query param: Start each PDF page in the Markdown with a `<!-- page N -->` line,
-   * where `N` is the original 1-based page number.
+   * Query param: Start each PDF page with a `<!-- page N -->` marker, where `N` is
+   * the original page number.
    */
   includeNumberedPages?: boolean;
 
   /**
-   * Query param: Read text from images and scanned PDF pages with OCR, within the
-   * `pdf` page range. Adds 1 credit per page read.
+   * Query param: Read text in images and scanned PDF pages. Adds 1 credit per page
+   * read.
    */
   ocr?: boolean;
 
@@ -278,14 +277,14 @@ export interface ParseHandleParams {
   shortenBase64Images?: boolean;
 
   /**
-   * Query param: Comma-separated labels for this request, such as
-   * `production,team-alpha`. Filter usage and request logs by them.
+   * Query param: Comma-separated labels, such as `production,team-alpha`. Filter
+   * usage and logs by them.
    */
   tags?: Array<string>;
 
   /**
    * Query param: Keep only the main content, without navigation, headers, footers,
-   * or sidebars. Applies to HTML-like inputs.
+   * or sidebars. Works on HTML-like files.
    */
   useMainContentOnly?: boolean;
 
@@ -302,7 +301,7 @@ export namespace ParseHandleParams {
    */
   export interface Pdf {
     /**
-     * Last page to parse. Defaults to the last page. Must be at least `start`.
+     * Last page to parse. Defaults to the end of the document.
      */
     end?: number;
 
