@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.41.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.40.0...v3.41.0) (2026-12-17)
+
+
+### Features
+
+* **scrape:** add amazon-bestsellers parser for ranked category lists ([#4108](https://github.com/context-dot-dev/context-typescript-sdk/issues/4108)) ([f679a8a](https://github.com/context-dot-dev/context-typescript-sdk/commit/f679a8ab1074a36a51fa1aff3bc82ab1f80263f0))
+* **scrape:** add amazon-pricing parser for every seller offer on a product ([#4087](https://github.com/context-dot-dev/context-typescript-sdk/issues/4087)) ([f679a8a](https://github.com/context-dot-dev/context-typescript-sdk/commit/f679a8ab1074a36a51fa1aff3bc82ab1f80263f0))
+* **scrape:** add amazon-product parser with ZIP-localized delivery ([#4084](https://github.com/context-dot-dev/context-typescript-sdk/issues/4084)) ([f679a8a](https://github.com/context-dot-dev/context-typescript-sdk/commit/f679a8ab1074a36a51fa1aff3bc82ab1f80263f0))
+* **scrape:** add amazon-reviews parser for rating histogram and review insights ([#4110](https://github.com/context-dot-dev/context-typescript-sdk/issues/4110)) ([f679a8a](https://github.com/context-dot-dev/context-typescript-sdk/commit/f679a8ab1074a36a51fa1aff3bc82ab1f80263f0))
+* **scrape:** add amazon-search parser with ZIP targeting and full sponsored results ([#4083](https://github.com/context-dot-dev/context-typescript-sdk/issues/4083)) ([f679a8a](https://github.com/context-dot-dev/context-typescript-sdk/commit/f679a8ab1074a36a51fa1aff3bc82ab1f80263f0))
+* **scrape:** add amazon-seller parser for seller profiles ([#4109](https://github.com/context-dot-dev/context-typescript-sdk/issues/4109)) ([f679a8a](https://github.com/context-dot-dev/context-typescript-sdk/commit/f679a8ab1074a36a51fa1aff3bc82ab1f80263f0))
+
 ## [3.40.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.39.0...v3.40.0) (2026-12-17)
 
 
