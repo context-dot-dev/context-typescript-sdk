@@ -37,6 +37,7 @@ describe('resource news', () => {
         articleLanguage: ['am'],
         articleType: ['editorial'],
         date: { from: 0, to: 0 },
+        primaryOnly: true,
         sourceCountry: ['ae'],
         sourceDomain: ['x'],
       },

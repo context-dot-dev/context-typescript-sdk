@@ -509,6 +509,12 @@ export namespace NewsSearchParams {
     date?: FilterBy.Date;
 
     /**
+     * For company searches, return only articles with `match.level` set to `primary`.
+     * Defaults to false.
+     */
+    primaryOnly?: boolean;
+
+    /**
      * Only return articles from publishers in these countries, as ISO 3166-1 alpha-2
      * codes such as `us`.
      */
