@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.42.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.42.0...v3.42.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **search:** improve quoted and OR queries, publication dates and company news ([#4190](https://github.com/context-dot-dev/context-typescript-sdk/issues/4190)) ([6ba0e20](https://github.com/context-dot-dev/context-typescript-sdk/commit/6ba0e204199323e997d12d91d987a100f818ae19))
+
 ## [3.42.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.41.1...v3.42.0) (2026-12-17)
 
 
