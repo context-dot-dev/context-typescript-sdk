@@ -18,8 +18,8 @@ npm install context.dev
 
 You can try Scrape and Search without an API key. These requests are free and rate limited. For the other examples, [get an API key](https://www.context.dev/dashboard/api-keys) and set `CONTEXT_DEV_API_KEY` on your server. The SDK reads it automatically.
 
-- **JavaScript** — Save any example as `example.mjs` and run `node example.mjs`.
-- **TypeScript** — Install `tsx` with `npm install -D tsx`, save the example as `example.mts`, and run `npx tsx example.mts`.
+- **JavaScript** — The examples use ES modules and top-level `await`. Save the Scrape example as `example.mjs` and run `node example.mjs`, or use `.js` with `"type": "module"` in `package.json`.
+- **TypeScript** — Use TypeScript 4.9 or later. Install `tsx` with `npm install -D tsx`, save the example as `example.mts`, and run `npx tsx example.mts`.
 
 ### Scrape
 
@@ -39,6 +39,42 @@ console.log(page.markdown.data);
 ```
 
 `page.url` is the final URL after redirects. Each requested format has its own `success` flag. If `page.isPartial` is true, check each format’s `error_code` and `message` before using its data.
+
+<details>
+<summary>Extract typed JSON with Zod 4</summary>
+
+Run `npm install zod@^4` and set `CONTEXT_DEV_API_KEY`. This TypeScript example sends JSON Schema to the API, then validates the returned fields with Zod.
+
+```ts
+import ContextDev from 'context.dev';
+import { z } from 'zod';
+
+const client = new ContextDev();
+const schema = z.object({ title: z.string().nullable() });
+const params: ContextDev.WebScrapeParams = {
+  url: 'https://example.com',
+  formats: { json: true },
+  jsonParams: { schema: z.toJSONSchema(schema) },
+};
+
+const page: ContextDev.WebScrapeResponse = await client.web.scrape(params);
+if (!page.json.success) throw new Error(page.json.message);
+if (page.json.isTruncated) console.warn('Only part of the page was read.');
+console.log(schema.parse(page.json.data).title);
+```
+
+</details>
+
+<details>
+<summary>Runtimes, response headers, and errors</summary>
+
+- The SDK also runs on Bun 1+, Deno 1.28+, Cloudflare Workers, and Vercel Edge. Keep API keys in server-side code.
+- Pass a custom `fetch` or `fetchOptions` to `new ContextDev()` to control your application's HTTP connection.
+- Use `await client.web.scrape(params).withResponse()` to get both `data` and the HTTP `response`. Use `.asResponse()` for the raw response alone.
+- In a `catch` block, narrow the error with `error instanceof ContextDev.APIError` before reading `error.status` or `error.headers?.get('retry-after')`.
+- The default timeout is 120,000 milliseconds per attempt. Transient failures can trigger two retries. To change both for one call, pass `{ timeout: 30_000, maxRetries: 0 }` as the second argument to `scrape`.
+
+</details>
 
 ### Search
 
