@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.43.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.43.0...v3.43.1) (2026-12-19)
+
+
+### Chores
+
+* license the Context.dev TypeScript SDK under MIT ([155fd92](https://github.com/context-dot-dev/context-typescript-sdk/commit/155fd9234472ecfadaa2d1ee021a353d8aadb018))
+
+
+### Documentation
+
+* add TypeScript examples for each API family in reference order ([55e244f](https://github.com/context-dot-dev/context-typescript-sdk/commit/55e244f80401eb7802540cd1b6d1718d9080c31c))
+* direct security reports to security@context.dev ([3d71e23](https://github.com/context-dot-dev/context-typescript-sdk/commit/3d71e236a577b8e1918de9091376b9da1bf6f9e7))
+* focus README on eight API examples and separate batch crawl from batch scrape ([12f2a44](https://github.com/context-dot-dev/context-typescript-sdk/commit/12f2a444981a38db03262a028ebcf554956ac920))
+* introduce the SDK before installation and group examples under Usage ([0792e6e](https://github.com/context-dot-dev/context-typescript-sdk/commit/0792e6ee64becccaf7e660f97ab918338d78955c))
+* remove standalone API examples and index entries ([f445218](https://github.com/context-dot-dev/context-typescript-sdk/commit/f44521805e7bb597845fcb6614d5a706fa2069aa))
+* rewrite TypeScript README with keyless examples, scrape features, pricing, and response checks ([30791e9](https://github.com/context-dot-dev/context-typescript-sdk/commit/30791e91b1d58f3ec3247b6cddef36bd0c28b2e8))
+* show ES module setup, Zod extraction and typed SDK responses ([3f443f7](https://github.com/context-dot-dev/context-typescript-sdk/commit/3f443f71887a09e7bed8208d8b621fa0a7c2e2fc))
+* update the Context.dev TypeScript SDK README banner ([97d0ff2](https://github.com/context-dot-dev/context-typescript-sdk/commit/97d0ff282eb6654d9b1ae77063f42e2a4182ef4d))
+
 ## [3.43.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.42.1...v3.43.0) (2026-12-19)
 
 
