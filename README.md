@@ -2,21 +2,26 @@
 
 [![NPM version](<https://img.shields.io/npm/v/context.dev.svg?label=npm%20(stable)>)](https://npmjs.org/package/context.dev) ![npm bundle size](https://img.shields.io/bundlephobia/minzip/context.dev)
 
-Search the web, turn pages into Markdown, and extract structured data with the Context.dev SDK for TypeScript and JavaScript.
+Context.dev lets AI agents search the live web, read pages as Markdown, and get answers with sources. Every web page scrape includes JavaScript rendering, stealth mode, and automatic proxy selection at no extra charge. Context.dev reports a [99.96% scrape success rate](https://www.context.dev/).
 
-Every web page scrape includes **JavaScript rendering, stealth mode (anti-bot handling), and automatic proxy selection** at [no extra charge](https://www.context.dev/pricing). Context.dev reports a [**99.96% scrape success rate**](https://www.context.dev/). No browser setup or proxy configuration is required.
+This is the official TypeScript and JavaScript SDK. Use it to scrape a single page, map a site, look up brand assets, monitor changes, or crawl and scrape pages in batches.
 
-[Scrape](#scrape) · [Search](#search) · [Map](#map) · [Answer](#answer) · [Brand](#brand) · [Monitor](#monitor) · [Batch crawl](#batch-crawl) · [Batch scrape](#batch-scrape)
+## Installation
+
+With Node.js 20 or later, run this command in your project directory.
 
 ```sh
 npm install context.dev
 ```
 
-**Try Scrape and Search without an API key.** [Keyless requests](https://docs.context.dev/keyless) are free and rate limited. For the other examples, [get an API key](https://www.context.dev/dashboard/api-keys) and set `CONTEXT_DEV_API_KEY` on your server. The client reads it automatically.
+## Usage
 
-With Node.js 20 or later, save any example as `example.mjs` and run `node example.mjs`. For TypeScript, install `tsx` with `npm install -D tsx`, save the example as `example.mts`, and run `npx tsx example.mts`.
+You can try Scrape and Search without an API key. These requests are free and rate limited. For the other examples, [get an API key](https://www.context.dev/dashboard/api-keys) and set `CONTEXT_DEV_API_KEY` on your server. The SDK reads it automatically.
 
-## Scrape
+- **JavaScript** — Save any example as `example.mjs` and run `node example.mjs`.
+- **TypeScript** — Install `tsx` with `npm install -D tsx`, save the example as `example.mts`, and run `npx tsx example.mts`.
+
+### Scrape
 
 [Read a page](https://docs.context.dev/api-reference/web-scraping/scrape) as Markdown. Replace `https://example.com` with the URL you want to read.
 
@@ -35,7 +40,7 @@ console.log(page.markdown.data);
 
 `page.url` is the final URL after redirects. Each requested format has its own `success` flag. If `page.isPartial` is true, check each format’s `error_code` and `message` before using its data.
 
-## Search
+### Search
 
 [Search the web](https://docs.context.dev/api-reference/web-scraping/search) for up to three pages on MDN. Without a key, you can request up to 10 web results.
 
@@ -54,7 +59,7 @@ for (const { title, url } of results) console.log(title, url);
 
 Results are ranked by relevance. To verify a claim, pass the result’s `url` to [Scrape](#scrape) and read the supporting passage.
 
-## Map
+### Map
 
 [Discover URLs](https://docs.context.dev/api-reference/web-scraping/map) on one domain. Use `maxLinks` to limit the number of links returned.
 
@@ -69,7 +74,7 @@ for (const link of site.urls) console.log(link.url, link.title);
 
 Page titles can be missing. To read selected URLs, pass them to [Batch scrape](#batch-scrape).
 
-## Answer
+### Answer
 
 [Research a question](https://docs.context.dev/api-reference/web-extraction/answers) across sources. Give `json_format` an example of the output you want.
 
@@ -89,7 +94,7 @@ console.log(answer.json_content, answer.sources);
 
 Missing values can be `null`. Check the listed sources before citing a specific claim.
 
-## Brand
+### Brand
 
 [Look up a company](https://docs.context.dev/api-reference/brand-intelligence/brand) by domain to get its name, logos, and colors.
 
@@ -104,7 +109,7 @@ console.log(result.brand.name, result.brand.logos, result.brand.colors);
 
 For a company name instead of a domain, pass `{ type: 'by_name', name: 'Stripe' }`.
 
-## Monitor
+### Monitor
 
 [Watch a page](https://docs.context.dev/api-reference/monitors/create) for changes. **Running this example starts a recurring daily check that can consume credits.** The first run records a baseline.
 
@@ -122,7 +127,7 @@ console.log(monitor.id, monitor.status);
 
 Save `monitor.id`. Read changes with `await client.monitors.listChanges(monitor.id)` or pause checks with `await client.monitors.update(monitor.id, { status: 'paused' })`.
 
-## Batch crawl
+### Batch crawl
 
 Start with one URL and [follow links in the background](https://docs.context.dev/api-reference/batches/submit). This example fetches up to five pages, at most one link away from the starting page.
 
@@ -148,7 +153,7 @@ console.log(batch.id, batch.status);
 
 `maxUrls` sets the page budget. Context.dev reserves credits for that many pages and refunds unused credits. Save `batch.id` to [check progress and read results](https://docs.context.dev/batches/results.md#check-status).
 
-## Batch scrape
+### Batch scrape
 
 [Queue a list of known URLs](https://docs.context.dev/api-reference/batches/submit). The batch processes only the pages you supply.
 
