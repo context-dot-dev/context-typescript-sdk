@@ -1,4 +1,4 @@
-# Context.dev TypeScript SDK API Library
+# [![Context.dev TypeScript SDK](https://raw.githubusercontent.com/context-dot-dev/context-typescript-sdk/main/docs/assets/context-dev-typescript-sdk.png)](https://www.context.dev/)
 
 [![NPM version](<https://img.shields.io/npm/v/context.dev.svg?label=npm%20(stable)>)](https://npmjs.org/package/context.dev) ![npm bundle size](https://img.shields.io/bundlephobia/minzip/context.dev)
 
