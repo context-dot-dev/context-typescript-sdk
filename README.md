@@ -2,445 +2,218 @@
 
 [![NPM version](<https://img.shields.io/npm/v/context.dev.svg?label=npm%20(stable)>)](https://npmjs.org/package/context.dev) ![npm bundle size](https://img.shields.io/bundlephobia/minzip/context.dev)
 
-Context.dev is a web scraping API for AI agents and LLMs. This SDK turns any URL into clean, LLM-ready markdown, crawls whole sites, searches the web, takes screenshots and extracts structured JSON against a schema you define, all with one API key. Proxies, JavaScript rendering and anti-bot handling run on Context.dev's side, so there is no headless browser to host.
+Search the web, turn pages into Markdown, and extract structured data with the Context.dev SDK for TypeScript and JavaScript.
 
-The REST API documentation can be found on [docs.context.dev](https://docs.context.dev/). The full API of this library can be found in [api.md](api.md).
+Every web page scrape includes **JavaScript rendering, stealth mode (anti-bot handling), and automatic proxy selection** at [no extra charge](https://www.context.dev/pricing). Context.dev reports a [**99.96% scrape success rate**](https://www.context.dev/). No browser setup or proxy configuration is required.
 
-## Installation
+[Quickstart](#read-a-page-as-markdown) · [Choose a method](#choose-a-method) · [Get an API key](https://www.context.dev/dashboard/api-keys) · [SDK reference](https://github.com/context-dot-dev/context-typescript-sdk/blob/main/api.md) · [Troubleshooting](#troubleshooting)
+
+## Read a page as Markdown
+
+**No API key required.** With Node.js 20 or later, install the package in your project.
 
 ```sh
 npm install context.dev
 ```
 
-## Usage
+Save this as `scrape.mjs` and run `node scrape.mjs`.
 
-Set `CONTEXT_DEV_API_KEY` to your API key; the client reads it automatically.
-
-### Scrape markdown and HTML
-
-The full API of this library can be found in [api.md](api.md).
-
-<!-- prettier-ignore -->
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-
-const page = await client.web.scrape({
-  url: 'https://example.com',
-  formats: { markdown: true, html: true },
-});
-
-console.log(page.markdown.data);
-console.log(page.html.data);
-```
-
-### Extract structured JSON
-
-`jsonParams.schema` accepts JSON Schema; install Zod 4 (`npm install zod@^4`) to build a schema with Zod and convert it with `z.toJSONSchema`.
-
-```ts
-import ContextDev from 'context.dev';
-import { z } from 'zod';
-
-const client = new ContextDev();
-const pageSchema = z.object({
-  title: z.string().nullable(),
-  description: z.string().nullable(),
-});
-
-const page = await client.web.scrape({
-  url: 'https://example.com',
-  formats: { json: true },
-  jsonParams: { schema: z.toJSONSchema(pageSchema) },
-});
-
-console.log(page.json.data);
-```
-
-### Extract relevant highlights
-
-Return the passages that answer a question about the page.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-
-const page = await client.web.scrape({
-  url: 'https://example.com',
-  formats: { highlights: true },
-  highlightsParams: { query: 'What is this domain used for?' },
-});
-
-console.log(page.highlights.data);
-```
-
-### Take a screenshot
-
-The screenshot is returned as a base64 image data URL.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-
-const page = await client.web.scrape({
-  url: 'https://example.com',
-  formats: { screenshot: true },
-});
-
-console.log(page.screenshot.data);
-```
-
-## What you can do
-
-| Task                                                             | Method                   |
-| ---------------------------------------------------------------- | ------------------------ |
-| Scrape a URL to markdown, HTML, JSON, highlights or a screenshot | `client.web.scrape`      |
-| Crawl a site and get every page as markdown                      | `client.web.webCrawlMd`  |
-| Map every URL on a domain                                        | `client.web.mapUrls`     |
-| Search the web                                                   | `client.web.search`      |
-| Take a screenshot of a page                                      | `client.web.screenshot`  |
-| Parse PDFs and documents                                         | `client.parse.handle`    |
-| Run thousands of URLs as a batch                                 | `client.batch.submit`    |
-| Watch a page for changes                                         | `client.monitors.create` |
-| Look up a company's logo, colors and brand data                  | `client.brand.retrieve`  |
-
-## Use it from an AI agent
-
-Context.dev also ships as a plugin for [Claude](https://github.com/context-dot-dev/claude-plugin), [Cursor](https://github.com/context-dot-dev/cursor-plugin) and [Gemini CLI](https://github.com/context-dot-dev/gemini-cli-context), and as tools for [LangChain](https://github.com/context-dot-dev/langchain-context) and [Haystack](https://github.com/context-dot-dev/context-haystack).
-
-### Request & Response types
-
-This library includes TypeScript definitions for all request params and response fields. You may import and use them like so:
-
-<!-- prettier-ignore -->
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev({
-  apiKey: process.env['CONTEXT_DEV_API_KEY'], // This is the default and can be omitted
-});
-
-const params: ContextDev.WebScrapeParams = { url: 'https://example.com', formats: { markdown: true } };
-const page: ContextDev.WebScrapeResponse = await client.web.scrape(params);
-```
-
-Documentation for each method, request param, and response field are available in docstrings and will appear on hover in most modern editors.
-
-## Handling errors
-
-When the library is unable to connect to the API,
-or if the API returns a non-success status code (i.e., 4xx or 5xx response),
-a subclass of `APIError` will be thrown:
-
-<!-- prettier-ignore -->
-```ts
-const page = await client.web
-  .scrape({ url: 'https://example.com', formats: { markdown: true } })
-  .catch(async (err) => {
-    if (err instanceof ContextDev.APIError) {
-      console.log(err.status); // 400
-      console.log(err.name); // BadRequestError
-      console.log(err.headers); // {server: 'nginx', ...}
-    } else {
-      throw err;
-    }
-  });
-```
-
-Error codes are as follows:
-
-| Status Code | Error Type                 |
-| ----------- | -------------------------- |
-| 400         | `BadRequestError`          |
-| 401         | `AuthenticationError`      |
-| 403         | `PermissionDeniedError`    |
-| 404         | `NotFoundError`            |
-| 422         | `UnprocessableEntityError` |
-| 429         | `RateLimitError`           |
-| >=500       | `InternalServerError`      |
-| N/A         | `APIConnectionError`       |
-
-### Retries
-
-Certain errors will be automatically retried 2 times by default, with a short exponential backoff.
-Connection errors (for example, due to a network connectivity problem), 408 Request Timeout, 409 Conflict,
-429 Rate Limit, and >=500 Internal errors will all be retried by default.
-
-You can use the `maxRetries` option to configure or disable this:
-
-<!-- prettier-ignore -->
 ```js
-// Configure the default for all requests:
-const client = new ContextDev({
-  maxRetries: 0, // default is 2
-});
+import ContextDev from 'context.dev';
 
-// Or, configure per-request:
-await client.web.scrape({ url: 'https://example.com', formats: { markdown: true } }, {
-  maxRetries: 5,
-});
-```
-
-### Timeouts
-
-Requests time out after 2 minutes by default. You can configure this with a `timeout` option:
-
-<!-- prettier-ignore -->
-```ts
-// Configure the default for all requests:
-const client = new ContextDev({
-  timeout: 20 * 1000, // 20 seconds (default is 2 minutes)
-});
-
-// Override per-request:
-await client.web.scrape({ url: 'https://example.com', formats: { markdown: true } }, {
-  timeout: 5 * 1000,
-});
-```
-
-On timeout, an `APIConnectionTimeoutError` is thrown.
-
-Note that requests which time out will be [retried twice by default](#retries).
-
-## Advanced Usage
-
-### Accessing raw Response data (e.g., headers)
-
-The "raw" `Response` returned by `fetch()` can be accessed through the `.asResponse()` method on the `APIPromise` type that all methods return.
-This method returns as soon as the headers for a successful response are received and does not consume the response body, so you are free to write custom parsing or streaming logic.
-
-You can also use the `.withResponse()` method to get the raw `Response` along with the parsed data.
-Unlike `.asResponse()` this method consumes the body, returning once it is parsed.
-
-<!-- prettier-ignore -->
-```ts
 const client = new ContextDev();
-
-const response = await client.web
-  .scrape({ url: 'https://example.com', formats: { markdown: true } })
-  .asResponse();
-console.log(response.headers.get('X-My-Header'));
-console.log(response.statusText); // access the underlying Response object
-
-const { data: page, response: raw } = await client.web
-  .scrape({ url: 'https://example.com', formats: { markdown: true } })
-  .withResponse();
-console.log(raw.headers.get('X-My-Header'));
-console.log(page.markdown.data);
-```
-
-### Logging
-
-> [!IMPORTANT]
-> All log messages are intended for debugging only. The format and content of log messages
-> may change between releases.
-
-#### Log levels
-
-The log level can be configured in two ways:
-
-1. Via the `CONTEXT_DEV_LOG` environment variable
-2. Using the `logLevel` client option (overrides the environment variable if set)
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev({
-  logLevel: 'debug', // Show all log messages
-});
-```
-
-Available log levels, from most to least verbose:
-
-- `'debug'` - Show debug messages, info, warnings, and errors
-- `'info'` - Show info messages, warnings, and errors
-- `'warn'` - Show warnings and errors (default)
-- `'error'` - Show only errors
-- `'off'` - Disable all logging
-
-At the `'debug'` level, all HTTP requests and responses are logged, including headers and bodies.
-Some authentication-related headers are redacted, but sensitive data in request and response bodies
-may still be visible.
-
-#### Custom logger
-
-By default, this library logs to `globalThis.console`. You can also provide a custom logger.
-Most logging libraries are supported, including [pino](https://www.npmjs.com/package/pino), [winston](https://www.npmjs.com/package/winston), [bunyan](https://www.npmjs.com/package/bunyan), [consola](https://www.npmjs.com/package/consola), [signale](https://www.npmjs.com/package/signale), and [@std/log](https://jsr.io/@std/log). If your logger doesn't work, please open an issue.
-
-When providing a custom logger, the `logLevel` option still controls which messages are emitted, messages
-below the configured level will not be sent to your logger.
-
-```ts
-import ContextDev from 'context.dev';
-import pino from 'pino';
-
-const logger = pino();
-
-const client = new ContextDev({
-  logger: logger.child({ name: 'ContextDev' }),
-  logLevel: 'debug', // Send all messages to pino, allowing it to filter
-});
-```
-
-### Making custom/undocumented requests
-
-This library is typed for convenient access to the documented API. If you need to access undocumented
-endpoints, params, or response properties, the library can still be used.
-
-#### Undocumented endpoints
-
-To make requests to undocumented endpoints, you can use `client.get`, `client.post`, and other HTTP verbs.
-Options on the client, such as retries, will be respected when making these requests.
-
-```ts
-await client.post('/some/path', {
-  body: { some_prop: 'foo' },
-  query: { some_query_arg: 'bar' },
-});
-```
-
-#### Undocumented request params
-
-To make requests using undocumented parameters, you may use `// @ts-expect-error` on the undocumented
-parameter. This library doesn't validate at runtime that the request matches the type, so any extra values you
-send will be sent as-is.
-
-```ts
-client.web.scrape({
+const page = await client.web.scrape({
   url: 'https://example.com',
   formats: { markdown: true },
-  // @ts-expect-error baz is not yet public
-  baz: 'undocumented option',
 });
+
+if (!page.markdown.success) throw new Error(page.markdown.message);
+console.log(page.markdown.data);
 ```
 
-For requests with the `GET` verb, any extra params will be in the query, all other requests will send the
-extra param in the body.
+You should see Markdown explaining what the example domain is for. The text can change. To verify a scrape in code, check `page.markdown.success`. To cite the page, save `page.url`, the final URL after redirects.
 
-If you want to explicitly send an extra argument, you can do so with the `query`, `body`, and `headers` request
-options.
+Using TypeScript? Save the same code as `scrape.mts`, install `tsx` with `npm install -D tsx`, and run `npx tsx scrape.mts`.
 
-#### Undocumented response properties
+## Search a specific site
 
-To access undocumented response properties, you may access the response object with `// @ts-expect-error` on
-the response object, or cast the response object to the requisite type. Like the request params, we do not
-validate or strip extra properties from the response from the API.
+This example also works without an API key. Save it as `search.mjs` and run `node search.mjs`. It prints up to three titles and URLs from MDN.
 
-### Customizing the fetch client
-
-By default, this library expects a global `fetch` function is defined.
-
-If you want to use a different `fetch` function, you can either polyfill the global:
-
-```ts
-import fetch from 'my-fetch';
-
-globalThis.fetch = fetch;
-```
-
-Or pass it to the client:
-
-```ts
-import ContextDev from 'context.dev';
-import fetch from 'my-fetch';
-
-const client = new ContextDev({ fetch });
-```
-
-### Fetch options
-
-If you want to set custom `fetch` options without overriding the `fetch` function, you can provide a `fetchOptions` object when instantiating the client or making a request. (Request-specific options override client options.)
-
-```ts
+```js
 import ContextDev from 'context.dev';
 
-const client = new ContextDev({
-  fetchOptions: {
-    // `RequestInit` options
-  },
+const client = new ContextDev();
+const { results } = await client.search({
+  query: 'MDN AbortController',
+  index: { id: 'web', includeDomains: ['developer.mozilla.org'] },
+  limit: 3,
 });
+
+for (const { title, url } of results) console.log(title, url);
 ```
 
-#### Configuring proxies
+The web index returns one page of results. A result’s `description` is a summary. To verify a claim, read the result’s `url` with `client.web.scrape` and keep the supporting passage.
 
-To modify proxy behavior, you can provide custom `fetchOptions` that add runtime-specific proxy
-options to requests:
+## Choose a method
 
-<img src="https://raw.githubusercontent.com/stainless-api/sdk-assets/refs/heads/main/node.svg" align="top" width="18" height="21"> **Node** <sup>[[docs](https://github.com/nodejs/undici/blob/main/docs/docs/api/ProxyAgent.md#example---proxyagent-with-fetch)]</sup>
+| I have…             | I want…                                               | Call                                                                   | Read from the response                     |
+| ------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------ |
+| A query             | Ranked links                                          | [`client.search`](https://docs.context.dev/search/overview)            | `results[].title`, `results[].url`         |
+| A URL               | Page text                                             | [`client.web.scrape`](https://docs.context.dev/scrape/overview)        | `markdown.data`                            |
+| A URL and a schema  | [Structured fields](#extract-fields-from-one-page)    | `client.web.scrape`                                                    | `json.data`, `json.isTruncated`            |
+| A domain            | A list of URLs                                        | [`client.web.mapUrls`](https://docs.context.dev/map/overview)          | `urls[].url`                               |
+| A starting URL      | [Several pages of text](#read-linked-pages)           | `client.web.webCrawlMd`                                                | `results[].markdown`                       |
+| A research question | [An answer with sources](#get-an-answer-with-sources) | `client.web.answers`                                                   | `json_content`, `sources`                  |
+| A file to upload    | Document text                                         | `client.parse.handle`                                                  | `markdown`                                 |
+| A company domain    | Logos and colors                                      | [`client.brand.lookup`](https://docs.context.dev/brand/overview)       | `brand`                                    |
+| A list of URLs      | A background job                                      | [`client.batch.submit`](https://docs.context.dev/batches/overview)     | `id` for `client.batch.retrieve(id)`       |
+| A page to watch     | Recurring checks                                      | [`client.monitors.create`](https://docs.context.dev/monitors/overview) | `id` for `client.monitors.listChanges(id)` |
 
-```ts
-import ContextDev from 'context.dev';
-import * as undici from 'undici';
+## When do I need a key?
 
-const proxyAgent = new undici.ProxyAgent('http://localhost:8888');
-const client = new ContextDev({
-  fetchOptions: {
-    dispatcher: proxyAgent,
-  },
-});
+[Keyless requests](https://docs.context.dev/keyless) are rate limited and free. They cover basic Markdown and HTML scrapes and up to 10 web search results. Screenshots, highlights, JSON extraction, other search indexes, and the remaining methods require a key.
+
+[Create a key](https://www.context.dev/dashboard/api-keys) and set it in your server environment. `new ContextDev()` uses it automatically, including for the two examples above. Leave the variable unset to try those examples anonymously.
+
+```sh
+export CONTEXT_DEV_API_KEY="your-api-key"
 ```
 
-<img src="https://raw.githubusercontent.com/stainless-api/sdk-assets/refs/heads/main/bun.svg" align="top" width="18" height="21"> **Bun** <sup>[[docs](https://bun.sh/guides/http/proxy)]</sup>
+### What does a request cost?
+
+At [standard rates](https://www.context.dev/pricing), an authenticated scrape starts at **1 credit per URL**. Browser actions raise the base to 2 credits. Successful JSON extraction adds 4 credits. A basic web search costs 1 credit per 10 results.
+
+Read `page.key_metadata?.credits_consumed` for the actual charge. Keyless responses omit `key_metadata`. A missing page (HTTP 404) can still incur the base charge.
+
+## Extract fields from one page
+
+This example requires a key and costs 5 credits when extraction succeeds at standard rates. Use `jsonParams.schema` to define the fields. Request Markdown in the same call so you can compare the extracted value with the original text.
 
 ```ts
 import ContextDev from 'context.dev';
 
-const client = new ContextDev({
-  fetchOptions: {
-    proxy: 'http://localhost:8888',
+const client = new ContextDev();
+const page = await client.web.scrape({
+  url: 'https://example.com',
+  formats: { json: true, markdown: true },
+  jsonParams: {
+    schema: {
+      type: 'object',
+      properties: { purpose: { type: ['string', 'null'] } },
+      required: ['purpose'],
+    },
   },
 });
+
+if (!page.json.success) throw new Error(page.json.message);
+if (page.json.isTruncated) console.warn('Only part of the page was read.');
+console.log(page.json.data, page.url);
+if (page.markdown.success) console.log(page.markdown.data);
 ```
 
-<img src="https://raw.githubusercontent.com/stainless-api/sdk-assets/refs/heads/main/deno.svg" align="top" width="18" height="21"> **Deno** <sup>[[docs](https://docs.deno.com/api/deno/~/Deno.createHttpClient)]</sup>
+Each format has its own `success` field. It’s `true` for success, `false` for failure, and `null` for an unrequested format. If `page.isPartial` is true, inspect each requested format before using its data.
+
+| To get            | Set in the scrape request                                                                | Read on success                               |
+| ----------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Rendered HTML     | `formats: { html: true }`                                                                | `page.html.data`                              |
+| A screenshot      | `formats: { screenshot: true }`                                                          | `page.screenshot.data` as a base64 data URL   |
+| Matching passages | `formats: { highlights: true }, highlightsParams: { query: 'What is this domain for?' }` | `page.highlights.data` as an array of strings |
+
+## Read linked pages
+
+[Map](https://docs.context.dev/map/overview) discovers links on a domain. [Crawl](https://docs.context.dev/crawl/overview) follows links and returns content in the same response. This example requires a key and limits the crawl to three pages at 1 credit per page.
 
 ```ts
-import ContextDev from 'npm:context.dev';
+import ContextDev from 'context.dev';
 
-const httpClient = Deno.createHttpClient({ proxy: { url: 'http://localhost:8888' } });
-const client = new ContextDev({
-  fetchOptions: {
-    client: httpClient,
-  },
+const client = new ContextDev();
+const crawl = await client.web.webCrawlMd({
+  url: 'https://docs.context.dev',
+  maxPages: 3,
 });
+
+if (crawl.partial) console.warn('The crawl returned early.');
+for (const { metadata, markdown } of crawl.results) {
+  if (metadata.success) console.log(metadata.finalUrl, markdown);
+  else console.warn(metadata.sourceUrl, metadata.statusCode);
+}
 ```
 
-## Frequently Asked Questions
+## Get an answer with sources
 
-## Semantic versioning
+Use [Answers](https://docs.context.dev/answers/overview) for research across pages. This example requires a key and uses Fast mode (10 credits). Pass an example of the desired output in `json_format`. For extraction from one known page, use [Scrape with JSON Schema](#extract-fields-from-one-page).
 
-This package generally follows [SemVer](https://semver.org/spec/v2.0.0.html) conventions, though certain backwards-incompatible changes may be released as minor versions:
+```ts
+import ContextDev from 'context.dev';
 
-1. Changes that only affect static types, without breaking runtime behavior.
-2. Changes to library internals which are technically public but not intended or documented for external use. _(Please open a GitHub issue to let us know if you are relying on such internals.)_
-3. Changes that we do not expect to impact the vast majority of users in practice.
+const client = new ContextDev();
+const answer = await client.web.answers({
+  task: 'Which Node.js versions does the Context.dev SDK support? Use docs.context.dev.',
+  json_format: { minimum_node_version: '' },
+  mode: 'fast',
+});
 
-We take backwards-compatibility seriously and work hard to ensure you can rely on a smooth upgrade experience.
+if (answer.partial) console.warn('The answer is incomplete.');
+console.log(answer.json_content, answer.sources);
+```
 
-We are keen for your feedback; please open an [issue](https://www.github.com/context-dot-dev/context-typescript-sdk/issues) with questions, bugs, or suggestions.
+`sources` includes pages the service read. Check that a source supports the specific claim before citing it. A missing value can be `null`.
 
-## Requirements
+## Troubleshooting
 
-TypeScript >= 4.9 is supported.
+If a request fails, catch `ContextDev.APIError` and inspect `error.status` and `error.message`. A successful HTTP response can still contain a failed scrape format.
 
-The following runtimes are supported:
+| Symptom                                 | What to check                                                                                                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KEYLESS_OPTION_REQUIRES_KEY`           | Remove the option named in the message or set `CONTEXT_DEV_API_KEY`.                                                                                              |
+| A format failed on a successful request | Inspect that format’s `error_code` and `message`. Keep `page.request_id` for support.                                                                             |
+| `401`                                   | Check the key available to the running process.                                                                                                                   |
+| `402 USAGE_EXCEEDED`                    | Check the required credits and balance before retrying.                                                                                                           |
+| `429`                                   | Respect `Retry-After` when present. Reduce concurrent requests.                                                                                                   |
+| A field or method is missing            | Run `npm ls context.dev` and compare your installed types with the [changelog](https://github.com/context-dot-dev/context-typescript-sdk/blob/main/CHANGELOG.md). |
 
-- Web browsers (Up-to-date Chrome, Firefox, Safari, Edge, and more)
-- Node.js 20 LTS or later ([non-EOL](https://endoflife.date/nodejs)) versions.
-- Deno v1.28.0 or higher.
-- Bun 1.0 or later.
-- Cloudflare Workers.
-- Vercel Edge Runtime.
-- Jest 28 or greater with the `"node"` environment (`"jsdom"` is not supported at this time).
-- Nitro v2.6 or greater.
+The client waits up to **120,000 ms per attempt** by default. Connection failures and HTTP `408`, `409`, `429`, and `5xx` can trigger two retries. If your application already retries, use `new ContextDev({ maxRetries: 0 })` to avoid multiplying attempts. See [timeouts and retries](https://docs.context.dev/sdks#timeouts-and-retries).
 
-Note that React Native is not supported at this time.
+## TypeScript and client configuration
 
-If you are interested in other runtime environments, please open or upvote an issue on GitHub.
+The SDK infers return types. Use `ContextDev.WebScrapeParams` to type a reusable request and `ContextDev.WebScrapeResponse` for its result.
 
-## Contributing
+<details>
+<summary>Inspect headers, set a timeout, and handle API errors</summary>
 
-See [the contributing documentation](./CONTRIBUTING.md).
+```ts
+import ContextDev from 'context.dev';
+
+const client = new ContextDev({ timeout: 150_000, maxRetries: 0 });
+const params: ContextDev.WebScrapeParams = {
+  url: 'https://example.com',
+  formats: { markdown: true },
+};
+
+try {
+  const { data: page, response } = await client.web.scrape(params).withResponse();
+  console.log(response.status, page.request_id);
+  if (!page.markdown.success) throw new Error(page.markdown.message);
+  console.log(page.markdown.data);
+} catch (error) {
+  if (error instanceof ContextDev.APIError) {
+    console.error(error.status, error.message, error.headers?.get('retry-after'));
+  }
+  throw error;
+}
+```
+
+Use `.asResponse()` for the raw HTTP response alone. To configure a custom HTTP client, pass `fetch` or `fetchOptions` to `new ContextDev()`. These options control the connection from your application to Context.dev.
+
+Set `CONTEXT_DEV_LOG=debug` for local debugging. Debug logs can include sensitive request and response bodies. The default level is `warn`.
+
+</details>
+
+## Reference
+
+- [TypeScript methods and types](https://github.com/context-dot-dev/context-typescript-sdk/blob/main/api.md) · [Runtime support](https://docs.context.dev/sdks/typescript) · [Contributing](https://github.com/context-dot-dev/context-typescript-sdk/blob/main/CONTRIBUTING.md)
+- [Agent quickstart](https://docs.context.dev/agent-quickstart) · [Documentation index for agents](https://docs.context.dev/llms.txt) · [MCP setup](https://docs.context.dev/install-mcp)
+
+### Integrations
+
+[Claude](https://github.com/context-dot-dev/claude-plugin) · [Cursor](https://github.com/context-dot-dev/cursor-plugin) · [Gemini CLI](https://github.com/context-dot-dev/gemini-cli-context) · [LangChain](https://github.com/context-dot-dev/langchain-context) · [Haystack](https://github.com/context-dot-dev/context-haystack)
