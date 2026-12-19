@@ -729,6 +729,12 @@ export namespace BatchRetrieveResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -1018,6 +1024,12 @@ export namespace BatchListResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -1058,6 +1070,12 @@ export namespace BatchDeleteResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -1253,6 +1271,12 @@ export namespace BatchCancelResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2301,6 +2325,12 @@ export namespace BatchGetResultsResponse {
          * Credits your organization has left after this request.
          */
         credits_remaining: number;
+
+        /**
+         * True when this request ran above the normal concurrency limit at 2× the usual
+         * credit cost.
+         */
+        burst?: boolean;
       }
     }
   }
@@ -3330,6 +3360,12 @@ export namespace BatchGetResultsResponse {
          * Credits your organization has left after this request.
          */
         credits_remaining: number;
+
+        /**
+         * True when this request ran above the normal concurrency limit at 2× the usual
+         * credit cost.
+         */
+        burst?: boolean;
       }
     }
   }
@@ -3347,6 +3383,12 @@ export namespace BatchGetResultsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -3540,6 +3582,12 @@ export namespace BatchSubmitResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 

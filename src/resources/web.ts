@@ -182,6 +182,12 @@ export namespace WebAnswersResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -295,6 +301,12 @@ export namespace WebExtractCompetitorsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -372,6 +384,12 @@ export namespace WebExtractStyleguideResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 
   /**
@@ -995,6 +1013,12 @@ export namespace WebMapURLsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -1969,6 +1993,12 @@ export namespace WebScrapeResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2062,6 +2092,12 @@ export namespace WebScreenshotResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2224,6 +2260,12 @@ export namespace WebSearchResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2488,6 +2530,12 @@ export namespace WebWebCrawlMdResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 

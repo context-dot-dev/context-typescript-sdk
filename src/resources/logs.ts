@@ -114,6 +114,12 @@ export namespace LogRetrieveResponse {
     zdr: boolean;
 
     /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
+
+    /**
      * Retained JSON response with credentials redacted. `null` when unavailable, such
      * as under ZDR.
      */
@@ -150,6 +156,12 @@ export namespace LogRetrieveResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -243,6 +255,12 @@ export namespace LogListResponse {
      * Whether the request used zero data retention (ZDR).
      */
     zdr: boolean;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 
   /**
@@ -258,6 +276,12 @@ export namespace LogListResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 

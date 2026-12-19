@@ -797,6 +797,12 @@ export namespace MonitorCreateResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 
   /**
@@ -1356,6 +1362,12 @@ export namespace MonitorRetrieveResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 
   /**
@@ -1915,6 +1927,12 @@ export namespace MonitorUpdateResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 
   /**
@@ -2586,6 +2604,12 @@ export namespace MonitorListResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2626,6 +2650,12 @@ export namespace MonitorDeleteResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2688,6 +2718,12 @@ export namespace MonitorGetCreditUsageResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2735,6 +2771,12 @@ export namespace MonitorGetLimitsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -2926,6 +2968,12 @@ export namespace MonitorListAccountChangesResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -3072,6 +3120,12 @@ export namespace MonitorListAccountRunsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -3263,6 +3317,12 @@ export namespace MonitorListChangesResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -3409,6 +3469,12 @@ export namespace MonitorListRunsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -3577,6 +3643,12 @@ export namespace MonitorRetrieveChangeResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -3704,6 +3776,12 @@ export namespace MonitorRetrieveRunResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -4172,6 +4250,12 @@ export namespace MonitorRotateWebhookSecretResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 
   /**
@@ -4308,6 +4392,12 @@ export namespace MonitorRunResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 

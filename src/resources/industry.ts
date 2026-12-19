@@ -104,6 +104,12 @@ export namespace IndustryRetrieveNaicsResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
@@ -197,6 +203,12 @@ export namespace IndustryRetrieveSicResponse {
      * Credits your organization has left after this request.
      */
     credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
   }
 }
 
