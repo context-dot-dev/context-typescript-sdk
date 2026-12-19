@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.44.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.43.1...v3.44.0) (2026-12-19)
+
+
+### Features
+
+* **batch:** publish S3 delivery and organization defaults in OpenAPI and SDKs ([#4265](https://github.com/context-dot-dev/context-typescript-sdk/issues/4265)) ([39e7cd1](https://github.com/context-dot-dev/context-typescript-sdk/commit/39e7cd19ebc579c8cd1656376a0a3c92a2e41e86))
+* **scrape:** return every ad on amazon search pages with Amazon's ad, campaign and advertiser IDs ([#4246](https://github.com/context-dot-dev/context-typescript-sdk/issues/4246)) ([39e7cd1](https://github.com/context-dot-dev/context-typescript-sdk/commit/39e7cd19ebc579c8cd1656376a0a3c92a2e41e86))
+
 ## [3.43.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.43.0...v3.43.1) (2026-12-19)
 
 
