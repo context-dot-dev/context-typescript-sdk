@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.44.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.44.0...v3.44.1) (2026-12-19)
+
+
+### Documentation
+
+* center README badges and reorder social links ([2faaa33](https://github.com/context-dot-dev/context-typescript-sdk/commit/2faaa339f5dfa9ee85cfafbfa747617486790d6a))
+* fit all three README links on narrow mobile screens ([3b0a3ea](https://github.com/context-dot-dev/context-typescript-sdk/commit/3b0a3ea10209fbb236ff23ebb4e65243f8936f29))
+* refresh README badges and add Context.dev and social links ([c9d442e](https://github.com/context-dot-dev/context-typescript-sdk/commit/c9d442e1eb2cf4a4cfd2d78f794c3e85a5156bf8))
+
 ## [3.44.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.43.1...v3.44.0) (2026-12-19)
 
 
