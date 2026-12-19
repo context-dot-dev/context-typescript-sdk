@@ -2,6 +2,7 @@
 
 export {
   Batch,
+  type Storage,
   type PageErrorCount,
   type Failure,
   type CrawlControls,
@@ -10,10 +11,13 @@ export {
   type BatchListResponse,
   type BatchDeleteResponse,
   type BatchCancelResponse,
+  type BatchClearStorageResponse,
   type BatchGetResultsResponse,
+  type BatchSetStorageResponse,
   type BatchSubmitResponse,
   type BatchListParams,
   type BatchGetResultsParams,
+  type BatchSetStorageParams,
   type BatchSubmitParams,
 } from './batch';
 export {

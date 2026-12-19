@@ -122,6 +122,7 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/batch.ts">Storage</a></code>
 - <code><a href="./src/resources/batch.ts">PageErrorCount</a></code>
 - <code><a href="./src/resources/batch.ts">Failure</a></code>
 - <code><a href="./src/resources/batch.ts">CrawlControls</a></code>
@@ -130,7 +131,9 @@ Types:
 - <code><a href="./src/resources/batch.ts">BatchListResponse</a></code>
 - <code><a href="./src/resources/batch.ts">BatchDeleteResponse</a></code>
 - <code><a href="./src/resources/batch.ts">BatchCancelResponse</a></code>
+- <code><a href="./src/resources/batch.ts">BatchClearStorageResponse</a></code>
 - <code><a href="./src/resources/batch.ts">BatchGetResultsResponse</a></code>
+- <code><a href="./src/resources/batch.ts">BatchSetStorageResponse</a></code>
 - <code><a href="./src/resources/batch.ts">BatchSubmitResponse</a></code>
 
 Methods:
@@ -139,7 +142,9 @@ Methods:
 - <code title="get /batch/list">client.batch.<a href="./src/resources/batch.ts">list</a>({ ...params }) -> BatchListResponse</code>
 - <code title="delete /batch/{batch_id}">client.batch.<a href="./src/resources/batch.ts">delete</a>(batchID) -> BatchDeleteResponse</code>
 - <code title="post /batch/{batch_id}/cancel">client.batch.<a href="./src/resources/batch.ts">cancel</a>(batchID) -> BatchCancelResponse</code>
+- <code title="delete /batch/storage">client.batch.<a href="./src/resources/batch.ts">clearStorage</a>() -> BatchClearStorageResponse</code>
 - <code title="get /batch/{batch_id}/results">client.batch.<a href="./src/resources/batch.ts">getResults</a>(batchID, { ...params }) -> BatchGetResultsResponse</code>
+- <code title="put /batch/storage">client.batch.<a href="./src/resources/batch.ts">setStorage</a>({ ...params }) -> BatchSetStorageResponse</code>
 - <code title="post /batch/submit">client.batch.<a href="./src/resources/batch.ts">submit</a>({ ...params }) -> BatchSubmitResponse</code>
 
 # Webhooks

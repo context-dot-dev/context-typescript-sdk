@@ -22,18 +22,22 @@ import { APIPromise } from './core/api-promise';
 import {
   Batch,
   BatchCancelResponse,
+  BatchClearStorageResponse,
   BatchDeleteResponse,
   BatchGetResultsParams,
   BatchGetResultsResponse,
   BatchListParams,
   BatchListResponse,
   BatchRetrieveResponse,
+  BatchSetStorageParams,
+  BatchSetStorageResponse,
   BatchSubmitParams,
   BatchSubmitResponse,
   CrawlControls,
   Failure,
   Intake,
   PageErrorCount,
+  Storage,
 } from './resources/batch';
 import {
   Brand,
@@ -998,6 +1002,7 @@ export declare namespace ContextDev {
 
   export {
     Batch as Batch,
+    type Storage as Storage,
     type PageErrorCount as PageErrorCount,
     type Failure as Failure,
     type CrawlControls as CrawlControls,
@@ -1006,10 +1011,13 @@ export declare namespace ContextDev {
     type BatchListResponse as BatchListResponse,
     type BatchDeleteResponse as BatchDeleteResponse,
     type BatchCancelResponse as BatchCancelResponse,
+    type BatchClearStorageResponse as BatchClearStorageResponse,
     type BatchGetResultsResponse as BatchGetResultsResponse,
+    type BatchSetStorageResponse as BatchSetStorageResponse,
     type BatchSubmitResponse as BatchSubmitResponse,
     type BatchListParams as BatchListParams,
     type BatchGetResultsParams as BatchGetResultsParams,
+    type BatchSetStorageParams as BatchSetStorageParams,
     type BatchSubmitParams as BatchSubmitParams,
   };
 

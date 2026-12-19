@@ -75,6 +75,18 @@ describe('resource batch', () => {
   });
 
   // Mock server tests are disabled
+  test.skip('clearStorage', async () => {
+    const responsePromise = client.batch.clearStorage();
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
   test.skip('getResults', async () => {
     const responsePromise = client.batch.getResults('batch_9f2c8a');
     const rawResponse = await responsePromise.asResponse();
@@ -96,6 +108,23 @@ describe('resource batch', () => {
         { path: '/_stainless_unknown_path' },
       ),
     ).rejects.toThrow(ContextDev.NotFoundError);
+  });
+
+  // Mock server tests are disabled
+  test.skip('setStorage: only required params', async () => {
+    const responsePromise = client.batch.setStorage({ type: 's3', url: 's3://my-bucket/context-dev/' });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('setStorage: required and optional params', async () => {
+    const response = await client.batch.setStorage({ type: 's3', url: 's3://my-bucket/context-dev/' });
   });
 
   // Mock server tests are disabled
@@ -225,6 +254,7 @@ describe('resource batch', () => {
         mode: 'scrape',
       },
       policies: ['pol_3f9c2a7e5b8d4c1f9a6e0b2d7c4f8a1e'],
+      storage: { type: 's3', url: 's3://my-bucket/context-dev/' },
       tags: ['docs', 'competitor'],
       webhook: {
         url: 'https://example.com',

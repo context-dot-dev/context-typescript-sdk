@@ -68,6 +68,20 @@ export class Batch extends APIResource {
   }
 
   /**
+   * Remove the organization default. Batches can still specify their own `storage`.
+   * This leaves files in S3 and destinations for already prepared batches unchanged.
+   * Requires `batches:write`.
+   *
+   * @example
+   * ```ts
+   * const response = await client.batch.clearStorage();
+   * ```
+   */
+  clearStorage(options?: RequestOptions): APIPromise<BatchClearStorageResponse> {
+    return this._client.delete('/batch/storage', options);
+  }
+
+  /**
    * Read a finished batch's results as JSON, page by page, in the same shape as
    * `POST /web/scrape`. Results are kept for 180 days.
    *
@@ -87,8 +101,30 @@ export class Batch extends APIResource {
   }
 
   /**
+   * Save or replace the S3 destination for batches in your organization. Context.dev
+   * writes `.context-dev-write-check` under the prefix before saving. Batches
+   * without an explicit `storage` use this default when prepared. Requires
+   * `batches:write`.
+   *
+   * @example
+   * ```ts
+   * const response = await client.batch.setStorage({
+   *   type: 's3',
+   *   url: 's3://my-bucket/context-dev/',
+   * });
+   * ```
+   */
+  setStorage(body: BatchSetStorageParams, options?: RequestOptions): APIPromise<BatchSetStorageResponse> {
+    return this._client.put('/batch/storage', { body, ...options });
+  }
+
+  /**
    * Scrape up to 100,000 URLs or crawl a whole site in one request, with every
    * Scrape Anything format. Get a webhook when it's done.
+   *
+   * Pass `storage` to send results to S3 for this batch only. It overrides the
+   * organization default set with `PUT /batch/storage`. If S3 refuses the test
+   * write, submission returns 400. Omit `storage` to use the default, if configured.
    *
    * Pass `webhook` to get notified, or track progress with `GET /batch/{batch_id}`.
    * URLs and credits are checked after the batch is accepted, so a batch that fails
@@ -129,6 +165,26 @@ export class Batch extends APIResource {
       ]),
     });
   }
+}
+
+/**
+ * Amazon S3 destination for batch results. Allow the Context.dev delivery role to
+ * use `s3:PutObject` on the prefix only when `aws:PrincipalTag/organization_id`
+ * equals your Context.dev organization ID. Results remain available from
+ * `GET /batch/{batch_id}/results` even if an upload fails.
+ */
+export interface Storage {
+  /**
+   * Destination service for batch result files.
+   */
+  type: 's3';
+
+  /**
+   * S3 bucket and optional prefix. Each gzipped NDJSON file is written under the
+   * batch ID, for example
+   * `s3://my-bucket/context-dev/batch_9f2c8a/part-0.ndjson.gz`.
+   */
+  url: string;
 }
 
 /**
@@ -1258,6 +1314,47 @@ export namespace BatchCancelResponse {
     started_at: string | null;
   }
 
+  /**
+   * Credits this request used and your remaining balance.
+   */
+  export interface KeyMetadata {
+    /**
+     * Credits charged for this request.
+     */
+    credits_consumed: number;
+
+    /**
+     * Credits your organization has left after this request.
+     */
+    credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
+  }
+}
+
+export interface BatchClearStorageResponse {
+  /**
+   * Unique ID of this request, also in `X-Request-Id`. Include it when contacting
+   * support.
+   */
+  request_id: string;
+
+  /**
+   * Always `null` after clearing the default.
+   */
+  storage: null;
+
+  /**
+   * Credits this request used and your remaining balance.
+   */
+  key_metadata?: BatchClearStorageResponse.KeyMetadata;
+}
+
+export namespace BatchClearStorageResponse {
   /**
    * Credits this request used and your remaining balance.
    */
@@ -3392,6 +3489,50 @@ export namespace BatchGetResultsResponse {
   }
 }
 
+export interface BatchSetStorageResponse {
+  /**
+   * Unique ID of this request, also in `X-Request-Id`. Include it when contacting
+   * support.
+   */
+  request_id: string;
+
+  /**
+   * Amazon S3 destination for batch results. Allow the Context.dev delivery role to
+   * use `s3:PutObject` on the prefix only when `aws:PrincipalTag/organization_id`
+   * equals your Context.dev organization ID. Results remain available from
+   * `GET /batch/{batch_id}/results` even if an upload fails.
+   */
+  storage: Storage;
+
+  /**
+   * Credits this request used and your remaining balance.
+   */
+  key_metadata?: BatchSetStorageResponse.KeyMetadata;
+}
+
+export namespace BatchSetStorageResponse {
+  /**
+   * Credits this request used and your remaining balance.
+   */
+  export interface KeyMetadata {
+    /**
+     * Credits charged for this request.
+     */
+    credits_consumed: number;
+
+    /**
+     * Credits your organization has left after this request.
+     */
+    credits_remaining: number;
+
+    /**
+     * True when this request ran above the normal concurrency limit at 2× the usual
+     * credit cost.
+     */
+    burst?: boolean;
+  }
+}
+
 export interface BatchSubmitResponse {
   /**
    * Unique ID of the batch. Pass it to `GET /batch/{batch_id}` to track progress.
@@ -3637,6 +3778,20 @@ export interface BatchGetResultsParams {
   limit?: number;
 }
 
+export interface BatchSetStorageParams {
+  /**
+   * Destination service for batch result files.
+   */
+  type: 's3';
+
+  /**
+   * S3 bucket and optional prefix. Each gzipped NDJSON file is written under the
+   * batch ID, for example
+   * `s3://my-bucket/context-dev/batch_9f2c8a/part-0.ndjson.gz`.
+   */
+  url: string;
+}
+
 export interface BatchSubmitParams {
   /**
    * Body param: What to scrape: a list of URLs (`scrape`) or a site crawl (`crawl`).
@@ -3648,6 +3803,15 @@ export interface BatchSubmitParams {
    * of them. Access policies must be enabled for your organization.
    */
   policies?: Array<string>;
+
+  /**
+   * Body param: Amazon S3 destination for batch results. Allow the Context.dev
+   * delivery role to use `s3:PutObject` on the prefix only when
+   * `aws:PrincipalTag/organization_id` equals your Context.dev organization ID.
+   * Results remain available from `GET /batch/{batch_id}/results` even if an upload
+   * fails.
+   */
+  storage?: Storage;
 
   /**
    * Body param: Tags to store on the batch. Filter `GET /batch/list` by them later.
@@ -4179,9 +4343,15 @@ export namespace BatchSubmitParams {
          *   postal code in that marketplace. Prices come back in the marketplace's
          *   currency. Returns ranked results in `data.organic` and sponsored product ads
          *   in `data.paid`, each with `pos`, `asin`, `title`, `url`, `price`, `currency`,
-         *   `rating`, `reviews_count`, `is_prime`, and `url_image`, plus `delivery_zip`,
-         *   `ads_rendered` (`false` when the page came back without sponsored results;
-         *   such pages are not billed), and `html` (the localized raw page).
+         *   `rating`, `reviews_count`, `is_prime`, and `url_image`; paid results also
+         *   carry Amazon's `ad_id` and `placement` (such as `sp_atf`, top of search).
+         *   `data.ads` lists every other ad unit on the page in page order: Sponsored
+         *   Brands banners, Sponsored Brands videos, sponsored product carousels, and
+         *   display ads, each with `pos`, `type`, `placement`, `brand`, `headline`,
+         *   `campaign_id`, `ad_id`, `advertiser_id`, `video_url`, and the advertised
+         *   `products` in the result shape. Also returns `delivery_zip`, `ads_rendered`
+         *   (`false` when the page came back without any ads; such pages are not billed),
+         *   and `html` (the localized raw page).
          * - `amazon-product`: Amazon product URLs on amazon.com, amazon.ca, amazon.co.uk,
          *   or amazon.de (`amazon.com/dp/{ASIN}`); the optional `zip` localizes price,
          *   availability, and delivery to a delivery ZIP or postal code in that
@@ -6155,9 +6325,15 @@ export namespace BatchSubmitParams {
          *   postal code in that marketplace. Prices come back in the marketplace's
          *   currency. Returns ranked results in `data.organic` and sponsored product ads
          *   in `data.paid`, each with `pos`, `asin`, `title`, `url`, `price`, `currency`,
-         *   `rating`, `reviews_count`, `is_prime`, and `url_image`, plus `delivery_zip`,
-         *   `ads_rendered` (`false` when the page came back without sponsored results;
-         *   such pages are not billed), and `html` (the localized raw page).
+         *   `rating`, `reviews_count`, `is_prime`, and `url_image`; paid results also
+         *   carry Amazon's `ad_id` and `placement` (such as `sp_atf`, top of search).
+         *   `data.ads` lists every other ad unit on the page in page order: Sponsored
+         *   Brands banners, Sponsored Brands videos, sponsored product carousels, and
+         *   display ads, each with `pos`, `type`, `placement`, `brand`, `headline`,
+         *   `campaign_id`, `ad_id`, `advertiser_id`, `video_url`, and the advertised
+         *   `products` in the result shape. Also returns `delivery_zip`, `ads_rendered`
+         *   (`false` when the page came back without any ads; such pages are not billed),
+         *   and `html` (the localized raw page).
          * - `amazon-product`: Amazon product URLs on amazon.com, amazon.ca, amazon.co.uk,
          *   or amazon.de (`amazon.com/dp/{ASIN}`); the optional `zip` localizes price,
          *   availability, and delivery to a delivery ZIP or postal code in that
@@ -7951,6 +8127,7 @@ export namespace BatchSubmitParams {
 
 export declare namespace Batch {
   export {
+    type Storage as Storage,
     type PageErrorCount as PageErrorCount,
     type Failure as Failure,
     type CrawlControls as CrawlControls,
@@ -7959,10 +8136,13 @@ export declare namespace Batch {
     type BatchListResponse as BatchListResponse,
     type BatchDeleteResponse as BatchDeleteResponse,
     type BatchCancelResponse as BatchCancelResponse,
+    type BatchClearStorageResponse as BatchClearStorageResponse,
     type BatchGetResultsResponse as BatchGetResultsResponse,
+    type BatchSetStorageResponse as BatchSetStorageResponse,
     type BatchSubmitResponse as BatchSubmitResponse,
     type BatchListParams as BatchListParams,
     type BatchGetResultsParams as BatchGetResultsParams,
+    type BatchSetStorageParams as BatchSetStorageParams,
     type BatchSubmitParams as BatchSubmitParams,
   };
 }
