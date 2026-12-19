@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.43.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.42.1...v3.43.0) (2026-12-19)
+
+
+### Features
+
+* **api:** enable burst concurrency at signup and charge 2× for burst requests ([#4243](https://github.com/context-dot-dev/context-typescript-sdk/issues/4243)) ([f73cb78](https://github.com/context-dot-dev/context-typescript-sdk/commit/f73cb78400ea995eb6c83113d0c6a25762618de2))
+* **scrape:** support amazon.ca, amazon.co.uk, and amazon.de on amazon-bestsellers ([#4170](https://github.com/context-dot-dev/context-typescript-sdk/issues/4170)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** support amazon.ca, amazon.co.uk, and amazon.de on amazon-pricing ([#4167](https://github.com/context-dot-dev/context-typescript-sdk/issues/4167)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** support amazon.ca, amazon.co.uk, and amazon.de on amazon-product ([#4161](https://github.com/context-dot-dev/context-typescript-sdk/issues/4161)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** support amazon.ca, amazon.co.uk, and amazon.de on amazon-reviews ([#4171](https://github.com/context-dot-dev/context-typescript-sdk/issues/4171)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** support amazon.ca, amazon.co.uk, and amazon.de on amazon-search ([#4160](https://github.com/context-dot-dev/context-typescript-sdk/issues/4160)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** support amazon.ca, amazon.co.uk, and amazon.de on amazon-seller ([#4172](https://github.com/context-dot-dev/context-typescript-sdk/issues/4172)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+
+
+### Bug Fixes
+
+* **reddit:** build reddit-user profiles without the about endpoint Reddit now refuses ([#4155](https://github.com/context-dot-dev/context-typescript-sdk/issues/4155)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** read google play apps missing from the requested storefront from another one ([#4156](https://github.com/context-dot-dev/context-typescript-sdk/issues/4156)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+* **scrape:** return amazon search html, report ads from paid results, and rotate checkpointed sessions ([#4148](https://github.com/context-dot-dev/context-typescript-sdk/issues/4148)) ([4889641](https://github.com/context-dot-dev/context-typescript-sdk/commit/488964177c95f0258628fce5b0346a9fdf278e82))
+
 ## [3.42.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.42.0...v3.42.1) (2026-12-18)
 
 
