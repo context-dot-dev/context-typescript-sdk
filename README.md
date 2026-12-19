@@ -39,31 +39,23 @@ For TypeScript, install `tsx` with `npm install -D tsx`. Save a snippet as `exam
 
 The examples follow the [API reference](https://docs.context.dev/api-reference/web-scraping/scrape). Start with [Scrape](#scrape) or [Search](#search) without a key. For everything else, [set your API key](#when-do-i-need-a-key).
 
-| API                                          | Task                   | SDK call                            | Read from the response    |
-| -------------------------------------------- | ---------------------- | ----------------------------------- | ------------------------- |
-| [Scrape](#scrape)                            | Read one URL           | `client.web.scrape`                 | `markdown.data`           |
-| [Scrape JSON](#extract-fields-from-one-page) | Extract fields         | `client.web.scrape`                 | `json.data`               |
-| [Search](#search)                            | Find pages             | `client.search`                     | `results[].url`           |
-| [Answer](#answer)                            | Research a question    | `client.web.answers`                | `json_content`, `sources` |
-| [Brand](#brand)                              | Identify a company     | `client.brand.lookup`               | `brand.name`              |
-| [Map](#map)                                  | Discover links         | `client.web.mapUrls`                | `urls[].url`              |
-| [Crawl](#crawl)                              | Read linked pages      | `client.web.webCrawlMd`             | `results[].markdown`      |
-| [Monitor](#monitor)                          | Watch for changes      | `client.monitors.create`            | `id`                      |
-| [Batch](#batch)                              | Queue a list of URLs   | `client.batch.submit`               | `id`                      |
-| [People](#search-people)                     | Find professionals     | `client.people.search`              | `results[].profiles`      |
-| [Enrichment](#enrich-a-person)               | Check a match          | `client.people.enrich`              | `match.score`             |
-| [Companies](#search-companies)               | Find companies         | `client.post('/company/search', …)` | `results[].domain`        |
-| [News](#search-news)                         | Track coverage         | `client.news.search`                | `data[].url`              |
-| [Scholar](#search-research-papers)           | Find papers            | `client.scholar.search`             | `data[].snippet`          |
-| [Parse](#parse-a-file)                       | Read a local document  | `client.parse.handle`               | `markdown`                |
-| [Autocomplete](#autocomplete-a-brand-name)   | Suggest brands         | `client.brand.search`               | `results[].domain`        |
-| [Prefetch](#prefetch-brand-data)             | Prepare a brand lookup | `client.utility.prefetch`           | `request_id`              |
-| [Webhooks](#webhooks)                        | Find failed deliveries | `client.webhooks.deliveries.list`   | `data[].event`            |
-| [Logs](#logs)                                | Find failed requests   | `client.logs.list`                  | `data[].status_code`      |
-| [Credits](#credits)                          | Check the balance      | `client.get('/org/usage')`          | `credits_remaining`       |
-| [Policies](#policies)                        | List access rules      | `client.get('/access-policies')`    | `data[].id`               |
-| [Profiles](#profiles)                        | List saved sign-ins    | `client.browser.profiles.list`      | `data[].id`               |
-| [Feedback](#feedback)                        | Report an issue        | `client.feedback.submit`            | `feedback_id`             |
+| API                                          | Task                   | SDK call                          | Read from the response    |
+| -------------------------------------------- | ---------------------- | --------------------------------- | ------------------------- |
+| [Scrape](#scrape)                            | Read one URL           | `client.web.scrape`               | `markdown.data`           |
+| [Scrape JSON](#extract-fields-from-one-page) | Extract fields         | `client.web.scrape`               | `json.data`               |
+| [Search](#search)                            | Find pages             | `client.search`                   | `results[].url`           |
+| [Answer](#answer)                            | Research a question    | `client.web.answers`              | `json_content`, `sources` |
+| [Brand](#brand)                              | Identify a company     | `client.brand.lookup`             | `brand.name`              |
+| [Map](#map)                                  | Discover links         | `client.web.mapUrls`              | `urls[].url`              |
+| [Crawl](#crawl)                              | Read linked pages      | `client.web.webCrawlMd`           | `results[].markdown`      |
+| [Monitor](#monitor)                          | Watch for changes      | `client.monitors.create`          | `id`                      |
+| [Batch](#batch)                              | Queue a list of URLs   | `client.batch.submit`             | `id`                      |
+| [Webhooks](#webhooks)                        | Find failed deliveries | `client.webhooks.deliveries.list` | `data[].event`            |
+| [Logs](#logs)                                | Find failed requests   | `client.logs.list`                | `data[].status_code`      |
+| [Credits](#credits)                          | Check the balance      | `client.get('/org/usage')`        | `credits_remaining`       |
+| [Policies](#policies)                        | List access rules      | `client.get('/access-policies')`  | `data[].id`               |
+| [Profiles](#profiles)                        | List saved sign-ins    | `client.browser.profiles.list`    | `data[].id`               |
+| [Feedback](#feedback)                        | Report an issue        | `client.feedback.submit`          | `feedback_id`             |
 
 ## When do I need a key?
 
@@ -279,119 +271,6 @@ if (batch.status === 'completed') {
 
 ## Platform
 
-### Standalone APIs
-
-Use `client.search` for ranked links across indexes. The standalone APIs below return specialized records. Company search, credits, and access policies use the [low-level SDK methods](https://docs.context.dev/sdks#use-the-low-level-request-method) in `context.dev@3.43.0`. Their inline types describe the fields each example reads.
-
-#### Search people
-
-Search by role and location. Each result can include multiple public profile URLs.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const people = await client.people.search({ query: 'Design engineers in Toronto' });
-for (const person of people.results) console.log(person.name, person.profiles);
-```
-
-#### Enrich a person
-
-Set `PROFILE_URL` to a public professional profile you have permission to look up. A candidate can be a weak match. Check the score before using the result.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const url = process.env.PROFILE_URL;
-if (!url) throw new Error('Set PROFILE_URL to a public profile URL.');
-const { match } = await client.people.enrich({ social_urls: [url] });
-if (match.status === 'candidate') console.log(match.score, match.person.current_role_status);
-else console.log('No match found.');
-```
-
-#### Search companies
-
-Use the [company search endpoint](https://docs.context.dev/api-reference/company/search.md) to get company names and domains.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-type Companies = { results: Array<{ name: string; domain: string }> };
-const companies = await client.post<Companies>('/company/search', {
-  body: { query: 'Solar energy startups in California' },
-});
-for (const company of companies.results) console.log(company.name, company.domain);
-```
-
-#### Search news
-
-Find coverage of a company by domain. Keep the article URL with its publication date.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const news = await client.news.search({
-  searchBy: { type: 'entity', entity: { type: 'domain', domain: 'stripe.com' } },
-  limit: 3,
-});
-for (const article of news.data) console.log(article.published_at, article.title, article.url);
-```
-
-#### Search research papers
-
-Read the matching passage and follow the full-text link to check its context.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const papers = await client.scholar.search({ query: 'urban trees and surface temperature', limit: 3 });
-for (const paper of papers.data) console.log(paper.title, paper.snippet, paper.full_text_url);
-```
-
-#### Parse a file
-
-This uploads `report.pdf` from the current directory. Use a document you can share with Context.dev. The parsed Markdown is a string directly on the response.
-
-```ts
-import { createReadStream } from 'node:fs';
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const document = await client.parse.handle(createReadStream('report.pdf'), { extension: 'pdf' });
-console.log(document.markdown);
-```
-
-#### Autocomplete a brand name
-
-Show suggestions as someone types. Pass the selected domain to [Brand](#brand).
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const suggestions = await client.brand.search({ query: 'stri' });
-for (const brand of suggestions.results) console.log(brand.name, brand.domain);
-```
-
-#### Prefetch brand data
-
-Queue a domain before a lookup. Use `client.brand.lookup` to read the resulting profile.
-
-```ts
-import ContextDev from 'context.dev';
-
-const client = new ContextDev();
-const queued = await client.utility.prefetch({
-  type: 'brand',
-  identifier: { domain: 'stripe.com' },
-});
-console.log(queued.request_id, queued.status);
-```
-
 ### Webhooks
 
 Add `webhook: { url: 'https://your-domain.example/events' }` to a batch or monitor request, replacing the URL with your public endpoint. [Verify incoming events](https://docs.context.dev/webhooks) before reading their payloads. A `batch.completed` event carries `data.batch.id`. A `change.detected` event carries `data.change.monitor_id`.
@@ -421,6 +300,8 @@ for (const entry of logs.data) console.log(entry.request_id, entry.status_code);
 ```
 
 ### Credits
+
+Credits and policies use the [low-level SDK methods](https://docs.context.dev/sdks#use-the-low-level-request-method) in `context.dev@3.43.0`. The inline types describe the fields each example reads.
 
 Check your organization’s [remaining credits](https://docs.context.dev/api-reference/usage/retrieve) before starting a large job.
 
