@@ -7,7 +7,7 @@
   "main": "dist/index.js",
   "type": "commonjs",
   "repository": "github:context-dot-dev/context-typescript-sdk",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "packageManager": "yarn@1.22.22",
   "files": [
     "**/*"

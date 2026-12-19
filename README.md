@@ -174,3 +174,7 @@ console.log(batch.id, batch.status);
 ```
 
 For either batch mode, check `await client.batch.retrieve(batch.id)`. When `status` is `completed`, call `await client.batch.getResults(batch.id)`. Read `data` for individual results and pass `next_cursor` as `cursor` to fetch the next page.
+
+---
+
+[MIT License](https://github.com/context-dot-dev/context-typescript-sdk/blob/main/LICENSE) · [Query string library license](https://github.com/context-dot-dev/context-typescript-sdk/blob/main/src/internal/qs/LICENSE.md)
