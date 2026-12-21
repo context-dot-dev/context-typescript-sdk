@@ -1445,6 +1445,14 @@ export namespace BatchGetResultsResponse {
      * Number of PDF pages read with OCR. Omitted when OCR did not run.
      */
     ocr_pages?: number;
+
+    /**
+     * When the page was fetched, in UTC. For a cache hit, when the cached copy was
+     * fetched; otherwise, when this batch finished fetching the page, including
+     * attempts that failed. Omitted when the batch never attempted the page, such as
+     * when it ran out of time or browser capacity first.
+     */
+    scraped_at?: string;
   }
 
   export namespace Ok {
@@ -2480,6 +2488,14 @@ export namespace BatchGetResultsResponse {
      * Errors for each format. Omitted when the page couldn't be scraped at all.
      */
     result?: Error.Result;
+
+    /**
+     * When the page was fetched, in UTC. For a cache hit, when the cached copy was
+     * fetched; otherwise, when this batch finished fetching the page, including
+     * attempts that failed. Omitted when the batch never attempted the page, such as
+     * when it ran out of time or browser capacity first.
+     */
+    scraped_at?: string;
   }
 
   export namespace Error {
