@@ -499,8 +499,8 @@ export namespace MonitorCreateResponse {
     url: string;
 
     /**
-     * Browser actions to run, in order, before each check. Requires a paid plan.
-     * Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires pay as you go or a
+     * subscription. Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -1064,8 +1064,8 @@ export namespace MonitorRetrieveResponse {
     url: string;
 
     /**
-     * Browser actions to run, in order, before each check. Requires a paid plan.
-     * Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires pay as you go or a
+     * subscription. Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -1629,8 +1629,8 @@ export namespace MonitorUpdateResponse {
     url: string;
 
     /**
-     * Browser actions to run, in order, before each check. Requires a paid plan.
-     * Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires pay as you go or a
+     * subscription. Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -2235,8 +2235,8 @@ export namespace MonitorListResponse {
       url: string;
 
       /**
-       * Browser actions to run, in order, before each check. Requires a paid plan.
-       * Changing it resets the baseline.
+       * Browser actions to run, in order, before each check. Requires pay as you go or a
+       * subscription. Changing it resets the baseline.
        */
       actions?: Array<
         | MonitorsPageTarget.WebScrapeWaitAction
@@ -3952,8 +3952,8 @@ export namespace MonitorRotateWebhookSecretResponse {
     url: string;
 
     /**
-     * Browser actions to run, in order, before each check. Requires a paid plan.
-     * Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires pay as you go or a
+     * subscription. Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -4470,8 +4470,8 @@ export namespace MonitorCreateParams {
     url: string;
 
     /**
-     * Browser actions to run, in order, before each check. Requires a paid plan.
-     * Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires pay as you go or a
+     * subscription. Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction
@@ -4851,8 +4851,8 @@ export namespace MonitorUpdateParams {
     url: string;
 
     /**
-     * Browser actions to run, in order, before each check. Requires a paid plan.
-     * Changing it resets the baseline.
+     * Browser actions to run, in order, before each check. Requires pay as you go or a
+     * subscription. Changing it resets the baseline.
      */
     actions?: Array<
       | MonitorsPageTarget.WebScrapeWaitAction

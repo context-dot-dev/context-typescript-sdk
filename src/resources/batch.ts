@@ -4537,8 +4537,8 @@ export namespace BatchSubmitParams {
        */
       export interface SharedParams {
         /**
-         * Browser steps to run, in order, before capture. Requires a paid plan. Skips the
-         * cache.
+         * Browser steps to run, in order, before capture. Requires pay as you go or a
+         * subscription. Skips the cache.
          */
         actions?: Array<
           SharedParams.Perform | SharedParams.Scroll | SharedParams.Wait | SharedParams.WaitFor
@@ -4601,9 +4601,10 @@ export namespace BatchSubmitParams {
 
         /**
          * Scrape as a signed-in user. Create a profile with `type: "new"` and your
-         * credentials, then reuse it with `type: "existing"`. Requires a paid plan and an
-         * HTTPS URL. Can't be combined with ZDR, custom headers, `formats.bytes`, or
-         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+         * credentials, then reuse it with `type: "existing"`. Requires an HTTPS URL and
+         * either pay as you go or a subscription. Can't be combined with ZDR, custom
+         * headers, `formats.bytes`, or prebuilt parsers other than `emails`,
+         * `phone-numbers`, and `links`.
          */
         profile?: SharedParams.Existing | SharedParams.New;
 
@@ -6519,8 +6520,8 @@ export namespace BatchSubmitParams {
        */
       export interface SharedParams {
         /**
-         * Browser steps to run, in order, before capture. Requires a paid plan. Skips the
-         * cache.
+         * Browser steps to run, in order, before capture. Requires pay as you go or a
+         * subscription. Skips the cache.
          */
         actions?: Array<
           SharedParams.Perform | SharedParams.Scroll | SharedParams.Wait | SharedParams.WaitFor
@@ -6583,9 +6584,10 @@ export namespace BatchSubmitParams {
 
         /**
          * Scrape as a signed-in user. Create a profile with `type: "new"` and your
-         * credentials, then reuse it with `type: "existing"`. Requires a paid plan and an
-         * HTTPS URL. Can't be combined with ZDR, custom headers, `formats.bytes`, or
-         * prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+         * credentials, then reuse it with `type: "existing"`. Requires an HTTPS URL and
+         * either pay as you go or a subscription. Can't be combined with ZDR, custom
+         * headers, `formats.bytes`, or prebuilt parsers other than `emails`,
+         * `phone-numbers`, and `links`.
          */
         profile?: SharedParams.Existing | SharedParams.New;
 
