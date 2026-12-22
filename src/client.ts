@@ -444,7 +444,11 @@ export class ContextDev {
     retriesRemaining: number | null,
     retryOfRequestLogID: string | undefined,
   ): Promise<APIResponseProps> {
-    const options = await optionsInput;
+    let options = await optionsInput;
+    if ((globalThis as any).Response && options.body instanceof (globalThis as any).Response) {
+      // A `Response` can only be read once, so buffer it to allow the body to be re-sent on retries.
+      options = { ...options, body: await (options.body as Response).blob() };
+    }
     const maxRetries = options.maxRetries ?? this.maxRetries;
     if (retriesRemaining == null) {
       retriesRemaining = maxRetries;
@@ -679,7 +683,10 @@ export class ContextDev {
       if (!Number.isNaN(timeoutSeconds)) {
         timeoutMillis = timeoutSeconds * 1000;
       } else {
-        timeoutMillis = Date.parse(retryAfterHeader) - Date.now();
+        const retryAfterDate = Date.parse(retryAfterHeader);
+        if (!Number.isNaN(retryAfterDate)) {
+          timeoutMillis = retryAfterDate - Date.now();
+        }
       }
     }
 

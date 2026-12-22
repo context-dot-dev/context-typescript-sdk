@@ -763,4 +763,31 @@ describe('retries', () => {
     ).toEqual(JSON.stringify({ a: 1 }));
     expect(count).toEqual(3);
   });
+
+  test('uses the default backoff when retry-after is invalid', async () => {
+    let count = 0;
+    const testFetch = async (): Promise<Response> => {
+      if (count++ === 0) {
+        return new Response(undefined, { status: 429, headers: { 'Retry-After': 'invalid' } });
+      }
+      return Response.json({ a: 1 });
+    };
+
+    const client = new ContextDev({ apiKey: 'My API Key', maxRetries: 1, fetch: testFetch });
+    const setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
+
+    try {
+      expect(await client.request({ path: '/foo', method: 'get' })).toEqual({ a: 1 });
+      expect(count).toEqual(2);
+
+      // Ignore the request timeouts, leaving only the delay before the retry.
+      const delays = setTimeoutSpy.mock.calls.map(([, ms]) => ms).filter((ms) => ms !== client.timeout);
+      expect(delays).toHaveLength(1);
+      // 500ms initial delay, less up to 25% jitter.
+      expect(delays[0]).toBeGreaterThanOrEqual(375);
+      expect(delays[0]).toBeLessThanOrEqual(500);
+    } finally {
+      setTimeoutSpy.mockRestore();
+    }
+  });
 });
