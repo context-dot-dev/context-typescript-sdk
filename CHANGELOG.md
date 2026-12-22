@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.46.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.45.0...v3.46.0) (2026-12-22)
+
+
+### Features
+
+* **scrape:** return supported keyless formats on opt-in mixed requests ([40a00c9](https://github.com/context-dot-dev/context-typescript-sdk/commit/40a00c91d065f2a3f46670b1c69901759e449013))
+
+
+### Bug Fixes
+
+* **api:** keep keyless guidance additive for existing error clients ([40a00c9](https://github.com/context-dot-dev/context-typescript-sdk/commit/40a00c91d065f2a3f46670b1c69901759e449013))
+* **keyless:** distinguish daily exhaustion from temporary 429s across the API and edge ([40a00c9](https://github.com/context-dot-dev/context-typescript-sdk/commit/40a00c91d065f2a3f46670b1c69901759e449013))
+
 ## [3.45.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.44.1...v3.45.0) (2026-12-22)
 
 
