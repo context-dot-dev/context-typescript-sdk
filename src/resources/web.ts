@@ -2867,6 +2867,14 @@ export interface WebScrapeParams {
   url: string;
 
   /**
+   * When keyless, return requested Markdown, HTML or custom parse results and report
+   * a per-output error for screenshots, images, bytes, JSON, highlights or product
+   * data. Requires at least one supported output. Other restrictions and
+   * authenticated requests are unchanged.
+   */
+  allowPartialFormats?: boolean;
+
+  /**
    * Options for the `changes` output. Use with `formats.changes: true`.
    */
   changesParams?: WebScrapeParams.ChangesParams;
