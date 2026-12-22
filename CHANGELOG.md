@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.45.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.44.1...v3.45.0) (2026-12-22)
+
+
+### Features
+
+* **api:** allow browser actions, login profiles and prefetch on PAYG ([#4349](https://github.com/context-dot-dev/context-typescript-sdk/issues/4349)) ([ebfae09](https://github.com/context-dot-dev/context-typescript-sdk/commit/ebfae09118270e8ba6868625c81e7666deecd885))
+* **api:** allow browser actions, login profiles and prefetch on PAYG ([#4349](https://github.com/context-dot-dev/context-typescript-sdk/issues/4349)) ([45a305e](https://github.com/context-dot-dev/context-typescript-sdk/commit/45a305edc8973d809ed9354e4c5daaeee99b8163))
+* **batch:** add scraped_at to every batch result row ([#4388](https://github.com/context-dot-dev/context-typescript-sdk/issues/4388)) ([ebfae09](https://github.com/context-dot-dev/context-typescript-sdk/commit/ebfae09118270e8ba6868625c81e7666deecd885))
+
+
+### Chores
+
+* **crawler:** reconcile worker writes with shared Parquet rules ([ebfae09](https://github.com/context-dot-dev/context-typescript-sdk/commit/ebfae09118270e8ba6868625c81e7666deecd885))
+
 ## [3.44.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.44.0...v3.44.1) (2026-12-19)
 
 
