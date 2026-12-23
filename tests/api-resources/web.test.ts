@@ -226,6 +226,7 @@ describe('resource web', () => {
         viewport: { height: 240, width: 240 },
         waitFor: 500,
       },
+      swarm: { id: 'market-research', once: true },
       tags: ['production', 'team-alpha'],
       timeoutOpts: { milliseconds: 1, behavior: 'fail' },
       zdr: 'enabled',

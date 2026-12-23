@@ -2945,6 +2945,13 @@ export interface WebScrapeParams {
   sharedParams?: WebScrapeParams.SharedParams;
 
   /**
+   * Reuse equivalent successful public scrapes at no additional charge for up to 24
+   * hours, subject to maxAgeMs. Requires authentication. Unavailable with ZDR,
+   * credentials, custom proxies, actions, network capture or change detection.
+   */
+  swarm?: WebScrapeParams.Swarm;
+
+  /**
    * Labels for this request. Filter usage and logs by them in the dashboard or with
    * `GET /org/logs`.
    */
@@ -3811,6 +3818,24 @@ export namespace WebScrapeParams {
        */
       width?: number;
     }
+  }
+
+  /**
+   * Reuse equivalent successful public scrapes at no additional charge for up to 24
+   * hours, subject to maxAgeMs. Requires authentication. Unavailable with ZDR,
+   * credentials, custom proxies, actions, network capture or change detection.
+   */
+  export interface Swarm {
+    /**
+     * Share this ID across agents in the same organization. Use a new ID for each
+     * research run.
+     */
+    id: string;
+
+    /**
+     * For a repeat, return only the swarm acknowledgment instead of the page.
+     */
+    once?: boolean;
   }
 
   /**

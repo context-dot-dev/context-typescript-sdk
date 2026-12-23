@@ -22,6 +22,8 @@ export interface SearchResponse {
    * Credits this request used and your remaining balance.
    */
   key_metadata?: SearchResponse.KeyMetadata;
+
+  swarm?: SearchResponse.Swarm;
 }
 
 export namespace SearchResponse {
@@ -560,6 +562,21 @@ export namespace SearchResponse {
      */
     burst?: boolean;
   }
+
+  export interface Swarm {
+    /**
+     * Share this ID across agents in the same organization. Use a new ID for each
+     * research run.
+     */
+    id: string;
+
+    duplicates_skipped: number;
+
+    /**
+     * No remaining candidates in this retrieval window and no next page.
+     */
+    exhausted: boolean;
+  }
 }
 
 export interface SearchParams {
@@ -596,6 +613,12 @@ export interface SearchParams {
    * must be enabled for your organization.
    */
   policies?: Array<string>;
+
+  /**
+   * Return only results not yet claimed by this swarm in the last 24 hours. Requires
+   * authentication and is unavailable with zero data retention.
+   */
+  swarm?: SearchParams.Swarm;
 
   /**
    * Labels for this request. Filter usage and logs by them in the dashboard or with
@@ -1001,6 +1024,18 @@ export namespace SearchParams {
      * part of your query; it can take up to 20 seconds.
      */
     mode?: 'fast' | 'ultra';
+  }
+
+  /**
+   * Return only results not yet claimed by this swarm in the last 24 hours. Requires
+   * authentication and is unavailable with zero data retention.
+   */
+  export interface Swarm {
+    /**
+     * Share this ID across agents in the same organization. Use a new ID for each
+     * research run.
+     */
+    id: string;
   }
 
   /**
