@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.47.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.46.0...v3.47.0) (2026-12-23)
+
+
+### Features
+
+* **swarm:** distribute search results and reuse equivalent scrapes across agents ([#4245](https://github.com/context-dot-dev/context-typescript-sdk/issues/4245)) ([1fbd4ce](https://github.com/context-dot-dev/context-typescript-sdk/commit/1fbd4ce25b1342581faa4ea03b8b25457b3fbfad))
+
 ## [3.46.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.45.0...v3.46.0) (2026-12-22)
 
 
