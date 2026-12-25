@@ -2166,6 +2166,11 @@ export namespace WebSearchResponse {
     markdown: Result.Markdown;
 
     /**
+     * Publish date, in ISO 8601. `null` when unknown.
+     */
+    published_at: string | null;
+
+    /**
      * How relevant the result is to the query.
      */
     relevance: 'high' | 'medium' | 'low';
