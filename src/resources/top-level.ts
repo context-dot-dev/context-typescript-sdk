@@ -963,7 +963,8 @@ export namespace SearchParams {
 
   export interface SearchScholarIndex {
     /**
-     * Full-text research papers from arXiv and Europe PMC. 1 credit per 10 results.
+     * Research papers from arXiv, Europe PMC, bioRxiv, medRxiv, ChemRxiv and PubMed. 1
+     * credit per 10 results.
      */
     id: 'scholar';
 

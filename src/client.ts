@@ -886,7 +886,7 @@ export class ContextDev {
    */
   news: API.News = new API.News(this);
   /**
-   * Search the full text of research papers from arXiv and Europe PMC.
+   * Search research papers from arXiv, Europe PMC, bioRxiv, medRxiv, ChemRxiv and PubMed.
    */
   scholar: API.Scholar = new API.Scholar(this);
   /**
