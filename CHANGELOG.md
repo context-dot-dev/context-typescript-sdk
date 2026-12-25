@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.48.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.47.0...v3.48.0) (2026-12-25)
+
+
+### Features
+
+* **web-search:** return each result's publication date as published_at ([#4468](https://github.com/context-dot-dev/context-typescript-sdk/issues/4468)) ([a7b262e](https://github.com/context-dot-dev/context-typescript-sdk/commit/a7b262ea2794ce60ede998bc6690cf92fc30234b))
+
+
+### Documentation
+
+* **scholar:** name the sources searched by abstract only ([#4031](https://github.com/context-dot-dev/context-typescript-sdk/issues/4031)) ([93df939](https://github.com/context-dot-dev/context-typescript-sdk/commit/93df939db8c86e08f4b9f086619a530468c450f7))
+
 ## [3.47.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.46.0...v3.47.0) (2026-12-23)
 
 
