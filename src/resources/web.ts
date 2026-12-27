@@ -1729,6 +1729,7 @@ export namespace WebScrapeResponse {
       | 'farfetch-product'
       | 'farfetch-search'
       | 'ebay-listing'
+      | 'ebay-search'
       | 'emails'
       | 'phone-numbers'
       | 'links';
@@ -3519,6 +3520,18 @@ export namespace WebScrapeParams {
      *   per-variation price and stock, `seller` (handle, store, feedback, member
      *   since, items sold), and up to 24 photos in `image_urls` and `media`. Fields
      *   eBay does not show for a listing are `null` or empty.
+     * - `ebay-search`: eBay search URLs (`ebay.com/sch/i.html?_nkw={terms}`, on the
+     *   same eBay sites as `ebay-listing`), with the filters, sort, page size (`_ipg`)
+     *   and page (`_pgn`) set in the URL. Returns `query_context` (`query`,
+     *   `effective_query`, `query_rewritten`, `category_id`, `applied_filters`,
+     *   `pagination` with `total_results_est` and `next_page_url`, and `facets`:
+     *   categories, conditions and brands with counts, and price buckets) and `items`,
+     *   the results matching the whole query in page order, in the `ebay-listing`
+     *   shape plus `serp_position`, `is_sponsored`, and `extensions` (the badge
+     *   strings on the result card). Fields a result card does not show are `null` or
+     *   empty. eBay sends searches for sold or completed listings (`LH_Sold=1` or
+     *   `LH_Complete=1`) to its sign-in page; those return `WEBSITE_BLOCKED`, while a
+     *   search with no results returns empty `items`.
      * - `emails`: Any page. Returns its email addresses in `data.emails`
      *   (`[{ email }]`), read from `mailto:` links, Cloudflare-protected addresses,
      *   and visible text.
@@ -3572,6 +3585,7 @@ export namespace WebScrapeParams {
       | 'farfetch-product'
       | 'farfetch-search'
       | 'ebay-listing'
+      | 'ebay-search'
       | 'emails'
       | 'phone-numbers'
       | 'links';
