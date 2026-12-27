@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.49.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.48.0...v3.49.0) (2026-12-27)
+
+
+### Features
+
+* **scrape:** add farfetch-product and farfetch-search prebuilt parsers ([2e81f36](https://github.com/context-dot-dev/context-typescript-sdk/commit/2e81f3631d928042e5996f7393c7464f850fdc8d))
+* **scrape:** add goat-product and goat-search prebuilt parsers ([9fb38db](https://github.com/context-dot-dev/context-typescript-sdk/commit/9fb38db9e2b35090e7484e294b4cfede0aff0a8c))
+* **scrape:** add poshmark-listing and poshmark-search prebuilt parsers ([3f1d944](https://github.com/context-dot-dev/context-typescript-sdk/commit/3f1d944f87e5f60efbd8ccbe5d86756a85c74be7))
+* **scrape:** add shopgoodwill-item and shopgoodwill-search prebuilt parsers ([9fb38db](https://github.com/context-dot-dev/context-typescript-sdk/commit/9fb38db9e2b35090e7484e294b4cfede0aff0a8c))
+* **scrape:** add stockx-product and stockx-search prebuilt parsers ([2e81f36](https://github.com/context-dot-dev/context-typescript-sdk/commit/2e81f3631d928042e5996f7393c7464f850fdc8d))
+* **scrape:** add the eBay listing parser after the other marketplace parsers ([2e81f36](https://github.com/context-dot-dev/context-typescript-sdk/commit/2e81f3631d928042e5996f7393c7464f850fdc8d))
+* **scrape:** add the ebay-search parser for eBay result pages ([ef4942f](https://github.com/context-dot-dev/context-typescript-sdk/commit/ef4942f51e0b5415028902618762f4f2b739d907))
+* **scrape:** support amazon.co.jp in the Amazon search and product parsers ([#4823](https://github.com/context-dot-dev/context-typescript-sdk/issues/4823)) ([2b2cd94](https://github.com/context-dot-dev/context-typescript-sdk/commit/2b2cd94d855129f200a45bbaf4a02b1d79e7bec4))
+
+
+### Refactors
+
+* **crawler:** preserve external link admission across scheduler partitions ([2b2cd94](https://github.com/context-dot-dev/context-typescript-sdk/commit/2b2cd94d855129f200a45bbaf4a02b1d79e7bec4))
+* **crawler:** retain scheduler limits with playback transitions ([2b2cd94](https://github.com/context-dot-dev/context-typescript-sdk/commit/2b2cd94d855129f200a45bbaf4a02b1d79e7bec4))
+* **infra:** integrate the crawler external link changes ([2b2cd94](https://github.com/context-dot-dev/context-typescript-sdk/commit/2b2cd94d855129f200a45bbaf4a02b1d79e7bec4))
+* **infra:** read scheduler runs from the selected workload ([2b2cd94](https://github.com/context-dot-dev/context-typescript-sdk/commit/2b2cd94d855129f200a45bbaf4a02b1d79e7bec4))
+
 ## [3.48.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.47.0...v3.48.0) (2026-12-25)
 
 
