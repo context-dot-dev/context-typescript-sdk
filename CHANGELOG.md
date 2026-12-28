@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.50.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.49.0...v3.50.0) (2026-12-28)
+
+
+### Features
+
+* **scrape:** return and bill requested captures after failed actions ([#4862](https://github.com/context-dot-dev/context-typescript-sdk/issues/4862)) ([4d38fc2](https://github.com/context-dot-dev/context-typescript-sdk/commit/4d38fc2ba9e15aad47f3c1be02fcca66aaea2aa1))
+
 ## [3.49.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.48.0...v3.49.0) (2026-12-27)
 
 
