@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.50.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.50.0...v3.50.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **scrape:** report ShopGoodwill shipping quoted at checkout as null ([55bc70a](https://github.com/context-dot-dev/context-typescript-sdk/commit/55bc70a7006fff034cc7e538b11d27280ab96a0a))
+
+
+### Refactors
+
+* **scrape:** reuse positiveOrNull for ShopGoodwill shipping ([55bc70a](https://github.com/context-dot-dev/context-typescript-sdk/commit/55bc70a7006fff034cc7e538b11d27280ab96a0a))
+
 ## [3.50.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.49.0...v3.50.0) (2026-12-28)
 
 
