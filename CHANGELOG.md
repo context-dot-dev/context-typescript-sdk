@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.50.2](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.50.1...v3.50.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **amazon:** fetch product pages on Amazon's mobile path and keep ZIP retries localized ([#4926](https://github.com/context-dot-dev/context-typescript-sdk/issues/4926)) ([aff3848](https://github.com/context-dot-dev/context-typescript-sdk/commit/aff3848e39d49b6a873d1ecdd6034f67c6f700da))
+
 ## [3.50.1](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.50.0...v3.50.1) (2026-12-28)
 
 
