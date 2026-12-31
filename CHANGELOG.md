@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.51.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.50.2...v3.51.0) (2026-12-31)
+
+
+### Features
+
+* **scrape:** add opt-in Amazon product ad retries and a search keyword ([#5138](https://github.com/context-dot-dev/context-typescript-sdk/issues/5138)) ([6ea05fd](https://github.com/context-dot-dev/context-typescript-sdk/commit/6ea05fdc08fdd9ca7da58a89e3dc68cfeddce8cd))
+
 ## [3.50.2](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.50.1...v3.50.2) (2026-12-29)
 
 
