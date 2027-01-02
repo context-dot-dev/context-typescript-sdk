@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.52.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.51.0...v3.52.0) (2027-01-02)
+
+
+### Features
+
+* **agent:** publish the Agent API in OpenAPI and five SDKs ([#4912](https://github.com/context-dot-dev/context-typescript-sdk/issues/4912)) ([b1eddee](https://github.com/context-dot-dev/context-typescript-sdk/commit/b1eddeeb49a59a09c5684afa62b68945dd4ebd00))
+* **scrape:** bill failed and timed-out requests whose perform action ran ([#5263](https://github.com/context-dot-dev/context-typescript-sdk/issues/5263)) ([b1eddee](https://github.com/context-dot-dev/context-typescript-sdk/commit/b1eddeeb49a59a09c5684afa62b68945dd4ebd00))
+
+
+### Bug Fixes
+
+* **scrape:** bill failed scrapes whose cancelled browser attempt contained a perform ([#5283](https://github.com/context-dot-dev/context-typescript-sdk/issues/5283)) ([b1eddee](https://github.com/context-dot-dev/context-typescript-sdk/commit/b1eddeeb49a59a09c5684afa62b68945dd4ebd00))
+
 ## [3.51.0](https://github.com/context-dot-dev/context-typescript-sdk/compare/v3.50.2...v3.51.0) (2026-12-31)
 
 
