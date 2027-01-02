@@ -1,6 +1,23 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 export {
+  Agent,
+  type AgentEvent,
+  type AgentCreateResponse,
+  type AgentRetrieveResponse,
+  type AgentListResponse,
+  type AgentCancelResponse,
+  type AgentEventsResponse,
+  type AgentPreviewResponse,
+  type AgentCreateParams,
+  type AgentRetrieveParams,
+  type AgentListParams,
+  type AgentEventsParams,
+  type AgentEventsParamsNonStreaming,
+  type AgentEventsParamsStreaming,
+  type AgentPreviewParams,
+} from './agent';
+export {
   Batch,
   type Storage,
   type PageErrorCount,

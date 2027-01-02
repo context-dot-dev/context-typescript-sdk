@@ -20,3 +20,4 @@ export {
   PermissionDeniedError,
   UnprocessableEntityError,
 } from './core/error';
+export type { AgentEvent, AgentOptions, AgentPreview, AgentResult, AgentRun, AgentUpdate } from './lib/agent';

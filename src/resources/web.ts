@@ -82,7 +82,12 @@ export class Web extends APIResource {
    * If a browser action fails or is skipped, the server still returns and bills for
    * any requested `formats.html` or `formats.screenshot` capture it can deliver.
    * Normal burst pricing applies. Check `isPartial` and `actionsApplied` to confirm
-   * what ran. Omit both formats to avoid receiving and paying for a partial capture.
+   * what ran. Even without a capture, the same charge applies if any step failed and
+   * a `perform` step was applied or failed. On timeout, the same charge applies if a
+   * `perform` step was applied or failed, or a browser request containing one was
+   * still in flight. If the browser reports a page or action failure and no attempt
+   * captures the page, the same charge applies when the API cancels another attempt
+   * containing a `perform`, even before that step starts.
    *
    * @example
    * ```ts
@@ -1124,8 +1129,13 @@ export interface WebScrapeResponse {
    * Delivering one or both captures incurs a single 2-credit base charge. Normal
    * burst pricing and exemptions apply. Failed extractions cost nothing. Other
    * requested outputs report `ACTION_FAILED` unless the page was missing or the
-   * request timed out. Without a delivered capture, the action failure is free.
-   * Normal 404 billing still applies.
+   * request timed out. Without a capture, the same charge applies if any step failed
+   * and a `perform` step was applied or failed. On timeout, the same charge applies
+   * if a `perform` step was applied or failed, or a browser request containing one
+   * was still in flight. A reply without action outcomes does not count. If the
+   * browser reports a page or action failure and no attempt captures the page, the
+   * same charge applies when the API cancels another attempt containing a `perform`,
+   * even before that step starts. Normal 404 billing still applies.
    */
   actionsApplied?: Array<WebScrapeResponse.ActionsApplied>;
 

@@ -2,6 +2,7 @@
 
 import type { RequestInit, RequestInfo, BodyInit } from './internal/builtin-types';
 import type { HTTPMethod, PromiseOrValue, MergedRequestInit, FinalizedRequestInit } from './internal/types';
+import { createAgent } from './lib/agent';
 import { uuid4 } from './internal/utils/uuid';
 import { validatePositiveInteger, isAbsoluteURL, safeJSON } from './internal/utils/values';
 import { sleep } from './internal/utils/sleep';
@@ -19,6 +20,23 @@ import * as API from './resources/index';
 import * as TopLevelAPI from './resources/top-level';
 import { SearchParams, SearchResponse } from './resources/top-level';
 import { APIPromise } from './core/api-promise';
+import {
+  Agent,
+  AgentCancelResponse,
+  AgentCreateParams,
+  AgentCreateResponse,
+  AgentEvent,
+  AgentEventsParams,
+  AgentEventsParamsNonStreaming,
+  AgentEventsParamsStreaming,
+  AgentEventsResponse,
+  AgentListParams,
+  AgentListResponse,
+  AgentPreviewParams,
+  AgentPreviewResponse,
+  AgentRetrieveParams,
+  AgentRetrieveResponse,
+} from './resources/agent';
 import {
   Batch,
   BatchCancelResponse,
@@ -689,7 +707,7 @@ export class ContextDev {
       const maxRetries = options.maxRetries ?? this.maxRetries;
       timeoutMillis = this.calculateDefaultRetryTimeoutMillis(retriesRemaining, maxRetries);
     }
-    await sleep(timeoutMillis);
+    await sleep(timeoutMillis, options.signal);
 
     return this.makeRequest(options, retriesRemaining - 1, requestLogID);
   }
@@ -852,6 +870,10 @@ export class ContextDev {
   static toFile = Uploads.toFile;
 
   /**
+   * Give an agent a task and collect an answer or a list as it researches the web.
+   */
+  readonly agent: ReturnType<typeof createAgent> = createAgent(this, new API.Agent(this));
+  /**
    * Turn PDFs, Word, Excel, PowerPoint, and 40+ other file types into clean Markdown.
    */
   parse: API.Parse = new API.Parse(this);
@@ -900,6 +922,7 @@ export class ContextDev {
   feedback: API.Feedback = new API.Feedback(this);
 }
 
+ContextDev.Agent = Agent;
 ContextDev.Parse = Parse;
 ContextDev.Web = Web;
 ContextDev.Brand = Brand;
@@ -919,6 +942,24 @@ export declare namespace ContextDev {
   export type RequestOptions = Opts.RequestOptions;
 
   export { type SearchResponse as SearchResponse, type SearchParams as SearchParams };
+
+  export {
+    Agent as Agent,
+    type AgentEvent as AgentEvent,
+    type AgentCreateResponse as AgentCreateResponse,
+    type AgentRetrieveResponse as AgentRetrieveResponse,
+    type AgentListResponse as AgentListResponse,
+    type AgentCancelResponse as AgentCancelResponse,
+    type AgentEventsResponse as AgentEventsResponse,
+    type AgentPreviewResponse as AgentPreviewResponse,
+    type AgentCreateParams as AgentCreateParams,
+    type AgentRetrieveParams as AgentRetrieveParams,
+    type AgentListParams as AgentListParams,
+    type AgentEventsParams as AgentEventsParams,
+    type AgentEventsParamsNonStreaming as AgentEventsParamsNonStreaming,
+    type AgentEventsParamsStreaming as AgentEventsParamsStreaming,
+    type AgentPreviewParams as AgentPreviewParams,
+  };
 
   export {
     Parse as Parse,

@@ -8,6 +8,27 @@ Methods:
 
 - <code title="post /search">client.<a href="./src/index.ts">search</a>({ ...params }) -> SearchResponse</code>
 
+# Agent
+
+Types:
+
+- <code><a href="./src/resources/agent.ts">AgentEvent</a></code>
+- <code><a href="./src/resources/agent.ts">AgentCreateResponse</a></code>
+- <code><a href="./src/resources/agent.ts">AgentRetrieveResponse</a></code>
+- <code><a href="./src/resources/agent.ts">AgentListResponse</a></code>
+- <code><a href="./src/resources/agent.ts">AgentCancelResponse</a></code>
+- <code><a href="./src/resources/agent.ts">AgentEventsResponse</a></code>
+- <code><a href="./src/resources/agent.ts">AgentPreviewResponse</a></code>
+
+Methods:
+
+- <code title="post /agent">client.agent.<a href="./src/resources/agent.ts">create</a>({ ...params }) -> AgentCreateResponse</code>
+- <code title="get /agent/{run_id}">client.agent.<a href="./src/resources/agent.ts">retrieve</a>(runID, { ...params }) -> AgentRetrieveResponse</code>
+- <code title="get /agent">client.agent.<a href="./src/resources/agent.ts">list</a>({ ...params }) -> AgentListResponse</code>
+- <code title="post /agent/{run_id}/cancel">client.agent.<a href="./src/resources/agent.ts">cancel</a>(runID) -> AgentCancelResponse</code>
+- <code title="get /agent/{run_id}/events">client.agent.api.<a href="./src/resources/agent.ts">events</a>(runID, { ...params }) -> AgentEventsResponse</code>
+- <code title="post /agent/preview">client.agent.api.<a href="./src/resources/agent.ts">preview</a>({ ...params }) -> AgentPreviewResponse</code>
+
 # Parse
 
 Types:

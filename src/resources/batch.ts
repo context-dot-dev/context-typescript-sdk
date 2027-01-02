@@ -1556,8 +1556,13 @@ export namespace BatchGetResultsResponse {
        * Delivering one or both captures incurs a single 2-credit base charge. Normal
        * burst pricing and exemptions apply. Failed extractions cost nothing. Other
        * requested outputs report `ACTION_FAILED` unless the page was missing or the
-       * request timed out. Without a delivered capture, the action failure is free.
-       * Normal 404 billing still applies.
+       * request timed out. Without a capture, the same charge applies if any step failed
+       * and a `perform` step was applied or failed. On timeout, the same charge applies
+       * if a `perform` step was applied or failed, or a browser request containing one
+       * was still in flight. A reply without action outcomes does not count. If the
+       * browser reports a page or action failure and no attempt captures the page, the
+       * same charge applies when the API cancels another attempt containing a `perform`,
+       * even before that step starts. Normal 404 billing still applies.
        */
       actionsApplied?: Array<Result.ActionsApplied>;
 
@@ -2618,8 +2623,13 @@ export namespace BatchGetResultsResponse {
        * Delivering one or both captures incurs a single 2-credit base charge. Normal
        * burst pricing and exemptions apply. Failed extractions cost nothing. Other
        * requested outputs report `ACTION_FAILED` unless the page was missing or the
-       * request timed out. Without a delivered capture, the action failure is free.
-       * Normal 404 billing still applies.
+       * request timed out. Without a capture, the same charge applies if any step failed
+       * and a `perform` step was applied or failed. On timeout, the same charge applies
+       * if a `perform` step was applied or failed, or a browser request containing one
+       * was still in flight. A reply without action outcomes does not count. If the
+       * browser reports a page or action failure and no attempt captures the page, the
+       * same charge applies when the API cancels another attempt containing a `perform`,
+       * even before that step starts. Normal 404 billing still applies.
        */
       actionsApplied?: Array<Result.ActionsApplied>;
 
